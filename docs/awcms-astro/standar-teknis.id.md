@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](standar-teknis.md)
 
-<!-- i18n-source-hash: sha256:7d0b8a8a196e035b49acc52f6419c876770216840407693edc9123e8b8c6ffea -->
+<!-- i18n-source-hash: sha256:591995547a1cf5eca820ecfd3625617f89d31ef6deb630d9363c0d093a29ad4e -->
 
 # awcms-astro — Standar Teknis
 
@@ -31,7 +31,7 @@ Kata **wajib** di dokumen ini berarti pelanggarannya menggagalkan gerbang mutu, 
 | --- | --- | --- | --- |
 | Bun | `1.3.14` | `1.4.4` | Repo ini menaikkan pin-nya pada 5 September 2026 (ke `1.4.2`) dan lagi pada 24 Oktober 2026 (ke `1.4.4`); kolom `awcms` tidak berubah dan kini tertinggal — dijaga `tests/versi-toolchain.test.mjs` atas lima nilai di sini |
 | `astro` | `^7.2.4` | `^7.4.12` | **Repo ini DI DEPAN sejak 2 September 2026** — lima patch waktu itu, dan dua minor pada bump keamanan Oktober 2026 yang menaikkannya ke `^7.4.2` — dan arahnya yang baru: sejak 23 Agustus ia cocok persis dengan `awcms`, dan yang memisahkannya adalah Dependabot yang menaikkan repo ini sendirian. Tidak ada apa pun di sini yang bergantung pada keduanya sepakat — rentang patch `astro` tidak membawa kontrak lintas-repo — jadi selisihnya dicatat alih-alih ditutup dengan menahan patch yang bisa saja relevan bagi keamanan. `awcms` akan menutupnya lewat bump-nya sendiri. Kolom ketiga yang punya pemeriksa; **kolom ini ditulis tangan dan dibaca dari `ahliweb/awcms` pada 2 September 2026**, jadi perlakukan ia sebagai catatan yang bisa basi |
-| `@astrojs/node` | `^11.1.4` | `^11.1.14` | Sama seperti di atas; dinaikkan 18 November 2026 untuk menutup GHSA-r3h5-4585-7x3w (`<=11.1.11`) dan sekali lagi pada hari yang sama ke `11.1.14` |
+| `@astrojs/node` | `^11.1.4` | `^11.1.14` | Sama seperti di atas; dinaikkan 18 November 2026 untuk menutup GHSA-r3h5-4585-7x3w (`<=11.1.11`) dan sekali lagi pada 29 November 2026 ke `^11.1.14` |
 | `typescript` | `^7.0.2` | `^6.0.3` | **Sengaja berbeda, dan mengikat.** Pin 6.x di sini adalah syarat hidupnya gerbang `astro check` — lihat [ADR-0037](../adr/0037-pin-typescript-6-adalah-syarat-hidupnya-gerbang-astro-check.md) |
 
 ### Inventaris dependensi, 24 Oktober 2026 (issue #126)
