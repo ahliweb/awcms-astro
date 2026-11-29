@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](openbot-hermes-reference-2026-11-25.md)
 
-<!-- i18n-source-hash: sha256:f44420f58879efbf7610875e01558cfd5c47a7dc95bf2788c6643502100e1e3e -->
+<!-- i18n-source-hash: sha256:52082df79c9adc98ac509bc68fd73df7d1a85eaa47df8b2274ec48f3769425c0 -->
 
 [English (source)](openbot-hermes-reference-2026-11-25.md) · Bahasa Indonesia
 
@@ -11,7 +11,7 @@
 - Last updated: 2026-11-29
 - Changeset: melengkapi riset dan spesifikasi #207 (kontrak event MOCK, rencana uji, UX sintetis, matriks bukti dan gap, status rujukan); hanya konsep, tanpa implementasi.
 - Status: usulan riset; bukan ADR diterima, implementasi, atau approval gerbang (tidak ada keputusan Gerbang 9 atau 15). Semua pengenal di bawah (tipe event, field, ID uji) adalah **usulan**.
-- Tracking: [#207](https://github.com/ahliweb/awcms-astro/issues/207) (tetap terbuka sampai pemilik meninjau gap).
+- Tracking: [#207](https://github.com/ahliweb/awcms-astro/issues/207) (ditutup saat dokumen ini di-merge, atas keputusan pemilik 2026-11-29: riset diterima sebagai usulan; implementasi apa pun menjadi isu baru setelah tinjauan dan Gate 9).
 - Lokasi: tetap di `docs/` karena #207 dan draft PR sudah merujuk nama berkas ini; memindahkannya memutus rujukan. Riset berikutnya di `docs/research/`.
 
 ## Kesesuaian lokal

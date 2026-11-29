@@ -9,7 +9,7 @@ English (source) · [Bahasa Indonesia](openbot-hermes-reference-2026-11-25.id.md
 - Last updated: 2026-11-29
 - Changeset: completes the research and specification for #207 (MOCK event contract, test plan, synthetic UX, evidence and gap matrix, reference status); concept-only, no implementation.
 - Status: research proposal; not an accepted ADR, implementation or gate approval (no Gate 9 or Gate 15 decision). Every identifier below (event types, fields, test IDs) is **proposed**.
-- Tracking: [#207](https://github.com/ahliweb/awcms-astro/issues/207) (stays open until the owner reviews the gaps).
+- Tracking: [#207](https://github.com/ahliweb/awcms-astro/issues/207) (closed when this document merges, by the owner's decision of 2026-11-29: research accepted as a proposal; any implementation is a new issue after review and Gate 9).
 - Location: stays under `docs/` because #207 and the draft pull request already cite this exact file name; moving it would break those references. Later research lives under `docs/research/`.
 
 ## Local fit
