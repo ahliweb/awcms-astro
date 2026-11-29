@@ -7,7 +7,7 @@
 - **Version:** v1.0.0
 - **Last updated:** 2026-11-29
 - **Status:** Research and reference only. Every proposed fixture, gap and candidate issue below is a **proposal**. No product code, no route, no dependency, no test change, no Gate 9 or Gate 15 decision, and no permission to implement. No issue is opened by this document.
-- **Tracker:** [#216](https://github.com/ahliweb/awcms-astro/issues/216) (stays open). Builds on the closed ownership issue #136 and on the inventory of [`docs/ui-contract-inventory.md`](../ui-contract-inventory.md) (issue #187); it does not repeat that inventory, it asks a narrower question about the **boundary**.
+- **Tracker:** [#216](https://github.com/ahliweb/awcms-astro/issues/216) (closed when this document merges, by the owner's decision of 2026-11-29: research accepted as a proposal; candidate issues C1–C7 are opened only after review and Gate 9). Builds on the closed ownership issue #136 and on the inventory of [`docs/ui-contract-inventory.md`](../ui-contract-inventory.md) (issue #187); it does not repeat that inventory, it asks a narrower question about the **boundary**.
 - **Evidence snapshot:** `origin/main` at `a25a5a4558bfb16710a0ac17a9805f1bbc5c2a8d` (2026-11-28, merge of #213). Every "verified" row below was read at that commit.
 - **Provenance:** written by an AI executor session under an orchestrator, on the owner's instruction, as a documentation-only change. Not a merge approval.
 - **Document Changeset:** First version.

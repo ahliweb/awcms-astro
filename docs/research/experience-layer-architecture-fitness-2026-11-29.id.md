@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](experience-layer-architecture-fitness-2026-11-29.md)
 
-<!-- i18n-source-hash: sha256:858b84fdb6309f4e8fb2f02562a1dfee16d17b12eac43257cb59dbe94b142e0b -->
+<!-- i18n-source-hash: sha256:4c59176a084433e82720f0e37e25b52c840425409b7ffeccad0fdd08d91b0c25 -->
 
 # Kebugaran arsitektur lapisan pengalaman dan batas API
 
@@ -9,7 +9,7 @@
 - **Versi:** v1.0.0
 - **Terakhir diperbarui:** 2026-11-29
 - **Status:** Hanya riset dan rujukan. Setiap fixture, celah, dan calon isu di bawah ini adalah **usulan**. Tidak ada kode produk, rute, dependensi, perubahan tes, keputusan Gerbang 9 atau Gerbang 15, maupun izin untuk mengimplementasikan. Dokumen ini tidak membuka isu apa pun.
-- **Pelacak:** [#216](https://github.com/ahliweb/awcms-astro/issues/216) (tetap terbuka). Dibangun di atas isu kepemilikan #136 yang sudah tertutup dan inventaris [`docs/ui-contract-inventory.md`](../ui-contract-inventory.md) (isu #187); ia tidak mengulang inventaris itu, melainkan menanyakan hal yang lebih sempit tentang **batas**.
+- **Pelacak:** [#216](https://github.com/ahliweb/awcms-astro/issues/216) (ditutup saat dokumen ini di-merge, atas keputusan pemilik 2026-11-29: riset diterima sebagai usulan; calon isu C1–C7 baru dibuka setelah tinjauan dan Gate 9). Dibangun di atas isu kepemilikan #136 yang sudah tertutup dan inventaris [`docs/ui-contract-inventory.md`](../ui-contract-inventory.md) (isu #187); ia tidak mengulang inventaris itu, melainkan menanyakan hal yang lebih sempit tentang **batas**.
 - **Snapshot bukti:** `origin/main` pada `a25a5a4558bfb16710a0ac17a9805f1bbc5c2a8d` (2026-11-28, merge #213). Setiap baris "verified" di bawah dibaca pada commit itu.
 - **Asal-usul:** ditulis sesi AI pelaksana di bawah orchestrator atas instruksi pemilik, sebagai perubahan khusus dokumentasi. Bukan persetujuan merge.
 - **Document Changeset:** Versi pertama.
