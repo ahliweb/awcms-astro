@@ -1,13 +1,16 @@
+🇬🇧 English (source) · 🇮🇩 [Bahasa Indonesia](openbot-hermes-reference-2026-11-25.id.md)
+
 English (source) · [Bahasa Indonesia](openbot-hermes-reference-2026-11-25.id.md)
 
 # OpenBot reference evaluation — Astro user-facing agent events
 
 ## Metadata
-- Version: v0.1.0
-- Last updated: 2026-11-25
-- Changeset: initial independent concept research and gap assessment.
-- Status: research proposal; not an accepted ADR, implementation or gate approval.
-- Tracking: [#207](https://github.com/ahliweb/awcms-astro/issues/207).
+- Version: v0.2.0
+- Last updated: 2026-11-29
+- Changeset: completes the research and specification for #207 (MOCK event contract, test plan, synthetic UX, evidence and gap matrix, reference status); concept-only, no implementation.
+- Status: research proposal; not an accepted ADR, implementation or gate approval (no Gate 9 or Gate 15 decision). Every identifier below (event types, fields, test IDs) is **proposed**.
+- Tracking: [#207](https://github.com/ahliweb/awcms-astro/issues/207) (stays open until the owner reviews the gaps).
+- Location: stays under `docs/` because #207 and the draft pull request already cite this exact file name; moving it would break those references. Later research lives under `docs/research/`.
 
 ## Local fit
 
@@ -60,5 +63,133 @@ Owner direction: independently implement relevant concepts, never copy OpenBot s
 
 Control mapping: ISO/IEC 42001 and 23894 (AI governance/risk), 27001/27002/27005 (ISMS/controls/risk), 27017/27018 (cloud), 27034 (application security), 27701 (privacy), 15408 (evaluation where scoped), 20000-1 (service lifecycle), ISO 22301 (continuity), 5230/18974 (supply chain). Mapping is guidance, not certification. Preserve current technology and authority, no new package/runtime/production change without reviewed ADR and applicable gates.
 
+## MOCK event contract for a declared USER surface (proposed)
+
+Scope: a screen that is explicitly declared as a USER admin surface (ADR-0034) showing the sanitized progress of agent work. It is a mock for review, not an endpoint. No route, runtime, ledger, dependency or deployment is created by this document; the real event source and every authorization decision stay in the backend `awcms` (ADR-0038). The shape is informed by the typed-event and snapshot patterns of the AG-UI documentation and the T3 Code architecture and environment-auth notes (see Reference status); it is reimplemented from the functional idea only.
+
+### Envelope (all fields server-produced, display-safe)
+
+| Field | Meaning | Rule |
+|---|---|---|
+| `event_id` | Opaque unique id | Client de-duplicates on it |
+| `cursor` | Opaque, monotonically ordered position in one stream | Client never parses or builds it |
+| `type` | One of the closed set below | Unknown type is ignored and counted, never rendered raw |
+| `task_ref` | Opaque task reference | No provider or host identifiers |
+| `state` | `queued`, `running`, `waiting_approval`, `succeeded`, `failed`, `cancelled`, `expired`, `unknown` | `unknown` is a first-class state |
+| `occurred_at`, `observed_at` | Source time and server observation time | Staleness is computed from `observed_at` |
+| `display_summary` | Short plain text | Escaped on render; never HTML; length-bounded |
+| `capabilities` | Actions currently offered for this principal and resource, such as `cancel`, `approve`, `deny` | Visibility hint only; absent means not offered |
+| `approval_ref`, `approval_expires_at` | Optional approval binding | Display only; the backend re-checks at execution |
+| `preview` | Optional safe text, diff or artifact summary | Plain text, size-bounded, no markup, no generic editor |
+
+Closed event types (proposed): `snapshot`, `task.state_changed`, `task.progress`, `approval.requested`, `approval.resolved`, `approval.expired`, `notice` (sanitized), `stream.reset` (client must refetch the snapshot). Events never carry raw agent output, chain-of-thought, provider payloads, credentials, tenant lists or other principals' data.
+
+### Snapshot, cursor, replay, reconnect
+
+1. On open or after any gap the client fetches an authorized **snapshot** carrying the current state and a `cursor`.
+2. The client then consumes events strictly after that cursor. Events are applied idempotently by `event_id`; an event whose cursor is not after the last applied one is dropped as duplicate or out of order.
+3. Replay is **bounded** (a server-chosen window and count). A request for a cursor outside the window gets `stream.reset`; the client refetches the snapshot instead of guessing.
+4. Reconnect uses capped exponential backoff with jitter, a retry ceiling and a visible disconnected state. After the ceiling the UI stops retrying and offers a manual refresh.
+5. Permission, tenant or Origin denial is terminal for the stream: no retry loop, a neutral message, no information about whether another tenant or task exists.
+
+### Transport ladder
+
+| Step | Transport | Condition |
+|---|---|---|
+| 1 | Bounded authenticated polling of the snapshot with cursor | Fallback and default for the mock; interval floor, jitter, pause while the tab is hidden |
+| 2 | Server-Sent Events | Only after the backend contract is accepted. Upstream status: the issue comment on `awcms` #1168 records ADR-0154 as accepted with SSE first on the existing Bun process and WebSocket not admitted. The ADR text was not opened at takeover; treat as not verified until read |
+| 3 | WebSocket | Only if a two-way need is justified in writing and accepted upstream; one-way progress does not justify it |
+
+Common rules: a short-lived, audience-scoped ticket obtained over an authenticated request, never a long-lived token in the URL or query string; tenant derived from the session, never from a client-supplied channel name; verified `Origin`; CSP `connect-src` limited to the approved endpoint; connection and payload caps. Per-command authorization (approve, deny, cancel) is evaluated by the backend for each command; `capabilities` only hides or disables a control and is never authorization.
+
+## Synthetic UX cases (proposed)
+
+All cases use invented data in a mock; none touches a live system.
+
+| ID | Case | Expected behavior |
+|---|---|---|
+| UX-01 | Status stale (`observed_at` older than the threshold) | Show "last updated" time and a stale badge; disable approval; offer refresh |
+| UX-02 | Status `unknown` or source unreachable | Neutral text "status unknown"; never render success; no action offered |
+| UX-03 | Cursor gap or `stream.reset` | Refetch the snapshot, announce the refresh politely, keep the user's place |
+| UX-04 | Reconnect after drop | "Reconnecting" with attempt count, then disconnected state with manual retry |
+| UX-05 | Duplicate event | Applied once, no visible change |
+| UX-06 | Out-of-order event | Dropped by cursor rule; counter in diagnostics only |
+| UX-07 | Action not in `capabilities` | Control absent, or disabled with a reason; no failed request is triggered by a hidden control |
+| UX-08 | Unsupported action or event type | Ignored safely; generic notice that the screen cannot show it |
+| UX-09 | Approval expired while open | Control disabled, state `expired`, re-request path explained; backend re-check still authoritative |
+| UX-10 | Tenant or Origin denial | Terminal neutral message, no retry, no enumeration |
+| UX-11 | Hostile text (`<script>`, markup, bidi characters, very long unbroken strings) in summary or preview | Rendered as inert plain text, truncated safely, no link activation |
+| UX-12 | Accessibility | Status changes in a polite live region without stealing focus; state shown by text and not by color alone; full keyboard operation; visible focus; reflow and zoom; reduced-motion respected; target size adequate; labeled approval dialog with focus return |
+| UX-13 | Slow or hidden tab | Polling pauses and resumes with a fresh snapshot |
+
+## Test plan (proposed, not run)
+
+| ID | Test | Layer |
+|---|---|---|
+| T-01 | Public pages stay static and contain no agent UI, script or endpoint reference | Build output check |
+| T-02 | An undeclared route for this surface is refused and does not exist in the build | Route inventory |
+| T-03 | Cross-tenant: a principal of tenant A cannot read or subscribe to tenant B, with identical neutral errors | Backend contract test (owner: `awcms`) |
+| T-04 | Origin: wrong or missing `Origin` is rejected for stream and commands; CSP `connect-src` blocks others | Backend and browser |
+| T-05 | Ticket: expired, replayed, wrong-audience and URL-leaked tokens are rejected; no long-lived token in any URL or log | Backend and static scan |
+| T-06 | Reconnect: backoff cap, retry ceiling, no thundering herd, snapshot refetch after reset | Mock/unit |
+| T-07 | Replay: in-window resume is gap-free; out-of-window yields `stream.reset`; duplicates and reorder are handled | Mock/unit |
+| T-08 | XSS: the UX-11 corpus renders as text only; no `innerHTML`, no dangerous URL schemes | Mock/unit and browser |
+| T-09 | Per-command authorization: a command with a forged or stale `capabilities` view is denied by the backend | Backend contract test |
+| T-10 | Approval binding: expired, replayed, wrong-actor or changed-target approvals are denied | Backend contract test |
+| T-11 | Accessibility: automated axe check with no exceptions (ADR-0056) plus manual keyboard and screen-reader pass for UX-12 | Real browser |
+| T-12 | Payload hygiene: no raw agent output, provider data, secrets or chain-of-thought can appear in the schema; unknown fields are dropped | Schema test |
+| T-13 | Disconnected for hours then restored: correct state without stale approvals | Mock/integration |
+
+Evidence must say which layer produced each result (document, mock, unit, real integration, production); none exists today.
+
+## Invariants and ownership
+
+- Public output stays static by default; the surface exists only if declared as USER admin (ADR-0034). No SYSTEM admin screen, owner screen, generic code editor, remote shell or public-route leakage.
+- This repository adds no backend, no durable event ledger, no agent runtime, no queue and no second authorization engine (ADR-0038). Event source, policy decisions, approvals, outbox and provider dispatch belong to `awcms`; host operations belong to the host owner.
+- No raw agent output, no provider secrets, no long-lived token in a URL, no client-supplied tenant or channel name.
+- Runtime is Bun only (ADR-0050); the browser `EventSource` or `WebSocket` API does not imply any other runtime.
+- Mock approval and preview are allowed only for a declared USER surface and an admitted resource.
+
+## Evidence and gap matrix
+
+| Criterion (#207) | Evidence in this document | Level | Gap |
+|---|---|---|---|
+| Mock event contract | Envelope, event types, snapshot and cursor rules | Document | Not reviewed by `awcms` owners; no schema artifact |
+| Test plan for tenant, Origin, reconnect, XSS, accessibility | T-01 to T-13 | Document | Nothing executed; backend tests belong to `awcms` |
+| Synthetic UX cases | UX-01 to UX-13 | Document | No mock built; no usability or assistive-technology evidence |
+| No code, asset, skill or service reuse; separate validation of any dependency | License boundary below; no dependency admitted | Document | Hermes and protocol dependencies still need pinned-version validation |
+| Static and USER invariants; no duplicate runtime, ledger, system admin | Invariants section | Document | Verified by reading ADRs, not by an automated check for this surface |
+| Backend event source | Upstream `awcms` #1168 (closed, per its comment SSE first) and #1186 (open, read-only workspace in SYSTEM admin, other repository) | Issue state read 2026-11-29 | Accepted contract text, and whether it fits a USER surface, not verified |
+
+## Existing work and ownership
+
+- [#123](bun-realtime-client-boundary.md) (closed): Bun-only realtime consumer boundary; this document extends its client-side contract and adds no route.
+- `awcms` #1168 (closed): realtime transport decision; `awcms` #1186 (open): read-only AI workspace in the canonical SYSTEM admin. Both live in another repository and are linked, not duplicated; nothing here is a feature issue for them.
+- ADR-0034, ADR-0038, ADR-0050 and the research notes [carikbot-conversation-reference](carikbot-conversation-reference.md) and [fastplaz-concepts](fastplaz-concepts.md) remain in force. Findings that affect Gate 9 return to the affected specification steps; this document does not change any gate status.
+
+## Reference status (opened 2026-11-29)
+
+"Opened" means the page returned a successful response when requested; page content was read only where noted, and a summary is not a raw copy.
+
+| Reference | Status |
+|---|---|
+| Nightly Labs OpenBot repository and LICENSE | Opened; LICENSE text begins as PolyForm Noncommercial 1.0.0 |
+| CopilotKit OpenBot repository and LICENSE | Opened; LICENSE is MIT, copyright CopilotKit |
+| Hermes Agent repository | Opened; features and licensing claims not re-verified here |
+| OWASP Top 10 for Agentic Applications 2026 | Opened; list contents not re-verified |
+| OpenChain get-started | Opened; scope claims not re-verified |
+| T3 Code `01_architecture.md` | Opened and read: server owns execution, typed contracts, durable events with projections; capability-based clients |
+| T3 Code `04_environment-auth.md` | Opened and read: scoped sessions, short-lived socket tickets so long-lived tokens stay out of URLs, per-RPC scope checks |
+| T3 Code LICENSE | Opened and read: MIT, copyright T3 Tools Inc. |
+| AG-UI documentation (`docs.ag-ui.com`, events page) | Opened; protocol details and licensing of its SDKs not verified |
+| OpenTelemetry | Opened; GenAI conventions not re-verified in this revision |
+
+Not verified at takeover: Hermes native capabilities beyond the repository page, the text of ADR-0154 in `awcms`, any security, performance or production-readiness claim of any listed project, and legal conclusions of the Indonesian-law paragraph (needs counsel). Where a statement above depends on one of these, it is marked or stated as proposed.
+
+## License and trademark boundary (addition)
+
+The MIT license of T3 Code permits use of its code under its notice requirements; it grants no trademark rights and no right to any hosted service or relay. No T3 Code, OpenBot, AG-UI SDK, Hermes or third-party code, asset, skill, prompt or documentation text is copied or admitted. Concepts are restated in original wording and field names. Using any name for the product is not authorized by this document.
+
 ## Changelog
 - v0.1.0 (2026-11-25): validated public documentation, recorded boundaries, proposed tests.
+- v0.2.0 (2026-11-29): MOCK event contract, test plan, synthetic UX cases, invariants, evidence and gap matrix, existing-work links, reference status and license boundary; unverified claims marked.
