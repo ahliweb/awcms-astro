@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](bff-shared-egress-rate-limit-429-2026-11-29.md)
 
-<!-- i18n-source-hash: sha256:fa85719fa93f322fae3c6e57a4ce4cbbc9f4425d3fd2c54bddc577a5db571f6e -->
+<!-- i18n-source-hash: sha256:90da70a1b5409ee05075c47497d8c4d70ca49025be3d30c888ec6c3e3f290b7a -->
 
 # Egress BFF bersama, pembatasan laju di hulu, dan kontrak klien 429
 
@@ -9,7 +9,7 @@
 - **Versi:** v1.0.0
 - **Terakhir diperbarui:** 2026-11-29
 - **Status:** Hanya riset, spesifikasi, dan rencana uji. Semua kebutuhan, kontrol, dan ID uji di bawah ini adalah **usulan**. Dokumen ini tidak menambah kode, rute, dependensi, endpoint, atau deployment, tidak memberi keputusan Gerbang 9 atau Gerbang 15, dan tidak memberi izin mengimplementasikan. Tidak ada uji yang dijalankan untuknya dan tidak ada yang diklaim.
-- **Pelacak:** [#214](https://github.com/ahliweb/awcms-astro/issues/214) (tetap terbuka sampai pemiliknya menutupnya setelah tinjauan).
+- **Pelacak:** [#214](https://github.com/ahliweb/awcms-astro/issues/214) (ditutup saat dokumen ini di-merge, atas keputusan pemilik 2026-11-29: riset diterima sebagai usulan; implementasi apa pun menjadi isu baru setelah tinjauan dan Gate 9).
 - **Rekaman bukti:** pemeriksaan baca-saja atas working tree pada commit dasar `a25a5a4` (`main`, 2026-11-29). Fakta repositori diberi status pada daftar di §9; fakta yang dibaca dari berkas diberi **verified**, yang diambil dari isu atau repo lain dan tidak dibaca di sini diberi **assumed**.
 - **Asal-usul:** ditulis oleh sesi AI terorkestrasi dari teks isu dan berkas yang disebut di §2. Ini draf untuk tinjauan manusia, bukan persetujuan.
 - **Document Changeset:** Versi awal.

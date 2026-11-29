@@ -7,7 +7,7 @@
 - **Version:** v1.0.0
 - **Last updated:** 2026-11-29
 - **Status:** Research, specification and test plan only. Every requirement, control and test ID below is **proposed**. This document adds no code, route, dependency, endpoint or deployment, grants no Gate 9 or Gate 15 decision, and gives no permission to implement. No test was run for it and none is claimed.
-- **Tracker:** [#214](https://github.com/ahliweb/awcms-astro/issues/214) (stays open until its owner closes it after review).
+- **Tracker:** [#214](https://github.com/ahliweb/awcms-astro/issues/214) (closed when this document merges, by the owner's decision of 2026-11-29: research accepted as a proposal; any implementation is a new issue after review and Gate 9).
 - **Evidence snapshot:** read-only checks of the working tree at the base commit `a25a5a4` (`main`, 2026-11-29). Repository facts are tagged with a status in the register in §9; a fact that was read from a file is tagged **verified**, one taken from the issue or from another repo and not read here is tagged **assumed**.
 - **Provenance:** written by an orchestrated AI session from the issue text and the repository files named in §2. It is a draft for human review, not an approval.
 - **Document Changeset:** Initial version.
