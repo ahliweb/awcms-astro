@@ -43,7 +43,7 @@ jobs:
   keamanan:
     name: keamanan / sast-rahasia-dependensi
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -91,6 +91,45 @@ jobs:
           # shellcheck disable=SC2086
           "$tmp/gitleaks" git --no-banner --redact --verbose --log-opts="${rentang}" .
 
+      # --- Lapis L1 per ekosistem (DL-122): OSV-Scanner, zizmor, actionlint, hadolint, ShellCheck.
+      # Ekosistem dideteksi dari `git ls-files` oleh jalankan-l1.ts (repo ini: npm lewat bun.lock,
+      # workflow GitHub Actions, Dockerfile). Tidak ada berkas Python atau PHP, jadi Bandit dan
+      # PHPStan tidak dipasang. Biner dipin dan diverifikasi sha256 (alat-l1.pin.json); cache hanya
+      # mempercepat, `scan` tidak pernah mengunduh.
+      - name: Cache biner alat L1
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ci-keamanan
+          key: ci-keamanan-l1-${{ runner.os }}-${{ hashFiles('tools/ci/l1/alat-l1.pin.json') }}
+
+      # Selain sha256, OSV-Scanner diverifikasi provenance SLSA-nya (slsa-verifier terpin) dan OpenGrep
+      # tanda tangan cosign-nya (langkah SAST di bawah). Keduanya butuh jaringan ke layanan Sigstore
+      # (TUF dan Rekor); gagal = langkah gagal (exit 2).
+      - name: Pasang alat L1 terpin (checksum dan tanda tangan/provenance diverifikasi)
+        run: bun tools/ci/l1/pasang-alat-l1.ts pasang semua
+
+      - name: Ambil basis data OSV bertanggal (hanya ekosistem repo ini)
+        run: |
+          set -euo pipefail
+          # Nama berkas lockfile yang didukung OSV-Scanner (samakan dengan osv-basis-data.ts).
+          mapfile -t kunci < <(git ls-files | grep -E '(^|/)(bun\.lock|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|composer\.lock|uv\.lock|poetry\.lock|pubspec\.lock|gradle\.lockfile|Cargo\.lock|go\.mod|Gemfile\.lock)$|(^|/)requirements[^/]*\.txt$' || true)
+          if [ "${#kunci[@]}" -gt 0 ]; then
+            bun tools/ci/l1/osv-basis-data.ts ambil --ke "$RUNNER_TEMP/osv-db" --dari-lockfile "${kunci[@]}"
+          else
+            echo "Tidak ada lockfile yang didukung OSV-Scanner; basis data OSV tidak diambil."
+          fi
+
+      - name: "L1 per ekosistem (gerbang: pemblokir baru di luar baseline, OSV kritis atau tinggi berperbaikan)"
+        run: bun tools/ci/l1/jalankan-l1.ts scan --osv-db "$RUNNER_TEMP/osv-db" --keluaran "$RUNNER_TEMP/l1"
+
+      # Bukti run (standar aturan 21): versi, sha256 biner, waktu, jumlah temuan per tingkat, tanggal snapshot OSV.
+      - name: Ringkasan bukti L1
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/l1/ringkasan-l1.json" ]; then
+            { echo '### Ringkasan L1'; echo '```json'; cat "$RUNNER_TEMP/l1/ringkasan-l1.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       # actions/cache v6.1.0. Cache hanya mempercepat; binary tetap diverifikasi sha256 oleh skrip.
       - name: Cache binary OpenGrep
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -125,3 +164,51 @@ jobs:
             echo "Batas ini sama dengan yang dulu berlaku pada CodeQL; menyatakannya di sini"
             echo "menjaga klaim tidak lebih besar daripada kenyataan."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Pilot Betterleaks (standar lintas-portofolio internal DL-122, aturan 19). INFORMASIONAL: gitleaks
+  # di job di atas tetap satu-satunya gerbang rahasia. Job ini sengaja BUKAN check wajib ruleset
+  # `main`, dan tidak pernah gagal karena temuan (hanya karena galat alat atau integritas: checksum
+  # atau tanda tangan tidak cocok, unduhan gagal). Verifikasi aktif MATI (`--validation=false`), jadi
+  # tidak ada temuan yang dikirim ke penyedia rahasia. Temuan disamarkan dan diringkas menjadi jumlah
+  # dan berkas:baris di ringkasan job. Pin dan verifikasi bundle sigstore ada di
+  # tools/ci/l1/alat-l1.pin.json; logika ringkasan di tools/ci/secrets/betterleaks-pilot.ts.
+  pilot-betterleaks:
+    name: keamanan / pilot-betterleaks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # rentang commit yang sama dengan gitleaks, supaya hasilnya sebanding
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.4"
+
+      - name: Cache biner alat L1
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ci-keamanan
+          key: ci-keamanan-pilot-${{ runner.os }}-${{ hashFiles('tools/ci/l1/alat-l1.pin.json') }}
+
+      - name: Betterleaks pilot (terpin, bundle sigstore dan checksum diverifikasi, informasional)
+        env:
+          KEJADIAN: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          SEBELUM: ${{ github.event.before }}
+          SESUDAH: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # Rentang commit yang sama dengan langkah gitleaks.
+          zero="0000000000000000000000000000000000000000"
+          if [ "$KEJADIAN" = "pull_request" ]; then
+            rentang="${PR_BASE}..${PR_HEAD}"
+          elif [ "$KEJADIAN" = "push" ] && [ "$SEBELUM" != "$zero" ] \
+            && git cat-file -e "${SEBELUM}^{commit}" 2>/dev/null; then
+            rentang="${SEBELUM}..${SESUDAH}"
+          else
+            rentang="-n 50 ${SESUDAH}"
+          fi
+          bun tools/ci/secrets/betterleaks-pilot.ts --rentang "$rentang"
