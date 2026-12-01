@@ -2,9 +2,9 @@
 
 # ADR-0060 — The security leg gains the L1 per-ecosystem layer and a Betterleaks pilot
 
-- **Status:** Proposed
-- **Date:** 2 December 2026
-- **Decision-makers:** the owner (wave 3 rollout choice, 2026-12-02), applying the internal cross-portfolio standard (DL-122); acceptance is a separate owner decision
+- **Status:** Accepted
+- **Date:** 2 December 2026 (proposed and accepted)
+- **Decision-makers:** the owner (wave 3 rollout choice, 2026-12-02), applying the internal cross-portfolio standard (DL-122); the owner accepted this ADR on 2 December 2026 through the standard choice dialog ("accept the ADR and merge"), recorded in the applying pull request
 - **Related:** [ADR-0059](0059-opengrep-replaces-codeql-with-copied-rules-and-a-shrink-only-baseline.md) (the leg this layer extends; its decisions stand, and this ADR depends on that pull request being merged first); [ADR-0030](0030-aturan-tertulis-mendapat-pemeriksanya.md) (SHA-pinned actions, a rule brings its checker); [ADR-0053](0053-main-is-fenced-by-a-ruleset-that-no-gate-can-see.md) (the required-check name); [ADR-0015](0015-runtime-bun-menutup-divergence-keluarga.md) (Bun pin, not touched here)
 
 ## Context

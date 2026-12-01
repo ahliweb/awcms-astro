@@ -1,12 +1,12 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](0060-the-security-leg-gains-the-l1-per-ecosystem-layer-and-a-betterleaks-pilot.md)
 
-<!-- i18n-source-hash: sha256:c832fc8fc37383e06e0d03b3de756bb8f45202abfb4d7ee976d4a5645434ac47 -->
+<!-- i18n-source-hash: sha256:469e361472492c764aab99d46e3b0eddbbf9c89679d3cdad686adac53297b039 -->
 
 # ADR-0060 — Leg keamanan memperoleh lapis L1 per ekosistem dan pilot Betterleaks
 
-- **Status:** Proposed
-- **Tanggal:** 2 Desember 2026
-- **Pengambil keputusan:** pemilik (pilihan gelombang 3 rollout, 2026-12-02), menerapkan standar lintas-portofolio internal (DL-122); penerimaan adalah keputusan pemilik tersendiri
+- **Status:** Diterima
+- **Tanggal:** 2 Desember 2026 (diusulkan dan diterima)
+- **Pengambil keputusan:** pemilik (pilihan gelombang 3 rollout, 2026-12-02), menerapkan standar lintas-portofolio internal (DL-122); pemilik menerima ADR ini pada 2 Desember 2026 lewat dialog pilihan baku ("terima ADR dan merge"), dicatat di pull request yang menerapkannya
 - **Terkait:** [ADR-0059](0059-opengrep-replaces-codeql-with-copied-rules-and-a-shrink-only-baseline.id.md) (leg yang diperluas lapis ini; keputusannya tetap berlaku, dan ADR ini bergantung pada pull request itu di-merge lebih dulu); [ADR-0030](0030-aturan-tertulis-mendapat-pemeriksanya.id.md) (action dipin SHA, aturan membawa pemeriksanya); [ADR-0053](0053-main-is-fenced-by-a-ruleset-that-no-gate-can-see.id.md) (nama check wajib); [ADR-0015](0015-runtime-bun-menutup-divergence-keluarga.id.md) (pin Bun, tidak disentuh di sini)
 
 ## Konteks
