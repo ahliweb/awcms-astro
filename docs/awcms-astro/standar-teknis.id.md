@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](standar-teknis.md)
 
-<!-- i18n-source-hash: sha256:3cc64324b64d50c2effd723c98bf1076dbc1f75bde529e87f51ce5cb8acf97f5 -->
+<!-- i18n-source-hash: sha256:7f8e6982019acbc0061ebe247af1c438566a8e0ddc0ff46ad1c4e8a8cdb69cfe -->
 
 # awcms-astro — Standar Teknis
 
@@ -29,14 +29,14 @@ Kata **wajib** di dokumen ini berarti pelanggarannya menggagalkan gerbang mutu, 
 
 | Nilai | `awcms` | repo ini | Keadaannya |
 | --- | --- | --- | --- |
-| Bun | `1.3.14` | `1.4.4` | Repo ini menaikkan pin-nya pada 5 September 2026 (ke `1.4.2`) dan lagi pada 24 Oktober 2026 (ke `1.4.4`); kolom `awcms` tidak berubah dan kini tertinggal — dijaga `tests/versi-toolchain.test.mjs` atas lima nilai di sini |
+| Bun | `1.3.14` | `1.4.5` | Repo ini menaikkan pin-nya pada 5 September 2026 (ke `1.4.2`), 24 Oktober 2026 (ke `1.4.4`), dan 2 Desember 2026 (ke `1.4.5`); kolom `awcms` tidak berubah dan kini tertinggal — dijaga `tests/versi-toolchain.test.mjs` atas lima nilai di sini |
 | `astro` | `^7.2.4` | `^7.4.12` | **Repo ini DI DEPAN sejak 2 September 2026** — lima patch waktu itu, dan dua minor pada bump keamanan Oktober 2026 yang menaikkannya ke `^7.4.2` — dan arahnya yang baru: sejak 23 Agustus ia cocok persis dengan `awcms`, dan yang memisahkannya adalah Dependabot yang menaikkan repo ini sendirian. Tidak ada apa pun di sini yang bergantung pada keduanya sepakat — rentang patch `astro` tidak membawa kontrak lintas-repo — jadi selisihnya dicatat alih-alih ditutup dengan menahan patch yang bisa saja relevan bagi keamanan. `awcms` akan menutupnya lewat bump-nya sendiri. Kolom ketiga yang punya pemeriksa; **kolom ini ditulis tangan dan dibaca dari `ahliweb/awcms` pada 2 September 2026**, jadi perlakukan ia sebagai catatan yang bisa basi |
 | `@astrojs/node` | `^11.1.4` | `^11.1.14` | Sama seperti di atas; dinaikkan 18 November 2026 untuk menutup GHSA-r3h5-4585-7x3w (`<=11.1.11`) dan sekali lagi pada 29 November 2026 ke `^11.1.14` |
 | `typescript` | `^7.0.2` | `^6.0.3` | **Sengaja berbeda, dan mengikat.** Pin 6.x di sini adalah syarat hidupnya gerbang `astro check` — lihat [ADR-0037](../adr/0037-pin-typescript-6-adalah-syarat-hidupnya-gerbang-astro-check.md) |
 
 ### Inventaris dependensi, 24 Oktober 2026 (issue #126)
 
-Potret yang ditulis tangan, diambil dengan `bun outdated` dan `bun audit --audit-level=low` pada Bun `1.4.4`; ia bisa basi, dan `bun.lock` adalah catatan yang hidup. **Hasil: tidak ada yang usang di dalam rentang yang dinyatakan, sehingga tidak ada dependensi yang berubah.**
+Potret yang ditulis tangan, diambil dengan `bun outdated` dan `bun audit --audit-level=low` pada Bun `1.4.5`; ia bisa basi, dan `bun.lock` adalah catatan yang hidup. **Hasil: tidak ada yang usang di dalam rentang yang dinyatakan, sehingga tidak ada dependensi yang berubah.**
 
 | Paket | Dinyatakan | Terkunci sebelum | Terkunci sesudah | Terbaru | Tindakan |
 | --- | --- | --- | --- | --- | --- |
@@ -45,13 +45,13 @@ Potret yang ditulis tangan, diambil dengan `bun outdated` dan `bun audit --audit
 | `@astrojs/sitemap` | `^3.7.5` | `3.7.4` | `3.7.6` | `3.7.6` | dinaikkan 23 November 2026 (dalam rentang, tanpa major) |
 | `@astrojs/check` | `^0.9.12` | `0.9.12` | `0.9.12` | `0.9.12` | tidak ada, sudah terbaru; peer `typescript ^5 \|\| ^6` |
 | `compression` | `^1.8.2` | `1.8.2` | `1.8.2` | `1.8.2` | tidak ada, sudah terbaru |
-| `@types/bun` | `^1.4.5` | `1.4.4` | `1.4.5` | `1.4.5` | dinaikkan 29 November 2026 (dalam rentang, tanpa major); pin runtime Bun tetap `1.4.4`, tipenya satu patch di depan |
+| `@types/bun` | `^1.4.5` | `1.4.4` | `1.4.5` | `1.4.5` | dinaikkan 29 November 2026 (dalam rentang, tanpa major); pin runtime Bun saat itu `1.4.4` dan tipenya satu patch di depan; runtime menyusul pada 2 Desember 2026 |
 | `typescript` | `^6.0.3` | `6.0.3` | `6.0.3` | `7.0.2` | **ditahan (major)** — `@astrojs/check@0.9.12`, yang terbaru, masih menyatakan `typescript ^5 \|\| ^6`, sehingga 7.x akan mematikan gerbang `astro check` ([ADR-0037](../adr/0037-pin-typescript-6-adalah-syarat-hidupnya-gerbang-astro-check.md)); Dependabot mengabaikan `>=7` karena alasan yang sama. `6.0.3` adalah 6.x terbaru |
 
 - **Pembaruan, 29 November 2026:** `@astrojs/node` `11.1.13` ke `11.1.14` (terbit 18 November), `@playwright/test` `1.65.0` ke `1.65.1` (persis; terbit 13 November, berumur 16 hari sehingga memenuhi aturan dua minggu [ADR-0056](../adr/0056-accessibility-is-gated-by-axe-in-a-real-browser-with-no-exceptions.md) §8) dan `@types/bun` `1.4.4` ke `1.4.5` (terbit 20 November). `@axe-core/playwright` tetap di `4.14.0`: `4.14.1` terbit 24 November dan ditahan menurut aturan ADR-0056 §8 yang sama sampai berumur dua minggu, yaitu mulai 8 Desember 2026. Ini menggantikan pull request otomatis #217 yang gagal di `Check` karena tabel ini tertinggal dari `package.json`.
 - **Pembaruan, 18 November 2026:** `@astrojs/node` dinaikkan dari `11.1.11` ke `11.1.13` dalam major yang sama, menutup GHSA-r3h5-4585-7x3w (moderate, `<=11.1.11`); ikut membawa `@astrojs/internal-helpers` `0.13.2`. `picomatch` GHSA-fc5q-39xc-vjpf adalah satu-satunya advisory yang masih dikecualikan dari `bun audit`, dimitigasi tambalan lokal (lihat [`standar-performa-dan-keamanan.id.md`](standar-performa-dan-keamanan.id.md)).
 - **Pembaruan, 7 November 2026:** `astro` dan `@astrojs/node` dinaikkan dalam major yang sama ke baris yang bertanda di atas (tanpa major; `typescript` tetap ditahan). Bun `1.4.4` masih yang terbaru dan digest `Dockerfile` tidak berubah.
-- **Bun:** dipin `1.4.4` pada lima nilai; rilis terbaru di registry npm juga `1.4.4`, jadi tidak ada yang dinaikkan. Digest `Dockerfile` untuk `oven/bun:1.4.4-alpine` dibandingkan dengan digest indeks registry dan cocok.
+- **Bun:** dipin `1.4.5` pada lima nilai (dinaikkan dari `1.4.4` pada 2 Desember 2026); rilis terbaru di registry npm juga `1.4.5`. Digest `Dockerfile` untuk `oven/bun:1.4.5-alpine` (`sha256:da816670...`) dibaca dari digest indeks registry dan cocok dengan tag.
 - **Audit:** `bun audit --audit-level=low` melaporkan tidak ada kerentanan pada 355 paket. `overrides` `fast-uri` dan `nanoid` dibiarkan. Sejak 7 November 2026 ada dua lagi, `@emnapi/core` dan `@emnapi/runtime` dipin ke `1.11.3`: tanpa keduanya Bun memilih `@emnapi/runtime` `2.0.0-beta.2` (rentang peer `@napi-rs/wasm-runtime` di bawah `@astrojs/check`) dan `astro check` jatuh dengan `bridge.deleteEnv is not a function`; hapus setelah rentang peer itu me-resolve ke rilis stabil.
 - **Rollback:** perubahan ini tidak menggeser versi apa pun. Bila bump berikutnya bermasalah, revert commit-nya lalu jalankan `bun install --frozen-lockfile`; `bun run check:lockfile` memastikan lock kembali cocok dengan `package.json`.
 
