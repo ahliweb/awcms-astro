@@ -63,7 +63,9 @@ describe("workflow keamanan — celah 7 ADR-0028, pengganti CodeQL (ADR-0059)", 
   test("bun-version sama dengan packageManager", () => {
     const versi = pkg.packageManager.replace(/^bun@/, "");
     const dipakai = [...keamanan.matchAll(/bun-version:\s*"([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(dipakai, [versi]);
+    // Dua job memasang Bun (gerbang dan pilot Betterleaks): setiap pemasangan harus sama.
+    assert.ok(dipakai.length >= 1, "tidak ada pemasangan Bun di keamanan.yml");
+    assert.deepEqual(dipakai, dipakai.map(() => versi));
   });
 
   test("CodeQL tidak kembali", () => {
@@ -83,5 +85,44 @@ describe("workflow keamanan — celah 7 ADR-0028, pengganti CodeQL (ADR-0059)", 
   test("jumlah dihitung dari berkas TERLACAK, bukan daftar tulisan tangan", () => {
     assert.match(blok, /git ls-files '\*\.astro'/);
     assert.match(blok, /git ls-files '\*\.ts' '\*\.mjs' '\*\.js'/);
+  });
+});
+
+describe("lapis L1 per ekosistem (DL-122, ADR-0060)", () => {
+  const doc = Bun.YAML.parse(keamanan);
+  const langkah = doc.jobs.keamanan.steps.map((l) => `${l.name ?? ""}\n${l.run ?? ""}`);
+  const indeks = (cari) => langkah.findIndex((l) => l.includes(cari));
+
+  test("langkah L1 ada di JOB WAJIB yang sama: pasang, basis data OSV, lalu gerbang", () => {
+    const pasang = indeks("pasang-alat-l1.ts pasang semua");
+    const osv = indeks("osv-basis-data.ts ambil");
+    const gerbang = indeks("jalankan-l1.ts scan");
+    assert.ok(pasang >= 0 && osv > pasang && gerbang > osv, "urutan pasang, basis data OSV, scan rusak atau hilang");
+  });
+
+  test("gerbang L1 tidak dilemahkan: tanpa continue-on-error pada job wajib", () => {
+    assert.doesNotMatch(JSON.stringify(doc.jobs.keamanan), /continue-on-error/);
+  });
+
+  test("L1 tidak memasang Bandit atau PHPStan karena repo tanpa berkas Python atau PHP", () => {
+    // Bila berkas Python atau PHP muncul, langkah pemasangan Bandit atau PHPStan WAJIB ditambahkan (runner L1 gagal tertutup).
+    assert.equal(indeks("pasang-bandit-phpstan.ts"), -1);
+  });
+
+  test("pin L1 dan berkas pendukung ada", () => {
+    for (const f of [
+      "tools/ci/l1/alat-l1.pin.json",
+      "tools/ci/l1/jalankan-l1.ts",
+      "tools/ci/l1/sigstore-trusted-root.json",
+      "tools/ci/secrets/betterleaks-pilot.ts"
+    ]) {
+      assert.ok(existsSync(f), `${f} hilang`);
+    }
+  });
+
+  test("pilot Betterleaks adalah job terpisah tanpa needs dan tanpa menjadi syarat job wajib", () => {
+    assert.equal(doc.jobs["pilot-betterleaks"].name, "keamanan / pilot-betterleaks");
+    assert.equal(doc.jobs["pilot-betterleaks"].needs, undefined);
+    assert.equal(doc.jobs.keamanan.needs, undefined);
   });
 });

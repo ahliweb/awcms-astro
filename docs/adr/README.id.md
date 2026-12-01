@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](README.md)
 
-<!-- i18n-source-hash: sha256:6fd4ab4b9abd2b765868c8f005870d4edc0d6104769f1b9ccace5486126c7e02 -->
+<!-- i18n-source-hash: sha256:97afb1a072a39c847c22787b44e40a2617021ef1d3b13cf21d8d33a8237afd34 -->
 
 # Architecture Decision Records
 
@@ -66,6 +66,7 @@ menyesuaikan gaya, menambah tes.
 | [0057](0057-awcms-first-orders-ownership-and-contract-not-code-and-three-gates-separate-design-mock-and-release.md) | "`awcms` dulu" mengurutkan kepemilikan dan kontrak, bukan kode: tiga gerbang (kesiapan desain, build dengan mock hasil kontrak, integrasi dan rilis) agar mock tidak pernah menggantikan backend nyata; menjernihkan ADR-0034 §4 dan ADR-0038 tanpa mengubah norma | Diterima |
 | [0058](0058-editorial-neutralisation-of-entity-names-meaning-unchanged.md) | Netralisasi editorial nama entitas di ADR yang diterima: nama dibaca sebagai kategori, hanya target tautan yang disunting, tidak ada keputusan yang berubah | Diterima |
 | [0059](0059-opengrep-replaces-codeql-with-copied-rules-and-a-shrink-only-baseline.md) | OpenGrep menggantikan CodeQL sebagai mesin analisis statik (aturan tersalin pada commit terpin, baseline yang hanya menyusut, gitleaks atas rentang commit, check wajib berganti nama menjadi `keamanan / sast-rahasia-dependensi`) — menggantikan [ADR-0032](0032-dua-celah-terakhir-ditutup-dengan-syarat-kejujuran.md) §A | Diterima |
+| [0060](0060-the-security-leg-gains-the-l1-per-ecosystem-layer-and-a-betterleaks-pilot.md) | Leg keamanan [ADR-0059](0059-opengrep-replaces-codeql-with-copied-rules-and-a-shrink-only-baseline.md) memperoleh lapis L1 per ekosistem dari standar lintas-portofolio internal (DL-122): pemeriksa terpin (OSV-Scanner offline, zizmor, actionlint, hadolint, ShellCheck) disalin ke `tools/ci/l1/` dan dijalankan di job wajib yang sama, OpenGrep kini diverifikasi cosign, baseline yang hanya menyusut dan pengecualian bertanggal 7, 30, dan 90 hari (keduanya tidak dibuat saat adopsi), ditambah pilot Betterleaks informasional sebagai job terpisah non-wajib dengan verifikasi aktif mati; bergantung pada pull request ADR-0059 di-merge lebih dulu | Proposed |
 
 > **Kenapa penomoran mulai dari 0014.** ADR di repo ini melanjutkan urutan repo
 > rujukan yang identitasnya dilepas di [#11](https://github.com/ahliweb/awcms-astro/pull/11);
