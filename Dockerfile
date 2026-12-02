@@ -68,6 +68,8 @@ ARG SITE_MARK
 ARG SITE_SOCIAL_IMAGE
 ARG SITE_LOCALES
 ARG AWCMS_API_URL
+# Token baca-saja satu tenant, sengaja hanya hidup di stage `build` (lihat atas).
+# hadolint ignore=DL3064
 ARG AWCMS_API_TOKEN
 # Hanya AWCMS_TENANT_ID. Dua variabel rantai lama sengaja TIDAK ada di sini:
 # sejak ADR-0018 keduanya DITOLAK build, bukan diabaikan, jadi meneruskannya
@@ -78,6 +80,8 @@ ARG AWCMS_TENANT_ID
 
 # `src/lib/env.ts` membaca `process.env` sebagai sumber otoritatif saat build,
 # jadi ARG perlu dinaikkan ke ENV agar terbaca `astro build`.
+# Sama seperti ARG di atas: stage `build` saja, tidak ikut stage runtime.
+# hadolint ignore=DL3064
 ENV SITE_URL=$SITE_URL \
     SITE_NAME=$SITE_NAME \
     SITE_DESCRIPTION=$SITE_DESCRIPTION \
@@ -117,6 +121,8 @@ RUN bun run build
 # AWCMS_* dilepas untuk langkah ini karena tes-tes ini menyetir env-nya sendiri;
 # nilai build yang sungguhan bocor ke dalamnya menggagalkan tes yang seharusnya
 # hijau.
+# Tetap RUN terpisah: tiap gerbang punya lapisan dan pesan galatnya sendiri.
+# hadolint ignore=DL3059
 RUN env -u AWCMS_API_URL -u AWCMS_API_TOKEN -u AWCMS_TENANT_ID \
     bun test tests/penyaji.test.mjs tests/keluaran-csp.test.mjs \
              tests/content-blocks.test.mjs tests/seni-lokal.test.mjs
@@ -126,6 +132,8 @@ RUN env -u AWCMS_API_URL -u AWCMS_API_TOKEN -u AWCMS_TENANT_ID \
 # yang bocor ke layar) butuh `dist/client`, dan di CI repo template `dist/`
 # tidak pernah ada. Di sini ia ada, dan yang diperiksa adalah berkas yang persis
 # akan disajikan.
+# Tetap RUN terpisah: lihat catatan di atas.
+# hadolint ignore=DL3059
 RUN bun run audit:konten
 
 # ---- runtime: Bun non-root, hanya keluaran build ---------------------------
@@ -167,6 +175,8 @@ COPY --from=build /app/server/purge-cdn.mjs ./dist/server/purge-cdn.mjs
 
 # Image bun sudah membawa pengguna non-root `bun`. Tidak ada alasan proses yang
 # hanya membaca berkas berjalan sebagai root.
+# Nama `bun` dari image dasar; uid-nya tidak dikunci di sini supaya tidak menebak.
+# hadolint ignore=DL3066
 USER bun
 
 EXPOSE 8080
@@ -176,6 +186,6 @@ EXPOSE 8080
 # dan penyaji ini tidak punya padanan `ALLOWED_HOSTS` yang menolak permintaan
 # ber-`Host: localhost`. Lihat docs/deploy-coolify.md.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1
+  CMD ["sh", "-c", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
 
 CMD ["bun", "dist/server/penyaji.mjs"]

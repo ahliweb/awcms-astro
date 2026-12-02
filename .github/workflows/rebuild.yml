@@ -59,8 +59,11 @@ jobs:
       # eksplisit supaya "tidak jalan" tidak pernah menyamar jadi "lulus".
       - name: Periksa apakah target deploy dikonfigurasi
         id: syarat
+        env:
+          COOLIFY_API_URL: ${{ vars.COOLIFY_API_URL }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
         run: |
-          if [ -n "${{ vars.COOLIFY_APP_UUID }}" ] && [ -n "${{ vars.COOLIFY_API_URL }}" ]; then
+          if [ -n "$COOLIFY_APP_UUID" ] && [ -n "$COOLIFY_API_URL" ]; then
             echo "siap=true" >> "$GITHUB_OUTPUT"
           else
             echo "siap=false" >> "$GITHUB_OUTPUT"
