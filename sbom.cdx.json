@@ -6,8 +6,8 @@
     "component": {
       "type": "application",
       "name": "awcms-astro",
-      "version": "0.7.1",
-      "purl": "pkg:npm/awcms-astro@0.7.1"
+      "version": "0.7.2",
+      "purl": "pkg:npm/awcms-astro@0.7.2"
     }
   },
   "components": [
@@ -218,12 +218,12 @@
     {
       "type": "library",
       "name": "@astrojs/node",
-      "version": "11.1.13",
-      "purl": "pkg:npm/%40astrojs/node@11.1.13",
+      "version": "11.1.14",
+      "purl": "pkg:npm/%40astrojs/node@11.1.14",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "b387cfb9d8624299121812e9ab603e1730f21980f4976010fabcfc5c5d51f048ca955bf4a81053493247d33c0e6634b73f29447ec02b0fc75e4f79275a7529ca"
+          "content": "11472583dcdca9f8593316bfd14559c531c51ef6a58b69fa69215096a10c60131e3c9f07d3b965ced6c36832226ed959498d18c0306862d2d78d5828cc589df4"
         }
       ]
     },
@@ -302,12 +302,12 @@
     {
       "type": "library",
       "name": "@axe-core/playwright",
-      "version": "4.14.0",
-      "purl": "pkg:npm/%40axe-core/playwright@4.14.0",
+      "version": "4.14.1",
+      "purl": "pkg:npm/%40axe-core/playwright@4.14.1",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "4865211b93c81ddd9e31da60045d8fc902ce857faac834763d3e1c9a84b8424d9a93e8d7febad2becb7d9743c6bf95931e894aa5432f566a07a6be1c6607f545"
+          "content": "7123758a3ad62e794ea1fdb6b0f37846d5864a83e9b7b1b3395c8e2a89b28673eccb57cf36845d0622405338ae091b3c2a82b9d242ae7e231416dee2b40bb03a"
         }
       ]
     },
@@ -1058,12 +1058,12 @@
     {
       "type": "library",
       "name": "@playwright/test",
-      "version": "1.65.0",
-      "purl": "pkg:npm/%40playwright/test@1.65.0",
+      "version": "1.65.1",
+      "purl": "pkg:npm/%40playwright/test@1.65.1",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "8865112c6b8a0cb6a448497b3e07eff21edff972d3f95f3ad567e1cf4ce5125e67c85b8a528a5d90504f2aa4e5953529d3a68ec0fb87f22b9411bdf2a773296d"
+          "content": "cbe3422119b62ef638b255155af1a1d67ba327c445fe1122b08b2ada6b543e07500b82fbd356eae61646321ae97978c00afc2f3bdb63e5d26a86f33a4cff656f"
         }
       ]
     },
@@ -1754,12 +1754,12 @@
     {
       "type": "library",
       "name": "@types/bun",
-      "version": "1.4.4",
-      "purl": "pkg:npm/%40types/bun@1.4.4",
+      "version": "1.4.5",
+      "purl": "pkg:npm/%40types/bun@1.4.5",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f709110d75172b5db8a449c0bad13a9ff975f23fa2f460b92001caf13997ff69e5c921139a4cb4394eb22f953ca56d40a0a87ef8037d6ae0c2afae3b05fbab8d"
+          "content": "0e9830348f73d0bd52d20b5be3940b09683009470c2e7b0760c24742fa4d8fb7ab1a208606fa60825b4021e011aeda1b34c28cbb2d143fb8b9ead28a83016cfd"
         }
       ]
     },
@@ -2126,12 +2126,12 @@
     {
       "type": "library",
       "name": "bun-types",
-      "version": "1.4.4",
-      "purl": "pkg:npm/bun-types@1.4.4",
+      "version": "1.4.5",
+      "purl": "pkg:npm/bun-types@1.4.5",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "ca3ac9879a065fb98c3ca19dd7d617c888e612e8f81b8ccd0b7d1bb3b3ccf40cfb350de7745de3ea16de45dbc94d1404849fc5610c16d1ada6a307848b684cc5"
+          "content": "1021e7fbd7612f7c2fd06eaed3eedd42fae76a29978910f1c5ead806685368bc89104baf4cf5a4d85c9edd721fe58fbe2482221ca7d0c3867b5790fc2ae8976e"
         }
       ]
     },
@@ -3710,18 +3710,6 @@
     {
       "type": "library",
       "name": "playwright-core",
-      "version": "1.65.0",
-      "purl": "pkg:npm/playwright-core@1.65.0",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "bcd48a807e98aad37b71d4ff2f7df8ce8d1af98c24ae989ccab1c995658f226fd0f8d9f64962278a5d35a13d266eef7a5381a0a11b426100fd0b3250823bbe94"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "playwright-core",
       "version": "1.65.1",
       "purl": "pkg:npm/playwright-core@1.65.1",
       "hashes": [
@@ -3734,12 +3722,12 @@
     {
       "type": "library",
       "name": "playwright",
-      "version": "1.65.0",
-      "purl": "pkg:npm/playwright@1.65.0",
+      "version": "1.65.1",
+      "purl": "pkg:npm/playwright@1.65.1",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "17700c59c478e2a301b7892afba29bea65fb6e3197b2192d28538f50b77bade103e992567af8db351ab2b0feeaf8001313d91d3c464189b7b1d4162cbe956878"
+          "content": "bc9d45ba83ab37038a1d421512f4adde34f52fec238c3a7087022cb4ab5fbd387c5c81b8146e1b205baf35d3318bcd4b19f02152051995e54568e2d8e1121453"
         }
       ]
     },
