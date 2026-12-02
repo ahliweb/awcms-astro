@@ -1,12 +1,12 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](agentic-engineering-loop-2026-12-02.md)
 
-<!-- i18n-source-hash: sha256:a54a709783896531a12e0a53ab1be2e165bf879693f24e80b676367f686344cd -->
+<!-- i18n-source-hash: sha256:6ee7ce19276d79e14f246a6e40c57c538c286ad6cf0dac6799fd0e9372090364 -->
 
 # Loop rekayasa agentik — AWCMS Astro: permukaan publik statis dan admin USER yang dinyatakan
 
 ## Kendali dokumen
 
-- **Versi:** v0.2.0
+- **Versi:** v0.2.1
 - **Terakhir diperbarui:** 2026-12-02
 - **Status:** Hanya riset dan rujukan. Tidak mengikat: tanpa keputusan gerbang 9 atau gerbang 15, tanpa pemasangan, tanpa deployment. Setiap butir pilot di bawah ini adalah **usulan**.
 - **Pelacak:** [#228](https://github.com/ahliweb/awcms-astro/issues/228) (tetap terbuka).
@@ -35,6 +35,9 @@ Usulan: pakai keputusan-keputusan itu apa adanya. Perluas glosarium repo hanya b
 - Hanya permukaan USER yang dinyatakan: tolak `owner` dan cakupan SYSTEM apa pun.
 - Pertahankan uji tanpa-backend yang ada tetap hijau; jangan mengklaim BFF sudah diimplementasikan.
 - Uji penerimaan pengguna, bila berlaku, menjadi tanggung jawab situs turunan dari template ini.
+- Rollback pilot: pilot bersifat sintetis dan baca-saja, tanpa mutasi produksi. Rollback berarti menghentikan run pilot serta membuang artefak dan branch pilot. Tidak ada state yang dipulihkan, dan tidak ada aturan atau kode yang berubah.
+- Lulus: setiap run meninggalkan catatan serah-terima dengan SHA commit, perintah, dan kode keluar nyata; peninjau independen tidak menemukan gerbang yang dilompati; uji tanpa-backend yang ada tetap hijau; tidak ada perubahan aturan atau kode. Ambang numerik, bila ada, ditetapkan pemilik sebelumnya.
+- Gagal: bukti hilang, ada gerbang yang dilewati, atau ada klaim tanpa sumber. Bila gagal, pilot dihentikan, di-rollback seperti di atas, dan temuan dicatat di #228.
 
 ## Bukti dan status keputusan
 
@@ -130,5 +133,6 @@ Rujukan:
 
 ## Changelog
 
+- v0.2.1 (2026-12-02): pilot dilengkapi rollback dan kriteria lulus atau gagal (penerimaan isu).
 - v0.2.0 (2026-12-02): revisi tinjauan; rujukan dikoreksi, klaim internal diperiksa terhadap `main`, cermin Indonesia dan changeset ditambahkan.
 - v0.1.0 (2026-12-02): usulan riset dan pilot awal yang tidak mengikat.

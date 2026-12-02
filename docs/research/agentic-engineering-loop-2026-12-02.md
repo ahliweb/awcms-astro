@@ -4,7 +4,7 @@
 
 ## Document control
 
-- **Version:** v0.2.0
+- **Version:** v0.2.1
 - **Last updated:** 2026-12-02
 - **Status:** Research and reference only. Non-binding: no Gate 9 or Gate 15 decision, no installation, no deployment. Every pilot item below is **proposed**.
 - **Tracker:** [#228](https://github.com/ahliweb/awcms-astro/issues/228) (stays open).
@@ -33,6 +33,9 @@ Proposal: reuse these decisions as they are. Extend the repo glossary only where
 - Declared USER surface only: reject `owner` and any SYSTEM scope.
 - Keep the existing no-backend tests green; do not claim that a BFF is implemented.
 - User acceptance testing, where it applies, belongs to the site derived from this template.
+- Rollback of the pilot: the pilot is synthetic and read-only, with no production mutation. Rollback means stopping the pilot run and discarding the pilot artifacts and branch. No state needs to be restored, and no rule or code changes.
+- Pass: every run leaves a handoff note with commit SHA, commands and real exit codes; an independent reviewer finds no skipped gate; the existing no-backend tests stay green; no rule or code change results. Numeric thresholds, if any, are set by the owner beforehand.
+- Fail: evidence is missing, a gate was bypassed, or a claim has no source. On failure the pilot is stopped, rolled back as above, and the finding recorded on #228.
 
 ## Evidence and decision status
 
@@ -128,5 +131,6 @@ References:
 
 ## Changelog
 
+- v0.2.1 (2026-12-02): pilot gains rollback and pass/fail criteria (issue acceptance).
 - v0.2.0 (2026-12-02): review revision; references corrected, internal claims checked against `main`, Indonesian mirror and changeset added.
 - v0.1.0 (2026-12-02): initial non-binding research and pilot proposal.
