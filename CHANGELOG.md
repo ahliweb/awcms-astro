@@ -8,6 +8,101 @@ Berkas ini diisi `bun run release` dengan melipat seluruh changeset di [`.change
 
 Sejak [ADR-0040](docs/adr/0040-changeset-menyatakan-bump-semver.md) setiap changeset menyatakan `bump: major | minor | patch`, dan versi berikutnya adalah bump TERBESAR di antara yang menunggu — jadi besar sebuah rilis adalah akibat dari isinya, bukan keputusan terpisah yang diambil saat merilis.
 
+## [0.7.2] — 2026-12-02
+
+> **Build integrasi tidak berjalan pada rilis ini.** `AWCMS_API_URL` kosong,
+> yang normal untuk repo template ini sendiri — jadi `bun run build`,
+> `bun run audit:konten`, dan lapis penyaji/CSP di `bun test` DILEWATI, bukan
+> lulus. Sebuah situs yang dibangun dari template ini mengisi variabel itu dan
+> menjalankan ketiganya.
+
+### OpenGrep menggantikan CodeQL sebagai analisis statik
+
+Workflow CodeQL dicabut karena ketentuan lisensinya (standar lintas-portofolio internal, DL-098); `.github/workflows/keamanan.yml` menambah gitleaks atas rentang commit dan OpenGrep v2.1.0 (biner dipin SHA256, aturan `opengrep-rules` tersalin pada commit terpin, baseline yang hanya menyusut). Gerbang gagal hanya pada temuan ERROR baru. Alasan dan batasnya ada di ADR-0059.
+
+- Check wajib `Analyze (javascript-typescript)` diganti `keamanan / sast-rahasia-dependensi`; penggantian di ruleset adalah tindakan pemilik.
+- Batas `.astro` tidak dianalisis tetap dinyatakan di ringkasan run.
+- Tidak ada perubahan keluaran situs atau dependensi runtime.
+
+### Riset bukti desain dan spesifikasi berbantuan AI
+
+Catatan riset isu #210: bukti desain berbantuan AI untuk permukaan publik dan admin USER, berstatus usulan. Dokumen EN dengan cermin Indonesia (ADR-0039); rujukan diperiksa saat pengambilalihan dan yang tidak dapat dibuka ditandai belum terverifikasi.
+
+- Dokumen baru `docs/research-ai-assisted-design-evidence-2026-11-28.md` dan cermin `.id.md`.
+- Tidak ada perubahan kode runtime, rute, dependency, CI, atau basis data; tidak ada persetujuan gerbang atau implementasi. Isu #210 tetap terbuka.
+
+### Riset kapabilitas intelligence mandiri
+
+Catatan riset isu #212: konsep kapabilitas intelligence yang orisinal dan aksesibel untuk permukaan publik dan admin USER, berstatus usulan. Dokumen EN dengan cermin Indonesia (ADR-0039); rujukan diperiksa saat pengambilalihan dan yang tidak dapat dibuka ditandai belum terverifikasi. Nama dan klaim produk komersial tidak dimuat.
+
+- Dokumen baru `docs/research/independent-intelligence-reference-2026-11-28.md` dan cermin `.id.md`.
+- Tidak ada perubahan kode runtime, rute, dependency, CI, atau basis data; tidak ada persetujuan gerbang atau implementasi. Isu #212 tetap terbuka.
+
+### Dependensi dinaikkan: @astrojs/node, @playwright/test dan @types/bun
+
+`@astrojs/node` ke ^11.1.14, `@playwright/test` ke 1.65.1 (persis) dan `@types/bun` ke ^1.4.5, bersama lockfile-nya. Ini menggantikan pull request otomatis #217, yang gagal di Check karena tabel selisih versi di standar teknis tertinggal dari `package.json`; tabel itu (EN dan ID) kini diperbarui bersama. `@axe-core/playwright` sengaja tetap di 4.14.0: 4.14.1 terbit 24 November 2026, dan ADR-0056 §8 hanya menerima rilis yang sudah berumur dua minggu, jadi ia baru boleh diambil mulai 8 Desember 2026. `@playwright/test` 1.65.1 terbit 13 November dan sudah memenuhi aturan itu.
+
+- Semua kenaikan di dalam rentang yang sama, tanpa major; tidak ada perubahan kode.
+
+### Riset egress BFF bersama dan kontrak klien 429
+
+Catatan riset isu #214: spesifikasi dan rencana uji untuk kelak, bila situs menyatakan permukaan terautentikasi, agar BFF dengan egress bersama tidak membuat pengguna saling terkena pembatasan laju di hulu. Berstatus usulan. Dokumen EN dengan cermin Indonesia (ADR-0039); rujukan primer diperiksa dengan membuka halamannya dan yang tidak terbaca ditandai belum terverifikasi saat pengambilalihan.
+
+- Dokumen baru `docs/research/bff-shared-egress-rate-limit-429-2026-11-29.md` dan cermin `.id.md`: identitas layanan dan sesi yang diverifikasi hulu tanpa meneruskan header klien, kontrak 429 dengan `Retry-After`, jitter dan retry terbatas, idempotensi, beda 429 dan 503, `no-store`, UX penolakan aksesibel, rencana uji sintetis, dan status per butir.
+- Tidak ada perubahan kode runtime, rute, dependensi, CI, atau basis data; profil statis tidak berubah dan tidak ada folder backend atau SSR baru. Tidak ada uji yang dijalankan atau diklaim, dan tidak ada keputusan gerbang. Isu #214 ditutup saat merge atas keputusan pemilik 2026-11-29 (riset diterima sebagai usulan; implementasi lewat isu baru setelah Gate 9).
+
+### Riset kebugaran arsitektur lapisan pengalaman dan batas API
+
+Catatan riset isu #216: apakah repo ini masih menjadi lapisan pengalaman tanpa data, logika domain, atau otoritas, dan gerbang mana yang sudah menangkap tiap cara ia bisa diam-diam berubah. Berstatus usulan. Dokumen EN dengan cermin Indonesia (ADR-0039); rujukan diperiksa saat penulisan dan yang tidak dapat dibuka ditandai belum terverifikasi.
+
+- Dokumen baru `docs/research/experience-layer-architecture-fitness-2026-11-29.md` dan cermin `.id.md`: matriks bukti permukaan yang ada versus direncanakan pada commit yang dipin, tabel lima risiko dengan gerbang yang ada, celah, dan usulan fixture negatif yang memakai ulang tes yang ada, serta daftar calon isu implementasi yang belum dibuka.
+- Tidak ada perubahan kode runtime, rute, dependency, tes, CI, atau basis data; tidak ada persetujuan gerbang atau implementasi. Isu #216 ditutup saat merge atas keputusan pemilik 2026-11-29 (riset diterima sebagai usulan; calon isu dibuka setelah Gate 9).
+
+### Riset UI event agent untuk admin USER
+
+Melengkapi dokumen riset isu #207: kontrak event MOCK (event bertipe, snapshot dan cursor, replay dan reconnect terbatas, polling sebagai fallback, SSE hanya setelah kontrak diterima), rencana uji (tenant, Origin, reconnect, XSS, aksesibilitas), kasus UX sintetis, matriks bukti dan gap, tautan ke pekerjaan yang ada (#123, `awcms` #1168 dan #1186), serta status rujukan. Semua berstatus usulan; klaim yang belum terverifikasi ditandai.
+
+- Dokumen `docs/openbot-hermes-reference-2026-11-25.md` dan cermin `.id.md` diperbarui ke v0.2.0; path dipertahankan karena dirujuk dari #207.
+- Tidak ada perubahan runtime, rute, endpoint, dependency, CI, atau basis data; tidak ada persetujuan gerbang. Isu #207 ditutup saat merge atas keputusan pemilik 2026-11-29 (riset diterima sebagai usulan; implementasi lewat isu baru setelah Gate 9).
+
+### Bun naik dari 1.4.4 ke 1.4.5 di setiap tempat yang memin-nya
+
+Pin Bun adalah satu nilai yang ditulis di lima tempat (ADR-0015, dijaga `tests/versi-toolchain.test.mjs`), dan pin yang basi tidak menggagalkan apa pun: ia hanya membuat run lokal, CI, dan image produksi tidak sepakat soal runtime. Bun 1.4.5 adalah rilis terbaru di registry npm.
+
+- `packageManager` di `package.json`, setiap `bun-version` di `ci.yml` dan `keamanan.yml` (termasuk job L1 dan pilot) kini `1.4.5`.
+- Kedua stage `Dockerfile` kini `oven/bun:1.4.5-alpine@sha256:da816670...`: digest indeks (manifest list) yang dilaporkan registry Docker Hub untuk tag `1.4.5-alpine`, dibaca dari API registry. Saat tag dan digest sama-sama ada, digest yang menang, jadi mengganti tag saja akan membangun versi lama.
+- `@types/bun` sudah `^1.4.5` sejak 29 November, jadi tidak berubah.
+- Baris Bun di tabel versi `docs/awcms-astro/standar-teknis.md` dan cermin `.id.md`, serta sebutan versi di dua dokumen kontrak bun-realtime-client-boundary dan crm-public-ux-contract (EN/ID), mengikuti `1.4.5`. Catatan bertanggal dan riwayat dibiarkan.
+- Tidak ada perubahan keluaran situs, dependensi runtime, atau perilaku aplikasi.
+
+### Lapis L1 per ekosistem dan pilot Betterleaks di leg keamanan
+
+Leg keamanan (`.github/workflows/keamanan.yml`) memperoleh lapis L1 dari standar lintas-portofolio internal DL-122, di dalam job wajib yang sama: OSV-Scanner offline atas `bun.lock`, zizmor dan actionlint atas workflow, hadolint atas `Dockerfile`, semuanya terpin SHA256 dan diverifikasi tanda tangan atau provenance bila rilisnya menyediakan. Gerbang hanya memblokir temuan baru; baseline hanya menyusut dan pengecualian bertanggal dibatasi 7, 30, 90 hari. OpenGrep kini diverifikasi tanda tangan cosign-nya. Alasan dan batasnya ada di ADR-0060 (Proposed).
+
+- Job baru `keamanan / pilot-betterleaks` hanya informasional: bukan check wajib, verifikasi aktif mati, nilai rahasia disamarkan; gitleaks tetap satu-satunya gerbang rahasia.
+- Nama check wajib `keamanan / sast-rahasia-dependensi` tidak berubah; ruleset tidak diubah.
+- Tidak ada perubahan keluaran situs, dependensi runtime, atau pin Bun.
+
+### Serap ADR 0173, 0174, 0175, dan 0176 dari awcms
+
+Menambahkan empat baris vonis `diperiksa` di blok serapan skill integrasi, supaya `audit:serapan` hijau lagi. Keempatnya dibaca dan tidak menyentuh jalur build statis: 0173 (OpenGrep menggantikan CodeQL) dan 0176 (lapis L1 leg keamanan CI) adalah CI `awcms` sendiri. Baris keduanya menyatakan apa adanya bahwa leg itu belum diterapkan di repo ini karena PR #209 belum di-merge, dan `main` masih menjalankan CodeQL. 0174 (ingress token sosial sebagai role basis data sendiri) dan 0175 (batas payroll memakai allow-list) adalah backend `awcms` yang tidak dipanggil repo ini. Ringkasan di cermin Indonesia kini menyebut ADR-0176 sebagai puncak.
+
+- Hanya memengaruhi pencatatan serapan; tidak ada perubahan keluaran situs, dependensi, atau deployment.
+
+### Serap ADR 0177 dan 0178 dari awcms
+
+Menambahkan dua baris vonis `diperiksa` di blok serapan skill integrasi, supaya `audit:serapan` hijau lagi. Keduanya dibaca dan tidak menyentuh jalur build statis: 0177 (format tanda tangan permintaan worker OMES) hanya menyangkut rute worker modul `omes-control` di `awcms`, yang tidak dipanggil repo ini; 0178 (satu topik status pengiriman realtime per kanal, mengubah ADR-0154) menyangkut rute SSE operator di `awcms`, sedangkan build statis ini tidak membuka koneksi realtime. Ringkasan di cermin Indonesia kini menyebut ADR-0178 sebagai puncak.
+
+- Hanya memengaruhi pencatatan serapan; tidak ada perubahan keluaran situs, dependensi, atau deployment.
+- Tidak ada tindak lanjut kode di repo ini yang dituntut kedua ADR.
+
+### Turunkan temuan non-pemblokir lapis L1
+
+Menurunkan sebelas temuan non-pemblokir zizmor dan hadolint dari uji adopsi L1 (isu 226). Kedua `actions/checkout` di `ci.yml` memakai `persist-credentials: false` (tidak ada langkah yang memakai kredensial git). Ekspresi `vars.*` di blok `run` pada `ci.yml` dan `rebuild.yml` dipindah ke `env:`. Di `Dockerfile`, `HEALTHCHECK CMD` memakai notasi JSON (`sh -c`, perintah sama), sedangkan DL3064, DL3059, dan DL3066 diberi `hadolint ignore` beralasan tertulis karena mengubahnya berarti mengubah perilaku build atau menebak uid.
+
+- Tidak ada perubahan keluaran situs, dependensi, atau tag image.
+- Hadolint, zizmor, dan actionlint terpin dijalankan lokal: hadolint dan zizmor tanpa temuan.
+
 ## [0.7.1] — 2026-11-28
 
 > **Build integrasi tidak berjalan pada rilis ini.** `AWCMS_API_URL` kosong,
