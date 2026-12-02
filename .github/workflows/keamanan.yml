@@ -54,7 +54,7 @@ jobs:
       # Versi sama dengan `packageManager` (ADR-0015); dijaga tests/sast-opengrep.test.mjs.
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: "1.4.4"
+          bun-version: "1.4.5"
 
       # Gitleaks memindai RENTANG commit, bukan seluruh riwayat: pada
       # pull_request base..head, pada push rentang yang di-push. Tanpa rentang
@@ -184,7 +184,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: "1.4.4"
+          bun-version: "1.4.5"
 
       - name: Cache biner alat L1
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
