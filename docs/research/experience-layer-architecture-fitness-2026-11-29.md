@@ -4,13 +4,13 @@
 
 ## Document control
 
-- **Version:** v1.0.0
-- **Last updated:** 2026-11-29
+- **Version:** v1.0.1
+- **Last updated:** 2026-12-02
 - **Status:** Research and reference only. Every proposed fixture, gap and candidate issue below is a **proposal**. No product code, no route, no dependency, no test change, no Gate 9 or Gate 15 decision, and no permission to implement. No issue is opened by this document.
 - **Tracker:** [#216](https://github.com/ahliweb/awcms-astro/issues/216) (closed when this document merges, by the owner's decision of 2026-11-29: research accepted as a proposal; candidate issues C1–C7 are opened only after review and Gate 9). Builds on the closed ownership issue #136 and on the inventory of [`docs/ui-contract-inventory.md`](../ui-contract-inventory.md) (issue #187); it does not repeat that inventory, it asks a narrower question about the **boundary**.
 - **Evidence snapshot:** `origin/main` at `a25a5a4558bfb16710a0ac17a9805f1bbc5c2a8d` (2026-11-28, merge of #213). Every "verified" row below was read at that commit.
 - **Provenance:** written by an AI executor session under an orchestrator, on the owner's instruction, as a documentation-only change. Not a merge approval.
-- **Document Changeset:** First version.
+- **Document Changeset:** ISO/IEC 25010 catalogue link corrected from 90219 (ISO/IEC/IEEE 12207:2026) to 78176.
 
 ## Question and short answer
 
@@ -154,7 +154,7 @@ The references are used for vocabulary and for one question each. No text, code 
 | Al-Qora'n and Al-Said Ahmad, "Modular Monolith Architecture in Cloud Environments: A Systematic Literature Review", Future Internet, 2025 ([DOI](https://doi.org/10.3390/fi17110496)) | metadata and abstract via Crossref; the MDPI page returned 403 | metadata and abstract verified; **full text not verified at takeover** | the review reports inconsistent terminology, weak tool support and limited empirical benchmarking for modular monoliths, so any boundary claim here is local evidence, not a literature finding |
 | Fritzsch et al., "Developing a Framework for the Quality-Driven Migration to Microservices: A Multi-Method Design Science Study", Software: Practice and Experience, 2026 ([DOI](https://doi.org/10.1002/spe.70062)) | metadata and abstract via Crossref; the Wiley page returned 403 | metadata and abstract verified; **full text not verified at takeover** | its subject is migration from a monolith to services. It supports only a weak, indirect point: moving an authority across a boundary is a quality-driven decision with measures, which is how ADR-0014 treats the BFF. It is not evidence about this repo's static design |
 | Spring Modulith reference, "Verifying application module structure" ([page](https://docs.spring.io/spring-modulith/reference/verification.html)) | page read; summarised only | verified as a concept example | a boundary can be checked by a programmatic verification (no cycles, access only to a module's API, explicitly allowed dependencies) that throws on violation and is normally run from a test suite. That is the same shape as this repo's guard tests; it is an example of the concept, **not** a tool to adopt, and nothing from it is admitted |
-| ISO/IEC 25010 ([catalogue page](https://www.iso.org/standard/90219.html)) | the page returned 403 | **not verified at takeover**; no edition or year is stated here | the standard is only named as the family of quality characteristics (maintainability and modularity among them) that "architecture fitness" is measured against. No standard text is reproduced |
+| ISO/IEC 25010 ([catalogue page](https://www.iso.org/standard/78176.html)) | the page returned 403 when fetched; link corrected 2026-12-02 (the old one, 90219, is ISO/IEC/IEEE 12207:2026) | **edition 2023 reported by a web search result titled the page; page body not read** | the standard is only named as the family of quality characteristics (maintainability and modularity among them) that "architecture fitness" is measured against. No standard text is reproduced |
 
 What follows from the references, deliberately modest: the boundary is a design decision (Parnas), checked mechanically at build or test time (Spring Modulith as an example of shape), and the evidence base for modular-monolith claims in general is thin (the review). None of this changes a rule; it only supports keeping each guard small, named and local.
 
@@ -214,4 +214,5 @@ Further risks to the conclusions: the regular-expression findings concern only t
 
 ## Changelog
 
+- v1.0.1 (2026-12-02): ISO/IEC 25010 catalogue link corrected; the old link (90219) pointed to ISO/IEC/IEEE 12207:2026.
 - v1.0.0 (2026-11-29): first version from issue #216; evidence matrix, risk table with proposed fixtures, reference register, candidate issues and drift list; Indonesian mirror.

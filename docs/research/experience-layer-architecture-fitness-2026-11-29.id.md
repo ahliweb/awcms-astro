@@ -1,18 +1,18 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](experience-layer-architecture-fitness-2026-11-29.md)
 
-<!-- i18n-source-hash: sha256:4c59176a084433e82720f0e37e25b52c840425409b7ffeccad0fdd08d91b0c25 -->
+<!-- i18n-source-hash: sha256:185fa87040ec223ee320c3ebf39accc7153cdee71f96ca743c392ace14773361 -->
 
 # Kebugaran arsitektur lapisan pengalaman dan batas API
 
 ## Kendali dokumen
 
-- **Versi:** v1.0.0
-- **Terakhir diperbarui:** 2026-11-29
+- **Versi:** v1.0.1
+- **Terakhir diperbarui:** 2026-12-02
 - **Status:** Hanya riset dan rujukan. Setiap fixture, celah, dan calon isu di bawah ini adalah **usulan**. Tidak ada kode produk, rute, dependensi, perubahan tes, keputusan Gerbang 9 atau Gerbang 15, maupun izin untuk mengimplementasikan. Dokumen ini tidak membuka isu apa pun.
 - **Pelacak:** [#216](https://github.com/ahliweb/awcms-astro/issues/216) (ditutup saat dokumen ini di-merge, atas keputusan pemilik 2026-11-29: riset diterima sebagai usulan; calon isu C1–C7 baru dibuka setelah tinjauan dan Gate 9). Dibangun di atas isu kepemilikan #136 yang sudah tertutup dan inventaris [`docs/ui-contract-inventory.md`](../ui-contract-inventory.md) (isu #187); ia tidak mengulang inventaris itu, melainkan menanyakan hal yang lebih sempit tentang **batas**.
 - **Snapshot bukti:** `origin/main` pada `a25a5a4558bfb16710a0ac17a9805f1bbc5c2a8d` (2026-11-28, merge #213). Setiap baris "verified" di bawah dibaca pada commit itu.
 - **Asal-usul:** ditulis sesi AI pelaksana di bawah orchestrator atas instruksi pemilik, sebagai perubahan khusus dokumentasi. Bukan persetujuan merge.
-- **Document Changeset:** Versi pertama.
+- **Document Changeset:** Tautan katalog ISO/IEC 25010 dikoreksi dari 90219 (ISO/IEC/IEEE 12207:2026) ke 78176.
 
 ## Pertanyaan dan jawaban singkat
 
@@ -156,7 +156,7 @@ Rujukan dipakai untuk kosakata dan satu pertanyaan masing-masing. Tidak ada teks
 | Al-Qora'n dan Al-Said Ahmad, "Modular Monolith Architecture in Cloud Environments: A Systematic Literature Review", Future Internet, 2025 ([DOI](https://doi.org/10.3390/fi17110496)) | metadata dan abstrak lewat Crossref; halaman MDPI menjawab 403 | metadata dan abstrak terverifikasi; **teks lengkap belum terverifikasi saat pengambilalihan** | tinjauan itu melaporkan terminologi yang tidak konsisten, dukungan alat yang lemah, dan tolok ukur empiris yang terbatas untuk monolit modular, sehingga klaim batas apa pun di sini adalah bukti lokal, bukan temuan literatur |
 | Fritzsch dkk., "Developing a Framework for the Quality-Driven Migration to Microservices: A Multi-Method Design Science Study", Software: Practice and Experience, 2026 ([DOI](https://doi.org/10.1002/spe.70062)) | metadata dan abstrak lewat Crossref; halaman Wiley menjawab 403 | metadata dan abstrak terverifikasi; **teks lengkap belum terverifikasi saat pengambilalihan** | subjeknya migrasi dari monolit ke layanan. Ia hanya mendukung poin yang lemah dan tidak langsung: memindahkan otoritas melintasi batas adalah keputusan berbasis kualitas dengan ukuran, seperti ADR-0014 memperlakukan BFF. Ia bukan bukti tentang desain statis repo ini |
 | Referensi Spring Modulith, "Verifying application module structure" ([halaman](https://docs.spring.io/spring-modulith/reference/verification.html)) | halaman dibaca; hanya diringkas | terverifikasi sebagai contoh konsep | batas dapat diperiksa dengan verifikasi terprogram (tanpa siklus, akses hanya ke API sebuah modul, dependensi yang diizinkan eksplisit) yang melempar saat pelanggaran dan biasanya dijalankan dari rangkaian tes. Itu bentuk yang sama dengan tes penjaga repo ini; ia contoh konsep, **bukan** alat untuk diadopsi, dan tidak ada darinya yang diterima |
-| ISO/IEC 25010 ([halaman katalog](https://www.iso.org/standard/90219.html)) | halaman menjawab 403 | **belum terverifikasi saat pengambilalihan**; tidak ada edisi atau tahun yang dinyatakan di sini | standar hanya disebut sebagai keluarga karakteristik mutu (kemudahan perawatan dan modularitas di antaranya) tempat "kebugaran arsitektur" diukur. Tidak ada teks standar yang direproduksi |
+| ISO/IEC 25010 ([halaman katalog](https://www.iso.org/standard/78176.html)) | halaman menjawab 403 saat diambil; tautan dikoreksi 2026-12-02 (yang lama, 90219, adalah ISO/IEC/IEEE 12207:2026) | **edisi 2023 dilaporkan hasil pencarian web yang menamai halaman itu; isi halaman belum dibaca** | standar hanya disebut sebagai keluarga karakteristik mutu (kemudahan perawatan dan modularitas di antaranya) tempat "kebugaran arsitektur" diukur. Tidak ada teks standar yang direproduksi |
 
 Yang mengalir dari rujukan, sengaja sederhana: batas adalah keputusan desain (Parnas), diperiksa secara mekanis saat build atau tes (Spring Modulith sebagai contoh bentuk), dan dasar bukti untuk klaim monolit modular secara umum tipis (tinjauan). Tidak satu pun mengubah aturan; ia hanya mendukung menjaga tiap penjaga tetap kecil, bernama, dan lokal.
 
@@ -216,4 +216,5 @@ Risiko lanjutan terhadap kesimpulan: temuan ekspresi reguler hanya mengenai kasu
 
 ## Changelog
 
+- v1.0.1 (2026-12-02): tautan katalog ISO/IEC 25010 dikoreksi; tautan lama (90219) mengarah ke ISO/IEC/IEEE 12207:2026.
 - v1.0.0 (2026-11-29): versi pertama dari isu #216; matriks bukti, tabel risiko dengan fixture usulan, daftar rujukan, calon isu, dan daftar drift; cermin Indonesia.
