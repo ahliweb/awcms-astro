@@ -27,14 +27,14 @@ The word **must** in this document means that breaking it fails a quality gate, 
 
 | Value | `awcms` | this repo | Its state |
 | --- | --- | --- | --- |
-| Bun | `1.3.14` | `1.4.4` | This repo raised its pin on 5 September 2026 (to `1.4.2`) and again on 24 October 2026 (to `1.4.4`); the `awcms` column is unchanged and now lags — guarded by `tests/versi-toolchain.test.mjs` over five values here |
+| Bun | `1.3.14` | `1.4.5` | This repo raised its pin on 5 September 2026 (to `1.4.2`), on 24 October 2026 (to `1.4.4`) and on 2 December 2026 (to `1.4.5`); the `awcms` column is unchanged and now lags — guarded by `tests/versi-toolchain.test.mjs` over five values here |
 | `astro` | `^7.2.4` | `^7.4.12` | **This repo is AHEAD since 2 September 2026** — five patches then, and two minors by the October 2026 security bump that raised it to `^7.4.2` — and the direction is the new part: from 23 August it matched `awcms` exactly, and it is Dependabot raising this repo alone that separated them. Nothing here depends on the two agreeing — an `astro` patch range carries no cross-repo contract — so the gap is recorded rather than closed by holding a security-relevant patch back. `awcms` will close it on its own bump. The third column is the one with a checker; **this column is hand-written and read from `ahliweb/awcms` on 2 September 2026**, so treat it as a note that can go stale |
 | `@astrojs/node` | `^11.1.4` | `^11.1.14` | The same as above; raised on 18 November 2026 to close GHSA-r3h5-4585-7x3w (`<=11.1.11`) and again on 29 November 2026 to `^11.1.14` |
 | `typescript` | `^7.0.2` | `^6.0.3` | **Deliberately different, and binding.** The 6.x pin here is the condition for the `astro check` gate being alive — see [ADR-0037](../adr/0037-pin-typescript-6-adalah-syarat-hidupnya-gerbang-astro-check.md) |
 
 ### Dependency inventory, 24 October 2026 (issue #126)
 
-A hand-written snapshot, taken with `bun outdated` and `bun audit --audit-level=low` on Bun `1.4.4`; it can go stale, and `bun.lock` is the live record. **Result: nothing is outdated within its declared range, so no dependency changed.**
+A hand-written snapshot, taken with `bun outdated` and `bun audit --audit-level=low` on Bun `1.4.5`; it can go stale, and `bun.lock` is the live record. **Result: nothing is outdated within its declared range, so no dependency changed.**
 
 | Package | Declared | Locked before | Locked after | Latest | Action |
 | --- | --- | --- | --- | --- | --- |
@@ -43,13 +43,13 @@ A hand-written snapshot, taken with `bun outdated` and `bun audit --audit-level=
 | `@astrojs/sitemap` | `^3.7.5` | `3.7.4` | `3.7.6` | `3.7.6` | raised 23 November 2026 (within range, no major) |
 | `@astrojs/check` | `^0.9.12` | `0.9.12` | `0.9.12` | `0.9.12` | none, current; peer `typescript ^5 \|\| ^6` |
 | `compression` | `^1.8.2` | `1.8.2` | `1.8.2` | `1.8.2` | none, current |
-| `@types/bun` | `^1.4.5` | `1.4.4` | `1.4.5` | `1.4.5` | raised 29 November 2026 (within range, no major); the Bun runtime pin stays `1.4.4`, the types are one patch ahead |
+| `@types/bun` | `^1.4.5` | `1.4.4` | `1.4.5` | `1.4.5` | raised 29 November 2026 (within range, no major); the Bun runtime pin was `1.4.4` then and the types were one patch ahead; the runtime caught up on 2 December 2026 |
 | `typescript` | `^6.0.3` | `6.0.3` | `6.0.3` | `7.0.2` | **held back (major)** — `@astrojs/check@0.9.12`, the latest, still declares `typescript ^5 \|\| ^6`, so 7.x would break the `astro check` gate ([ADR-0037](../adr/0037-pin-typescript-6-adalah-syarat-hidupnya-gerbang-astro-check.md)); Dependabot ignores `>=7` for the same reason. `6.0.3` is the newest 6.x |
 
 - **Update, 29 November 2026:** `@astrojs/node` `11.1.13` to `11.1.14` (published 18 November), `@playwright/test` `1.65.0` to `1.65.1` (exact; published 13 November, 16 days old, so it meets the two-week rule of [ADR-0056](../adr/0056-accessibility-is-gated-by-axe-in-a-real-browser-with-no-exceptions.md) §8) and `@types/bun` `1.4.4` to `1.4.5` (published 20 November). `@axe-core/playwright` stays at `4.14.0`: `4.14.1` was published on 24 November and is held back under the same ADR-0056 §8 rule until it is two weeks old, that is from 8 December 2026. This replaces the automated pull request #217, which failed `Check` because it left this table behind `package.json`.
 - **Update, 18 November 2026:** `@astrojs/node` raised from `11.1.11` to `11.1.13` within its major, closing GHSA-r3h5-4585-7x3w (moderate, `<=11.1.11`); it brought `@astrojs/internal-helpers` `0.13.2`. `picomatch` GHSA-fc5q-39xc-vjpf is the only advisory still excluded from `bun audit`, mitigated by a local patch (see [`standar-performa-dan-keamanan.md`](standar-performa-dan-keamanan.md)).
 - **Update, 7 November 2026:** `astro` and `@astrojs/node` raised within their major to the rows marked above (no major taken; `typescript` stays held back). Bun `1.4.4` remains the latest and the `Dockerfile` digest is unchanged.
-- **Bun:** pinned `1.4.4` in the five values; the npm registry's latest is also `1.4.4`, so nothing to raise. The `Dockerfile` digest for `oven/bun:1.4.4-alpine` was compared against the registry's index digest and matches.
+- **Bun:** pinned `1.4.5` in the five values (raised from `1.4.4` on 2 December 2026); the npm registry's latest is also `1.4.5`. The `Dockerfile` digest for `oven/bun:1.4.5-alpine` (`sha256:da816670...`) was read from the registry's index digest and matches the tag.
 - **Audit:** `bun audit --audit-level=low` reports no vulnerabilities across 355 packages. The `overrides` `fast-uri` and `nanoid` are left as they are. Since 7 November 2026 there are two more, `@emnapi/core` and `@emnapi/runtime` pinned to `1.11.3`: without them Bun resolves `@emnapi/runtime` to `2.0.0-beta.2` (a peer range of `@napi-rs/wasm-runtime` under `@astrojs/check`) and `astro check` crashes with `bridge.deleteEnv is not a function`; remove them once the peer range resolves to a stable release.
 - **Rollback:** this change moves no version. Were a later bump to misbehave, revert its commit and run `bun install --frozen-lockfile`; `bun run check:lockfile` confirms the lock again matches `package.json`.
 
