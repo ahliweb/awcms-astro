@@ -111,8 +111,8 @@ jobs:
       - name: Ambil basis data OSV bertanggal (hanya ekosistem repo ini)
         run: |
           set -euo pipefail
-          # Nama berkas lockfile yang didukung OSV-Scanner (samakan dengan osv-basis-data.ts).
-          mapfile -t kunci < <(git ls-files | grep -E '(^|/)(bun\.lock|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|composer\.lock|uv\.lock|poetry\.lock|pubspec\.lock|gradle\.lockfile|Cargo\.lock|go\.mod|Gemfile\.lock)$|(^|/)requirements[^/]*\.txt$' || true)
+          # Nama berkas lockfile yang didukung OSV-Scanner (samakan dengan osv-basis-data.ts). `-z`/`-zE`: path NUL-terminated, tanpa kutipan.
+          mapfile -d '' kunci < <(git ls-files -z | grep -zE '(^|/)(bun\.lock|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|composer\.lock|uv\.lock|poetry\.lock|pubspec\.lock|gradle\.lockfile|Cargo\.lock|go\.mod|Gemfile\.lock)$|(^|/)requirements[^/]*\.txt$' || true)
           if [ "${#kunci[@]}" -gt 0 ]; then
             bun tools/ci/l1/osv-basis-data.ts ambil --ke "$RUNNER_TEMP/osv-db" --dari-lockfile "${kunci[@]}"
           else

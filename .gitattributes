@@ -1,1 +1,4 @@
 graphify-out/graph.json merge=graphify
+
+# Berkas aturan upstream tidak diubah akhir barisnya oleh checkout.
+tools/ci/sast/rules/** -text
