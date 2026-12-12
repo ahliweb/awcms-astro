@@ -1,42 +1,45 @@
-# Portable CI/CD Astro dan validasi frontend
+# Portable Astro CI/CD and frontend validation
 
 ## Metadata
 
-- Version: `v1.1.0`
+- Version: `v1.1.1`
 - Last updated: `2026-12-12`
-- Changeset: `Integrasi DevSecOps dan batas penggunaan Ansible.`
-- Tipe: `referensi`
+- Changeset: `DevSecOps and scoped Ansible integration; bilingual documentation.`
+- Type: `reference`
 
-Status: usulan implementasi. Pelacak: https://github.com/ahliweb/awcms-astro/issues/236.
+Status: proposed implementation. Tracker: https://github.com/ahliweb/awcms-astro/issues/236. [Bahasa Indonesia](ci-cd-hybrid-roadmap.id.md).
 
-## Lingkup P1
+## P1 scope
 
-Rekonsiliasi script Astro/Bun, lint/typecheck, unit, build SSR/SSG, React islands, accessibility, smoke/E2E serta security scan. Public hosted runner tetap; entrypoint portabel lokal untuk trusted development. Validasi output static/SSR, environment contract dan cache, reproducible dependency pin, artifact digest dan downstream compatibility. Deploy hanya jika berlaku ADR; tidak membuat staging/UAT fiktif.
+Reconcile existing Astro/Bun scripts, lint/typecheck, unit tests, SSR/SSG build, React islands, accessibility, smoke/E2E and security scanning. Retain public hosted runners; use a portable local entrypoint for trusted development. Validate static/SSR outputs, environment contract and caching, reproducible dependency pins, artifact digest and downstream compatibility. Deploy only when applicable under the ADR; do not invent staging or UAT.
 
-## Kontrak dan acceptance
+## Contract and acceptance
 
-Review AGENTS/ADR, issue dan pipeline; gunakan entrypoint kanonik yang sama di CI lokal dan hosted. Catat dependency pin, exit status, resource profile, exact SHA, pipeline digest, test report dan artifact digest jika relevan. NOT_RUN bukan verified. Test failure/retry; check wajib SUCCESS, approval manusia sesuai kebijakan, release lock dan rollback. Tidak mengubah workflow/host/secret dalam PR docs ini. Update indeks dan changelog.
+Review AGENTS/ADR, existing issues and pipeline. Use the same canonical entrypoint locally and on hosted CI. Record dependency pins, exit status, resource profile, exact SHA, pipeline digest, test report and artifact digest when applicable. NOT_RUN is not verified. Test failure/retry; required checks must succeed, with applicable human approval, release lock and rollback. This docs PR changes no workflow, host or secret. Update indexes and changelog during implementation.
 
-## Referensi
+## Ansible and DevSecOps (2026-12-12 validation)
+
+Ansible is optional for hosting operators, not an Astro runtime dependency. Validate SSR/SSG builds, CSP/security headers, XSS, dependencies, absence of embedded secrets in bundles, caching of sensitive routes, accessibility and smoke tests. Promote immutable artifacts when applicable; perform operator health checks and rollback.
+
+End-to-end DevSecOps: threat model and data classification, review, secret/SAST/SCA and IaC lint as applicable, pinned dependencies/toolchain, SBOM/provenance/signing according to artifact applicability, negative/integration/security tests, release gate and least-privilege deployment, monitoring/drift/CVE/incident/rollback. Reuse canonical pipelines and existing controls, without redundant scanners. If Ansible is used, the operator uses reviewed roles/inventory and a pinned isolated execution environment. Check mode is not a sandbox; preview credentials are read-only, approval binds plan/target/digest, and PRs cannot supply free-form shell/extra-vars or secrets. Test syntax/lint, second-run idempotence and postconditions. Record exact SHA/toolchain/policy/artifact digest. NOT_RUN is not verified. No runtime change or deployment is made by this document.
+
+## References
 
 - [GitHub secure use](https://docs.github.com/en/actions/reference/security/secure-use)
+- [Ansible check mode](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_checkmode.html)
 - [NIST SSDF](https://csrc.nist.gov/pubs/sp/800/218/final)
 - [SLSA](https://slsa.dev/)
 
-## Ansible dan DevSecOps (validasi 2026-12-12)
-
-Ansible opsional pada operator hosting, bukan runtime Astro. Validasi build SSR/SSG, CSP/security headers, XSS, dependency, secret tidak tertanam di bundle, caching sensitive route, accessibility dan smoke test. Promote immutable artifact bila applicable; operator health check dan rollback.
-
-DevSecOps end-to-end: threat model/data classification, review, secret/SAST/SCA dan IaC lint sesuai ekosistem, pin dependency/toolchain, SBOM/provenance/signing sesuai artifact, negative/integration/security test, release gate dan least privilege deployment, monitoring/drift/CVE/incident/rollback. Reuse pipeline kanonik dan kontrol existing; tidak menambah scanner redundan. Jika memakai Ansible, operator memakai reviewed role/inventory dan pinned isolated EE; check mode bukan sandbox, preview credential read-only, approval bound to plan/target/digest, no free-form shell/extra-vars, no secrets from PR. Uji syntax/lint, idempotence dua run dan postcondition. Bukti exact SHA/toolchain/policy/artifact digest, NOT_RUN bukan verified. Tidak ada runtime atau deployment lewat dokumen ini.
-
-Referensi: [Ansible check mode](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_checkmode.html), [SSDF](https://csrc.nist.gov/pubs/sp/800/218/final), [SLSA](https://slsa.dev/).
-
 ## Changelog
+
+### 2026-12-12 - v1.1.1
+
+- Add bilingual documentation in accordance with ADR-0039.
 
 ### 2026-12-12 - v1.1.0
 
-- Rencana DevSecOps/Ansible dan acceptance criteria.
+- Add DevSecOps/Ansible plan and acceptance criteria.
 
 ### 2026-12-12 - v1.0.0
 
-- Baseline roadmap; belum ada perubahan runtime.
+- Baseline roadmap; no runtime change.
