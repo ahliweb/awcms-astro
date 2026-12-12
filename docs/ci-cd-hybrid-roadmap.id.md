@@ -1,3 +1,5 @@
+<!-- i18n-source-hash: sha256:4ff2125cd3108e1ffffc9a6b6b1a80fe010a944b1d42f0c0b2520f970aacdfe6 -->
+
 # Portable CI/CD Astro dan validasi frontend
 
 ## Metadata
