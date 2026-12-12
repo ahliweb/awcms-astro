@@ -53,15 +53,15 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/node": "^11.1.14",
-    "@astrojs/sitemap": "^3.7.5",
-    "astro": "^7.4.12",
+    "@astrojs/node": "^11.1.15",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
     "compression": "^1.8.2",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/bun": "^1.4.5"
   }
 }
