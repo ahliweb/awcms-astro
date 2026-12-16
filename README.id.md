@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](README.md)
 
-<!-- i18n-source-hash: sha256:a0005928844dae8f61896f115046285358d0fcd671ec4482b8327e4a8b983804 -->
+<!-- i18n-source-hash: sha256:83da4ff86bf5f4ae614cf5e878ce6cc81eb259982f1b895e8f51608831a7e26f -->
 
 # awcms-astro
 
@@ -404,7 +404,6 @@ membuatnya tidak perlu `node_modules` sama sekali.
 | [`docs/awcms-astro/README.md`](docs/awcms-astro/README.md)                           | Posisi standar di keluarga AWCMS        |
 | [`docs/awcms-astro/standar-teknis.md`](docs/awcms-astro/standar-teknis.md)           | Aturan teknis yang mengikat             |
 | [`docs/awcms-astro/standar-performa-dan-keamanan.md`](docs/awcms-astro/standar-performa-dan-keamanan.md) | Peta ke OWASP/ASVS/ISO 27001/SSDF + Core Web Vitals, dan sepuluh celah bernomor — seluruhnya tertutup, baris tetap di tabel |
-| [`docs/awcms-astro/input-validation-and-sanitization.id.md`](docs/awcms-astro/input-validation-and-sanitization.id.md) | Standar validasi dan sanitasi masukan (DL-190) |
 | [`docs/awcms-astro/ui-ux-design-system.md`](docs/awcms-astro/ui-ux-design-system.md) | Design token, komponen, aksesibilitas   |
 | [`docs/awcms-astro/integrasi-awcms.md`](docs/awcms-astro/integrasi-awcms.md)         | Kontrak integrasi dengan awcms          |
 | [`docs/deploy-coolify.md`](docs/deploy-coolify.md)                                   | Deploy dan rebuild lewat webhook        |

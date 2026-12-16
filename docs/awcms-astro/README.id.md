@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](README.md)
 
-<!-- i18n-source-hash: sha256:3df185562d2d27d5a3d3f3240aafb98fbf8edb7d77d6d1508b5d1be424d64c00 -->
+<!-- i18n-source-hash: sha256:520997b585fd9ff6b2f0ef709675f04313e8bb27b78c8f538ed4b8b4351ee2a4 -->
 
 # awcms-astro
 
@@ -111,7 +111,6 @@ Yang **tidak** menyimpang dan wajib diikuti: `AGENTS.md` sebagai kontrak kerja, 
 | --- | --- |
 | [`standar-teknis.md`](standar-teknis.md) | Aturan teknis yang mengikat: stack, struktur, i18n, konten, aset, SEO, gerbang mutu |
 | [`standar-performa-dan-keamanan.md`](standar-performa-dan-keamanan.md) | Peta ke OWASP Top 10 / ASVS / Secure Headers, ISO 27001 Annex A, NIST SSDF, dan Core Web Vitals — beserta sepuluh celah bernomor yang kini seluruhnya tertutup — barisnya tetap di tabel ([ADR-0028](../adr/0028-jangkar-standar-performa-dan-keamanan.md)) |
-| [`input-validation-and-sanitization.id.md`](input-validation-and-sanitization.id.md) | Standar validasi dan sanitasi masukan: validasi daftar putih di sisi server, penyandian keluaran per konteks, parameterisasi, dan checklist review (standar lintas-portofolio internal DL-190) |
 | [`ui-ux-design-system.md`](ui-ux-design-system.md) | Design token, komponen, aksesibilitas, dan pemetaannya ke kosakata AWCMS |
 | [`integrasi-awcms.md`](integrasi-awcms.md) | Kontrak perpindahan ke pengelolaan dinamis: content model, adapter, batas tanggung jawab |
 | [`permukaan-admin-user.md`](permukaan-admin-user.md) | Peran kedua repo ini: bentuk permukaan admin USER, cara menyatakannya, apa yang berubah begitu ia menyala, dan apa yang tidak pernah boleh dibangun di sini |

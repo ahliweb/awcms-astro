@@ -403,7 +403,6 @@ lets it need no `node_modules` at all.
 | [`docs/awcms-astro/README.md`](docs/awcms-astro/README.md)                            | The standard's position in the AWCMS family |
 | [`docs/awcms-astro/standar-teknis.md`](docs/awcms-astro/standar-teknis.md)            | The binding technical rules             |
 | [`docs/awcms-astro/standar-performa-dan-keamanan.md`](docs/awcms-astro/standar-performa-dan-keamanan.md) | The map to OWASP/ASVS/ISO 27001/SSDF + Core Web Vitals, and ten numbered gaps — all closed, their rows kept in the table |
-| [`docs/awcms-astro/input-validation-and-sanitization.md`](docs/awcms-astro/input-validation-and-sanitization.md) | The input validation and sanitization standard (DL-190) |
 | [`docs/awcms-astro/ui-ux-design-system.md`](docs/awcms-astro/ui-ux-design-system.md)  | Design tokens, components, accessibility |
 | [`docs/awcms-astro/integrasi-awcms.md`](docs/awcms-astro/integrasi-awcms.md)          | The integration contract with awcms     |
 | [`docs/deploy-coolify.md`](docs/deploy-coolify.md)                                    | Deploying and rebuilding by webhook     |
