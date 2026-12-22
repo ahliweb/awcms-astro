@@ -976,21 +976,30 @@ Three things to read before touching that area:
 
 ## Orchestrator & agent (AI models)
 
-> Internal cross-portfolio standard on AI model tiers (snapshot 2026-10-28). Prices, effort, and the model lineup are maintained in that standard — do not copy them into this repo.
+> Internal cross-portfolio standard on AI model tiers (snapshot 2026-12-22). Prices, effort, and the model lineup are maintained in that standard — do not copy them into this repo.
 
 Work that must be split across several agents follows the **orchestrator → agent** pattern. The orchestrator splits the work, assigns tasks, orders dependencies, then reviews and merges the results; an agent does one bounded part.
 
 | Role | Claude Code | Codex / OpenAI |
 | --- | --- | --- |
-| Orchestrator | Opus 5.5, effort `high` | GPT-6.1 Sol, `high` |
-| Complex agent — cross-component, security, integration, regression risk | Sonnet 5.5, `medium` (subagent `pelaksana-kompleks`) | GPT-6.1 Sol or Terra, `medium` |
-| Simple agent — mechanical, well-defined, low risk | Haiku 5.5, `low` (subagent `pelaksana-sederhana`) | GPT-6 Luna or Terra, `low` |
+| Orchestrator (default: tier 3 of 5) | Sonnet 5.6, effort `high` | GPT-6.2 Sol, `high` |
+| Orchestrator (raised, only on a trigger below) | Opus 5.6 (tier 4), then Fable 5.2 (tier 5) | GPT-6.3 Astra `high` (tier 4), then GPT-6.3 Astra `xhigh` (tier 5) |
+| Complex agent (tier 3) — cross-component, security, integration, regression risk | Sonnet 5.6, `medium` (`high` when the risk is high; subagent `pelaksana-kompleks`) | GPT-6.2 Sol, `medium` |
+| Simple agent (tier 2) — mechanical, well-defined, low risk | Haiku 5.5, `low` (subagent `pelaksana-sederhana`) | GPT-6.1 Terra, `low` |
+| Classification agent (tier 1) — classification, extraction, routing; never code | Haiku 5.5, `low` | GPT-6 Luna, `low` |
 
-Critical work (architecture, security, large migrations): orchestrator Fable 5.1 `high`–`xhigh`, complex agent Opus 5.5 `high`.
+The orchestrator starts on tier 3 and moves only on a recorded trigger (EKS-23; DL-201, DL-205):
+
+- **Up one tier** when the work runs three or more agents in parallel, touches two or more repositories, or touches security, authentication, RLS, cryptography, a schema or data migration, an architecture decision, or a cross-component bug that is hard to reproduce. Also when work fails midway: the same check fails twice, agents conflict and cannot be reconciled, or the context keeps being compacted.
+- **Up two tiers** when the work is critical and also spans two or more repositories or three or more agents.
+- **One step at a time, up or down.** Each step is one line in the pull request body or the session report: the trigger, the evidence, and the session model really in use. A line in a session report is then moved to the issue or pull request (EKS-19).
+- **The session model is the owner's choice.** An agent never changes its own. It offers the change through the standard choice dialog (EKS-15).
+- **A read-only reviewer** runs one tier above the session. The highest tier needs recorded evidence of the need.
+- **An agent never runs above the orchestrator's tier**; the same tier is allowed. Tiers 1 and 2 never orchestrate.
 
 Rules:
 
-1. **Do not split small tasks.** Try one strong model (Opus 5.5 / GPT-6.1 Sol) at low effort first.
+1. **Do not split small tasks.** Do them directly when that is cheaper than delegating.
 2. **Escalate, do not guess.** A simple agent that meets ambiguity, risk, or an architectural touch stops and hands the task back to the orchestrator, who moves it to a complex agent.
 3. **Parallel agents are isolated.** They must not touch the same files or modules; dependent tasks run sequentially.
 4. **Verification stays with the orchestrator.** Diffs, tests, and numbers are checked directly before use; an agent's report is not evidence.
