@@ -319,9 +319,9 @@ const jsonLd = {
         adalah yang mengosongkan ruang bagi bilah kanal untuk naik ke baris
         masthead — bukan penambahan hiasan.
 
-        Ia SENGAJA di luar `<header class="header-wrapper">` yang sticky: sebuah
-        pita status yang ikut menempel akan memakan 38px dari tinggi layar
-        sepanjang halaman digulir, di situs yang mayoritas pembacanya di ponsel. */}
+        It is outside `<header class="header-wrapper">` on purpose: on a wide
+        screen the header sticks, and a status strip that stuck with it would
+        take 38px of the screen for the whole scroll. */}
     <div class="bar-utilitas">
       <div class="container bar-utilitas-isi">
         <p class="bar-utilitas-tagline">
@@ -399,8 +399,13 @@ const jsonLd = {
           )}
         </div>
       </div>
+    </header>
 
-      {widgetHeader.length > 0 && (
+    {/* Outside the header, for the reason the utility strip is: what sits inside
+        it sticks with it on a wide screen, and covers the page for the whole
+        scroll. */}
+    {widgetHeader.length > 0 && (
+      <aside class="announcements">
         <div class="container">
           <div class="widget-baris">
             {widgetHeader.map((widget) => (
@@ -415,8 +420,8 @@ const jsonLd = {
             ))}
           </div>
         </div>
-      )}
-    </header>
+      </aside>
+    )}
 
     <main class="container my-6" id="main-content">
       <slot />
@@ -610,6 +615,11 @@ const jsonLd = {
     letter-spacing: -0.02em;
     text-transform: none;
     color: var(--gelap-teks);
+  }
+
+  .announcements {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-color);
   }
 
   .widget-baris {
