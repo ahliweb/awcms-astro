@@ -27,7 +27,7 @@ const locale = getLocaleFromPath(Astro.url.pathname);
     {siteConfig.tabs.map((tab) => (
       <a href={localePath(locale, `/${tab.slug}/`)} class="card">
         <div class="card-content">
-          <h3 class="card-title">{t(locale, tabTitleKey(tab.slug), tab.label)}</h3>
+          <h2 class="card-title">{t(locale, tabTitleKey(tab.slug), tab.label)}</h2>
           <p class="card-desc">{t(locale, `home.tab.${tab.slug}.desc`, '')}</p>
         </div>
       </a>

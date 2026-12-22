@@ -857,8 +857,12 @@ html:not(.has-js) .share-copy-item { display: none; }
   flex-grow: 1;
 }
 
+/* The level of a card title belongs to its page: an h2 right under the page
+   title, an h3 under a section title. So the class sets the top margin itself
+   and takes nothing from the tag. */
 .card-title {
   font-size: 1.15rem;
+  margin-top: 1.5rem;
   margin-bottom: 0.5rem;
   color: var(--text-primary);
   transition: color 0.2s ease;
@@ -1347,6 +1351,7 @@ footer .buletin-tombol:focus-visible {
   h1 { font-size: 1.75rem; }
   h2 { font-size: 1.35rem; margin-top: 1.5rem; }
   h3 { font-size: 1.15rem; margin-top: 1.25rem; }
+  .card-title { margin-top: 1.25rem; }
 
   .artikel-title { font-size: 1.75rem; }
   .artikel-lead { font-size: 1rem; }
