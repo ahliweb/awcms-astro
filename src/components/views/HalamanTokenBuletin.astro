@@ -91,7 +91,9 @@ const deskripsi = t(locale, `buletin.${jenis}.deskripsi`);
         </button>
 
         <noscript>
-          <p class="token-catatan">{t(locale, 'buletin.noscript')}</p>
+          <p class="token-catatan">
+            {jenis === 'berhenti' ? t(locale, 'buletin.berhenti.noscript') : t(locale, 'buletin.noscript')}
+          </p>
         </noscript>
 
         <p class="token-status" role="status" aria-live="polite" data-token-status></p>

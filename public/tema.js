@@ -53,26 +53,19 @@
 
   root.dataset.theme = temaAwal();
 
-  function pasangTombol() {
-    document.querySelectorAll('[data-theme-toggle]').forEach(function (tombol) {
-      tombol.addEventListener('click', function () {
-        var berikutnya = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        root.dataset.theme = berikutnya;
-        try {
-          localStorage.setItem('theme', berikutnya);
-        } catch (e) {
-          /* localStorage diblokir: tema tetap berganti untuk sesi ini */
-        }
-      });
-    });
-  }
+  // One listener on the document, not one on each button. The button is on
+  // screen from the first paint, and `DOMContentLoaded` waits for every module
+  // script: a listener attached there leaves it silent on a slow connection.
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || !target.closest || !target.closest('[data-theme-toggle]')) return;
 
-  // Berkas ini dieksekusi di dalam `<head>`, jadi tombolnya belum ada saat
-  // baris ini berjalan. Cabang kedua menjaga berkas ini tetap benar bila suatu
-  // saat ia dimuat setelah dokumen selesai diurai.
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', pasangTombol);
-  } else {
-    pasangTombol();
-  }
+    var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch (e) {
+      /* localStorage is blocked: the theme still changes for this visit */
+    }
+  });
 })();

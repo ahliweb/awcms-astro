@@ -553,6 +553,9 @@ msgstr "Unsubscribe"
 msgid "buletin.berhenti.diterima"
 msgstr "If that link was valid, you will not receive any further newsletters."
 
+msgid "buletin.berhenti.noscript"
+msgstr "Unsubscribing needs JavaScript: this page is static, and the request is sent straight from your browser."
+
 msgid "privasi.buletin.judul"
 msgstr "Newsletter"
 

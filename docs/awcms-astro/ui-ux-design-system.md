@@ -113,6 +113,8 @@ flowchart LR
 
 A user's choice in `localStorage` always wins; without one it follows the system preference. `data-theme` is set **before the first paint** to prevent a flash. Without JavaScript, the theme follows `prefers-color-scheme` through a media query in CSS — it is not locked to light.
 
+**The button answers from the first paint.** The same file handles its click with one listener on `document`, set in `<head>`. A listener attached at `DOMContentLoaded` would wait for every module script, and on a slow connection that leaves a visible button that does nothing.
+
 **It is NOT an inline script, and that difference decides whether the page is alive.** Since [ADR-0019](../adr/0019-csp-ketat-dikirim-penyaji.md) the server sends `script-src 'self'` without `'unsafe-inline'`, so a `<script is:inline>` contains code that is dead in a reader's browser. This script lives in `public/tema.js` and is loaded by a **classic** `<script src>` — not an Astro bundle, because an Astro bundle is always `type="module"` and modules are always deferred, so it could not run before the first paint.
 
 The pattern is the same as AWCMS's, with one difference: AWCMS adds a fallback to the tenant's preference from the database. There is no tenant here, so the chain stops at the system preference.
@@ -197,6 +199,7 @@ The same gate then recorded what is still wrong and was not fixed here: `BaseLay
 | The copy-link button | **Hidden** — a button that stays silent when clicked is worse than a button that is not there. `public/tema.js` marks `<html>` with `has-js` before the first paint and `global.css` hides the button without that mark, so with JavaScript the share box does not grow when its own script arrives |
 | The theme button | **Hidden** for the same reason, by the same `has-js` rule |
 | The reading-preferences button | **Hidden** for the same reason; the OS media queries `prefers-contrast: more` and `prefers-reduced-motion: reduce` still apply through CSS |
+| The newsletter form and its two token pages | The form and the button are **hidden**, and a sentence says what needs JavaScript: subscribing on the form and on the confirmation page, unsubscribing on the unsubscribe page |
 
 ### Accessibility
 
@@ -207,6 +210,7 @@ The same gate then recorded what is still wrong and was not fixed here: `BaseLay
 - Tables use `th` with a correct `scope`.
 - `prefers-reduced-motion: reduce` is honoured, and the reader can also switch motion off (or back on) in the reading-preferences panel.
 - Content that falls back to the default locale carries the correct `lang` attribute, so a screen reader pronounces it by the right rules.
+- On the sitemap a section title is an `h2`, right under the page's `h1`, styled at the size of an `h3`. **Card titles do not follow this yet**: on a section index, the 404 page and a taxonomy archive they are `h3` right under the `h1`.
 
 The target is **WCAG 2.2 AA** for public surfaces and for any AUTHENTICATED surface if one ever exists (public pages were 2.1 AA until 19 November 2026, issue #179) — not only the marketplace portal ([ADR-0014](../adr/0014-rendering-campuran-dan-bff-portal.md)), but also a USER admin surface a site declares through `permukaanAdmin` ([ADR-0034](../adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.md)). Both bring controls, forms, and moving focus, which is why the 2.2 criteria below matter most there. The two 2.2 criteria most likely to bite first in any interface carrying controls: **2.4.11 Focus Not Obscured** and **2.5.8 Target Size (Minimum)** — the second is already met here through the 44px touch target rule above, the first has **not been tested in a browser**, and it now has something to test: the reading-preferences button is a fixed element at the bottom inline-start of every page (§Reading preferences). Whether it can cover a focused control has not been checked, and needs the browser test this repo does not yet have (ADR-0055 follow-up).
 
