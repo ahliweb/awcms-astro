@@ -6,8 +6,8 @@
     "component": {
       "type": "application",
       "name": "awcms-astro",
-      "version": "0.7.2",
-      "purl": "pkg:npm/awcms-astro@0.7.2"
+      "version": "0.7.3",
+      "purl": "pkg:npm/awcms-astro@0.7.3"
     }
   },
   "components": [
@@ -2378,12 +2378,12 @@
     {
       "type": "library",
       "name": "css-what",
-      "version": "7.0.0",
-      "purl": "pkg:npm/css-what@7.0.0",
+      "version": "8.1.0",
+      "purl": "pkg:npm/css-what@8.1.0",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "c03e68cf9c626cc38f1f3cb5dc2c869a8801de985dbdc0da079b745bf36be59d8efda81c07c6303b3e9ed8bb29d74a4d0f30680cef6755add11acff606db691d"
+          "content": "3fb54cab6eb937cf9081bf28e9d3e9c8682ae283daf242da2ca39a750bdae5393e2703c02d7461f5322a3775389a8c57248505acc15b82a83d0f9e05b96a4681"
         }
       ]
     },
@@ -3998,12 +3998,12 @@
     {
       "type": "library",
       "name": "semver",
-      "version": "7.8.5",
-      "purl": "pkg:npm/semver@7.8.5",
+      "version": "7.8.6",
+      "purl": "pkg:npm/semver@7.8.6",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "63bfca0ec6fc2e3a28669c1aa86cae94ee8342592c8029dc7211c693eb19218e1206f52870c044147e54af57c8e1d57e26f974c3a723bee71a222e34a6e462a0"
+          "content": "f65a52494e0c972de6aedaeec0bb3578b2bafa0cdbcea78117044d8c88c4fbd2ee0e959d61cb6b4254377a3d489608bb8249e9b134673e82cff03a421ea1c827"
         }
       ]
     },

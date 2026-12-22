@@ -8,6 +8,80 @@ Berkas ini diisi `bun run release` dengan melipat seluruh changeset di [`.change
 
 Sejak [ADR-0040](docs/adr/0040-changeset-menyatakan-bump-semver.md) setiap changeset menyatakan `bump: major | minor | patch`, dan versi berikutnya adalah bump TERBESAR di antara yang menunggu — jadi besar sebuah rilis adalah akibat dari isinya, bukan keputusan terpisah yang diambil saat merilis.
 
+## [0.7.3] — 2026-12-22
+
+> **Build integrasi tidak berjalan pada rilis ini.** `AWCMS_API_URL` kosong,
+> yang normal untuk repo template ini sendiri — jadi `bun run build`,
+> `bun run audit:konten`, dan lapis penyaji/CSP di `bun test` DILEWATI, bukan
+> lulus. Sebuah situs yang dibangun dari template ini mengisi variabel itu dan
+> menjalankan ketiganya.
+
+### Koreksi tautan katalog ISO/IEC 25010 di riset kebugaran arsitektur
+
+Tabel rujukan `docs/research/experience-layer-architecture-fitness-2026-11-29.md` (dan cermin Indonesianya) menautkan ISO/IEC 25010 ke halaman katalog 90219, yang sebenarnya ISO/IEC/IEEE 12207:2026. Tautan kini 78176 (ISO/IEC 25010:2023). Isi halaman katalog belum dibaca karena iso.org menjawab 403, jadi kolom verifikasi tetap menyatakannya belum terverifikasi; dokumen naik ke v1.0.1.
+
+- Hanya dokumentasi; tidak ada perubahan keluaran situs, dependensi, atau deployment.
+
+### Riset loop rekayasa agentik
+
+Catatan riset isu #228: evaluasi loop agen untuk situs statis dan batas admin USER, berstatus usulan. Dokumen EN dengan cermin Indonesia (ADR-0039); rujukan eksternal diperiksa dan yang tidak terverifikasi diturunkan labelnya.
+
+- Dokumen baru `docs/research/agentic-engineering-loop-2026-12-02.md` dan cermin `.id.md`.
+- Pilot memuat rollback dan kriteria lulus atau gagal (v0.2.1).
+- Tidak ada perubahan kode runtime, rute, dependency, CI, atau basis data; tidak ada persetujuan gerbang atau implementasi. Isu #228 tetap terbuka.
+
+### Sinkron template leg keamanan: aturan upstream lengkap dan gagal tertutup
+
+Pemindai SAST (`tools/ci/sast/opengrep-scan.ts`) disinkronkan ke versi terbaru standar lintas-portofolio internal. Aturan upstream wajib lengkap dan diverifikasi terhadap manifest SHA256 (`tools/ci/sast/rules.manifest.json`, 212 berkas aturan ditambah LICENSE; hash dihitung setelah CRLF dinormalkan), galat pemuatan aturan menggagalkan leg, dan berkas dipilih lewat `git ls-files -z`.
+
+- `.gitattributes` menandai `tools/ci/sast/rules/**` sebagai `-text` agar checkout tidak mengubah akhir baris aturan.
+- Pengambilan basis data OSV di `keamanan.yml` memakai path NUL-terminated.
+- `baseline.json` dan `tools/ci/l1/` tidak diubah; nama check wajib dan ruleset tidak berubah.
+- Tidak ada perubahan keluaran situs, dependensi runtime, atau pin Bun.
+
+### Override `css-what` ke 8.1.0 untuk menutup tiga advisory moderate
+
+Langkah CI `Audit dependency` (`bun audit --audit-level=low`) gagal karena `css-what@7.0.0` (rantai `astro > svgo > css-select > css-what`) rentan terhadap GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, dan GHSA-9j36-46c5-8qff (rentan di bawah 8.1.0). `svgo` terbaru (4.1.0) masih bergantung pada `css-select ^6` yang meminta `css-what ^7`, jadi tidak ada perbaikan semver-kompatibel di hulu. Keputusan pemilik 2026-12-12: pin `css-what` ke `8.1.0` lewat `overrides`, bukan pengecualian audit.
+
+- `package.json` `overrides` memuat `"css-what": "8.1.0"`; `bun.lock` hanya berubah pada entri `css-what` dan blok overrides.
+- Rilis 8.0.0 hanya membuat paket ESM-only; `css-select` 6 dan `svgo` sudah ESM dan hanya memakai `parse`, `isTraversal`, `SelectorType`, `AttributeAction`, dan tipe, yang tetap diekspor.
+- Cabut override ini begitu `svgo` atau `css-select` merilis versi yang meminta `css-what ^8.1.0`.
+- Tidak ada perubahan keluaran situs atau dependensi runtime aplikasi.
+
+### Serap ADR 0179 sampai 0190 dari awcms
+
+Menambahkan dua belas baris vonis `diperiksa` di blok serapan skill integrasi, supaya `audit:serapan` hijau lagi setelah `awcms` menerbitkan ADR sampai 0190. Setiap ADR dibaca sebelum diberi vonis. Semuanya menyangkut sisi staf, basis data, atau pekerjaan terjadwal di `awcms` (hash kontak berkunci, kanal Telegram, cakupan bisnis CRM, enkripsi NIK/NPWP, anonimisasi dan retensi, pembersihan instans workflow) dan tidak memindahkan rute yang dipanggil build statis ini. Dua yang disebut khusus: 0186 (media privat) menyatakan kontrak resolusi publik `GET /api/v1/media/objects` tidak berubah karena objek privat tidak pernah sampai ke sana; 0190 (billing dan payments) menamai repo ini klien masa depan untuk checkout, tetapi hanya dokumen dan belum ada kontrak. Ringkasan di cermin Indonesia kini menyebut ADR-0190 sebagai puncak.
+
+- Hanya memengaruhi pencatatan serapan; tidak ada perubahan keluaran situs, dependensi, atau deployment.
+- Tidak ada tindak lanjut kode yang dituntut. Checkout atau portal pelanggan di situs turunan (ADR-0190 `awcms`) butuh ADR sendiri di repo ini dan gerbang 9 lebih dulu; itu keputusan manusia, bukan bagian PR ini.
+
+### Override semver ke 7.8.6 untuk menutup advisory audit
+
+`bun audit --audit-level=low` gagal di `main` karena advisory moderat GHSA-rfgr-cjwv-66j6 (ReDoS pada penguraian rentang `semver` `>=7.0.0 <7.8.6`) lewat dependensi transitif. `overrides` kini memasang `semver` `^7.8.6` (versi mayor dan minor sama); tidak ada pengecualian audit yang ditambahkan.
+
+- Hanya dependensi pengembangan transitif; tidak ada perubahan keluaran situs atau deployment.
+
+### Profil kualitas keluaran AI
+
+Catatan usulan isu #240: panduan tidak mengikat tentang pemeriksaan kualitas keluaran AI per tugas dan adopsi konsep eksternal, dengan cakupan situs statis. Dokumen EN dengan cermin Indonesia (ADR-0039); lisensi rujukan dinyatakan dan tidak ada yang diimpor.
+
+- Dokumen baru `docs/ai-quality-adoption.md` dan cermin `.id.md`.
+- Tidak ada perubahan kode runtime, rute, dependency, CI, atau basis data; tidak ada aturan baru yang mengikat. Isu #240 ditutup oleh PR.
+
+### Serap ADR 0191 sampai 0193 dari awcms
+
+Menambahkan tiga baris vonis `diperiksa` di blok serapan skill integrasi, supaya `audit:serapan` hijau lagi setelah `awcms` menerbitkan ADR 0191 dan 0193 (kesegaran gagal di setiap PR, termasuk PR dokumentasi yang tidak terkait). Setiap ADR dibaca sebelum diberi vonis. 0191 (batas pemberian peran) dan 0193 (pembatas laju bawaan per principal di pabrik rute) berstatus Proposed dan hanya menyangkut sisi staf `awcms`; tidak ada rute yang dipanggil build statis ini berubah. ADR-0192 (lantai Bun 1.4.0) ditambahkan karena pemeriksaan cakupan menolak nomor yang bolong, padahal berkasnya baru ada di PR terbuka `awcms` 2105 dan belum di `main`; barisnya mengatakannya dan nomornya harus dibaca ulang saat PR itu mendarat. Ringkasan di cermin Indonesia kini menyebut ADR-0193 sebagai puncak.
+
+- Hanya memengaruhi pencatatan serapan; tidak ada perubahan keluaran situs, dependensi, atau deployment.
+- Tindak lanjut untuk pemilik: konfirmasi vonis 0192 setelah PR `awcms` 2105 di-merge (nomor dan isi bisa berubah).
+
+### Serap ADR 0194 sampai 0198 dari awcms
+
+`awcms` menerbitkan lima ADR sejak 17 Desember 2026, dan `audit:serapan` menolak setiap PR sampai semuanya bervonis. Kelimanya sudah dibaca dan bervonis `diperiksa`: tidak satu pun mengubah rute, muatan, atau langkah build yang dipakai repo ini.
+
+- Baris 0191, 0192, dan 0193 disegarkan. Ketiganya kini Accepted dan berada di `main` `awcms`, sehingga tindak lanjut "baca ulang 0192 setelah PR 2105" selesai.
+- `awcms` ADR-0195 menaikkan alur pengembangan `awcms` ke v2.1.0. `AGENTS.md` di sini masih mengutip v2.0.0; menaikkannya menunggu keputusan pemilik.
+
 ## [0.7.2] — 2026-12-02
 
 > **Build integrasi tidak berjalan pada rilis ini.** `AWCMS_API_URL` kosong,
