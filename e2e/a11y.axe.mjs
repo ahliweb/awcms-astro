@@ -297,6 +297,136 @@ for (const path of [...HALAMAN.map(([, jalur]) => jalur), "/en/sitemap/", NOT_FO
   });
 }
 
+/**
+ * The masthead sticks to the top of a wide screen, and whatever the browser
+ * scrolls to the very top lands under it. WCAG 2.4.11 asks that a control with
+ * keyboard focus is never entirely hidden. axe has no rule for that: it reads a
+ * page at rest, and this only happens while somebody moves through one.
+ *
+ * On a phone, and in a window as short as a page zoomed in, the masthead
+ * scrolls away instead: it would take too much of the screen.
+ */
+const WIDE = { width: 1280, height: 720 };
+const PHONE = { width: 320, height: 568 };
+const SHORT = { width: 1280, height: 400 };
+
+/** Without smooth scrolling, which would have a case measure a moving page. */
+async function openStill(page, path, viewport) {
+  await page.setViewportSize(viewport);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await buka(page, path);
+}
+
+/** Moves the focus once. Returns null when it has left the page. */
+async function moveFocus(page, key) {
+  await page.keyboard.press(key);
+  return page.evaluate(() => {
+    const control = document.activeElement;
+    if (!control || control === document.body) return null;
+
+    const box = control.getBoundingClientRect();
+    let seen = false;
+    for (let column = 0; column <= 8 && !seen; column++) {
+      for (let row = 0; row <= 4 && !seen; row++) {
+        const x = box.left + 1 + ((box.width - 2) * column) / 8;
+        const y = box.top + 1 + ((box.height - 2) * row) / 4;
+        const top = document.elementFromPoint(x, y);
+        seen = Boolean(top) && (control.contains(top) || top.contains(control));
+      }
+    }
+
+    const name = control.getAttribute("aria-label") ?? control.textContent ?? "";
+    return { seen, name: name.trim().replace(/\s+/g, " ").slice(0, 40) };
+  });
+}
+
+/** Follows a link into the page and expects its heading in sight, below the masthead. */
+async function followLink(page, hash) {
+  await page.locator(`a[href="${hash}"]`).first().focus();
+  await page.keyboard.press("Enter");
+
+  // The state under test: the browser has followed the link.
+  await page.waitForFunction(() => window.scrollY > 0);
+
+  const heading = await page.locator(hash).locator("h1, h2").first().boundingBox();
+  const masthead = await page.locator(".header-wrapper").boundingBox();
+  const covered = Math.max(0, (masthead?.y ?? 0) + (masthead?.height ?? 0));
+  expect(heading?.y).toBeGreaterThanOrEqual(covered);
+}
+
+for (const [screen, viewport] of [
+  ["wide screen", WIDE],
+  ["phone", PHONE]
+]) {
+  for (const path of ["/", "/panduan/paspor/", "/cari/?q=paspor", "/sitemap/"]) {
+    test(`keyboard focus is never entirely hidden, ${screen}, ${path}`, async ({ page }) => {
+      await openStill(page, path, viewport);
+
+      for (const key of ["Tab", "Shift+Tab"]) {
+        const hidden = [];
+        let stops = 0;
+        for (let focus = await moveFocus(page, key); focus && stops < 200; focus = await moveFocus(page, key)) {
+          stops += 1;
+          if (!focus.seen) hidden.push(focus.name);
+        }
+
+        // The state under test: the focus went through the whole page.
+        expect(stops, `${key} must reach the controls of the page`).toBeGreaterThan(15);
+        expect(hidden, `hidden while moving with ${key}`).toEqual([]);
+      }
+    });
+  }
+
+  for (const hash of ["#main-content", "#kanal-layanan", "#sorotan"]) {
+    test(`a link into the page shows the heading it leads to, ${screen}, ${hash}`, async ({ page }) => {
+      await openStill(page, "/", viewport);
+      await followLink(page, hash);
+    });
+  }
+}
+
+test("a long site name makes the masthead taller and still covers no heading", async ({ page }) => {
+  await openStill(page, "/", { width: 768, height: 1024 });
+  const height = async () => (await page.locator(".header-wrapper").boundingBox())?.height ?? 0;
+  const oneRow = await height();
+
+  await page.locator(".brand-name").evaluate((name) => {
+    name.textContent = "Portal Informasi Layanan Publik Kabupaten Contoh Sejahtera Raya";
+  });
+  // The state under test: the name takes two lines, and the section bar a row of its own.
+  expect(await height()).toBeGreaterThan(oneRow * 1.5);
+
+  await followLink(page, "#kanal-layanan");
+});
+
+const scrollToEnd = (page) => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+test("on a wide screen the masthead stays and the announcement scrolls away", async ({ page }) => {
+  await openStill(page, "/panduan/paspor/", WIDE);
+  const announcement = page.locator(".widget-judul").first();
+
+  // The state under test: this site has an announcement, on screen at first.
+  await expect(announcement).toBeInViewport();
+
+  await scrollToEnd(page);
+  await expect(page.locator(".header-wrapper")).toBeInViewport({ ratio: 1 });
+  await expect(announcement).not.toBeInViewport();
+});
+
+for (const [screen, viewport] of [
+  ["phone", PHONE],
+  ["short window", SHORT]
+]) {
+  test(`the masthead scrolls away with the page, ${screen}`, async ({ page }) => {
+    await openStill(page, "/panduan/paspor/", viewport);
+    const masthead = page.locator(".header-wrapper");
+    await expect(masthead).toBeInViewport();
+
+    await scrollToEnd(page);
+    await expect(masthead).not.toBeInViewport();
+  });
+}
+
 const TOKEN_PAGES = ["/newsletter/confirm/", "/newsletter/unsubscribe/"];
 
 /** "Button" in the default locale of the site this gate builds. */

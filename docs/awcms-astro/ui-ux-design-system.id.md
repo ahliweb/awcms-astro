@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](ui-ux-design-system.md)
 
-<!-- i18n-source-hash: sha256:815f7c6415f442d44c8bb74e4a0d98c1f66f1dc8a5988703de2778c958210fe5 -->
+<!-- i18n-source-hash: sha256:a963e1a3c958fd96603e900ef22fa9fb1ec827b81a003afa31b1be8980b873b0 -->
 
 # awcms-astro — Design System
 
@@ -145,13 +145,18 @@ Kolom terakhir menunjukkan padanan yang harus dituju saat integrasi, agar kompon
 
 ### Bingkai halaman
 
-Setiap halaman dibuka oleh tiga pita, dan pita mana yang memuat sebuah kontrol diputuskan oleh apa yang dilakukannya, bukan oleh berapa ruang yang tersisa.
+Setiap halaman dibingkai tiga pita, ditambah baris pengumuman bila tenant memilikinya. Pita mana yang memuat sebuah kontrol diputuskan oleh apa yang dilakukannya, bukan oleh berapa ruang yang tersisa.
 
 | Pita | Memuat | Kenapa di situ |
 | --- | --- | --- |
-| Pita utilitas | Tagline situs, pengalih bahasa, pengalih tema | Tidak satu pun dari ketiganya adalah navigasi isi. Ia sengaja **di luar** `<header>` yang sticky: pita status yang ikut menempel akan memakan 38px layar sepanjang gulir, di situs yang mayoritas pembacanya di ponsel |
-| Masthead (sticky) | Nama situs, bilah kanal, tautan pencarian | Satu baris, bukan dua. Baris kedua yang isinya hanya bilah kanal membuat setiap halaman dibuka dengan dua baris kromium sebelum satu kata isi pun — sepertiga lipatan pertama di 360px |
+| Pita utilitas | Tagline situs, pengalih bahasa, pengalih tema | Tidak satu pun dari ketiganya adalah navigasi isi. Ia sengaja **di luar** `<header>`, yang menempel di layar lebar: pita status yang ikut menempel akan memakan 38px layar sepanjang gulir |
+| Masthead (menempel di layar lebar) | Nama situs, bilah kanal, tautan pencarian | Satu baris, bukan dua. Baris kedua yang isinya hanya bilah kanal membuat setiap halaman dibuka dengan dua baris kromium sebelum satu kata isi pun — sepertiga lipatan pertama di 360px |
+| Baris pengumuman, hanya bila `awcms` punya widget di posisi `header` | Judul dan teks setiap widget | Di bawah masthead dan di luar `<header>`, jadi ia ikut tergulir bersama halaman |
 | Footer | Identitas, kanal, tautan situs, kontak, formulir buletin, penafian, pita penutup | Strukturnya tidak berubah; ia kini permukaan gelap tetap (lihat §Permukaan gelap tetap) |
+
+**Masthead hanya menempel mulai lebar 721px dan tinggi 481px.** Di ponsel, dan di jendela yang mengecil karena zoom halaman, ia ikut tergulir bersama halaman. Sampai 23 Desember 2026 ia menempel di setiap layar, bersama baris pengumuman. Keduanya memakan 28% layar 375×667 dan 72% jendela 1280×1024 pada zoom 400%, dan menutup apa pun yang digulir peramban ke paling atas: 233 dari 2.148 perhentian keyboard tertutup seluruhnya (WCAG 2.4.11), begitu juga judul halaman di balik tautan lompat di ponsel.
+
+Di tempat masthead menempel, `scroll-padding-top` pada `html` menjaga `--masthead-clearance` tetap kosong. Token itu dalam `rem`, jadi ia ikut membesar bersama preferensi ukuran teks, dan ia cukup untuk masthead tertinggi yang terukur: 129px, dengan nama situs 63 karakter yang memakan dua baris dan mendorong bilah kanal ke barisnya sendiri.
 
 Bilah kanal berbagi baris masthead sampai ruang tersisa kurang dari 20rem, lalu turun ke baris sendiri. Di bawah 720px ia juga mengambil `order: 1`, sehingga barisnya terbaca **nama situs · pencarian** dan bilah kanal berada di bawahnya — bukan bilah kanal mengambil seluruh baris kedua dan mendorong pencarian ke baris ketiga.
 
@@ -214,7 +219,7 @@ Gerbang yang sama lalu mencatat apa yang masih salah dan tidak diperbaiki di sin
 - Badan konten yang jatuh ke locale default membawa atribut `lang` yang benar, supaya pembaca layar melafalkannya dengan aturan yang tepat.
 - Tidak ada judul yang berada lebih dari satu tingkat di bawah judul sebelumnya. Judul seksi di peta situs, dan judul kartu di indeks seksi, arsip taksonomi, dan halaman 404, adalah `h2` tepat di bawah `h1` halaman; di beranda, judul kartu adalah `h3` di bawah `h2` seksinya. Kelas menentukan tampilan dan tag menentukan tingkat, jadi judul kartu tampak sama di kedua tingkat. `bun run test:a11y` memeriksa urutan itu di setiap jenis halaman yang didaftarnya dan di halaman 404. Di halaman pencarian, judul hasil adalah `h3` setelah `h2` grup facet: tidak ada tingkat yang terlewat, tetapi menurut tingkatnya hasil terbaca sebagai bagian dari grup facet terakhir.
 
-Targetnya **WCAG 2.2 AA** untuk permukaan publik dan untuk setiap permukaan TERAUTENTIKASI bila ia kelak ada (halaman publik sebelumnya 2.1 AA, sampai 19 November 2026, issue #179) — bukan hanya portal marketplace ([ADR-0014](../adr/0014-rendering-campuran-dan-bff-portal.md)), melainkan juga permukaan admin USER yang sebuah situs nyatakan lewat `permukaanAdmin` ([ADR-0034](../adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.md)). Keduanya membawa kontrol, formulir, dan fokus yang berpindah, itulah sebabnya kriteria 2.2 di bawah paling penting di sana. Dua kriteria 2.2 yang paling mungkin menggigit lebih dulu di antarmuka mana pun yang membawa kontrol: **2.4.11 Focus Not Obscured** dan **2.5.8 Target Size (Minimum)** — yang kedua dipenuhi di sini, seperti terukur di atas, yang pertama **belum diuji di browser**, dan kini ada yang bisa diuji: tombol preferensi baca adalah elemen tetap di inline-start bawah setiap halaman (§Preferensi baca). Apakah ia bisa menutupi kontrol yang sedang fokus belum diperiksa, dan butuh uji browser yang belum dimiliki repo ini (tindak lanjut ADR-0055).
+Targetnya **WCAG 2.2 AA** untuk permukaan publik dan untuk setiap permukaan TERAUTENTIKASI bila ia kelak ada (halaman publik sebelumnya 2.1 AA, sampai 19 November 2026, issue #179) — bukan hanya portal marketplace ([ADR-0014](../adr/0014-rendering-campuran-dan-bff-portal.md)), melainkan juga permukaan admin USER yang sebuah situs nyatakan lewat `permukaanAdmin` ([ADR-0034](../adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.md)). Keduanya membawa kontrol, formulir, dan fokus yang berpindah, itulah sebabnya kriteria 2.2 di bawah paling penting di sana. Dua kriteria 2.2 yang paling mungkin menggigit lebih dulu di antarmuka mana pun yang membawa kontrol adalah **2.4.11 Focus Not Obscured** dan **2.5.8 Target Size (Minimum)**. Keduanya dipenuhi di halaman publik. Yang kedua terukur di atas. Yang pertama diuji di peramban: `bun run test:a11y` menelusuri empat jenis halaman dengan keyboard, maju dan mundur, di layar lebar dan di ponsel, dan gagal bila sebuah kontrol yang sedang fokus tertutup seluruhnya. Dua hal yang bisa menutupnya: masthead (§Bingkai halaman) dan tombol preferensi baca, yang tetap di inline-start bawah setiap halaman (§Preferensi baca). Kriterianya membolehkan sebuah kontrol tertutup sebagian, dan di dekat tombol itu hal tersebut masih bisa terjadi.
 
 **Kontras teks (1.4.3) diukur pada 23 Desember 2026**, dari nilai tokennya, di kedua tema. Teks biasa membutuhkan 4,5∶1. Permukaannya: `--bg-primary`, `--bg-surface`, `--bg-subtle`, `--accent-subtle`, dan `--emerald-subtle`.
 

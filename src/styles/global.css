@@ -107,6 +107,12 @@
    */
   --ratio-visual: 16 / 9;
 
+  /* The strip at the top of a wide screen that the sticky masthead needs. The
+     masthead is 67px in one row, and 129px with a 63-character site name, which
+     takes two lines and pushes the section bar onto a row of its own. In rem, so
+     that it grows with the text-size preference as the masthead does. */
+  --masthead-clearance: 8.5rem;
+
   --max-width: 1200px;
 }
 
@@ -411,12 +417,29 @@ p {
 .header-wrapper {
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-color);
-  position: sticky;
-  top: 0;
   z-index: 50;
   backdrop-filter: blur(12px);
   box-shadow: var(--shadow-sm);
   transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/*
+ * The masthead sticks only where there is room for it. On a phone, and in a
+ * window that page zoom has made small, it scrolls away with the page.
+ *
+ * Whatever the browser scrolls to the very top lands under a sticky element: the
+ * control a reader reaches with Shift+Tab, the heading an in-page link leads to.
+ * `scroll-padding-top` keeps that strip free (WCAG 2.4.11).
+ */
+@media (min-width: 721px) and (min-height: 481px) {
+  html {
+    scroll-padding-top: var(--masthead-clearance);
+  }
+
+  .header-wrapper {
+    position: sticky;
+    top: 0;
+  }
 }
 
 /*
