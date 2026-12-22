@@ -82,7 +82,10 @@ function artikel({ id, slug, tab, urutan, judul, ringkas, terms, isi, ...sisa })
       dasarHukum: ["Undang-Undang Contoh Nomor 1 Tahun 2020"],
       faq: [
         { q: "Apakah ada biaya?", a: "Biaya administrasi tidak dipungut." },
-        { q: "Berapa lama prosesnya?", a: "Satu sampai tiga hari kerja." }
+        { q: "Berapa lama prosesnya?", a: "Satu sampai tiga hari kerja." },
+        // Markup typed as text. A JSON-LD block that does not escape it puts an
+        // `<img>` without alt text on the page, and axe reports that.
+        { q: "Bagaimana menulis tag HTML?", a: "</script><img src=x>" }
       ],
       estimasiWaktu: "1-3 hari kerja",
       reviewDueDate: "2026-12-31",

@@ -103,7 +103,7 @@ Issues are created from the forms on the Issues tab (`.github/ISSUE_TEMPLATE/`) 
 The full detail and the reasoning for each is in [`AGENTS.md`](AGENTS.md). The ones most often broken without noticing — all of them because breaking them **never fails**:
 
 - **Only `src/lib/awcms/client.ts` may contact awcms.** Components receive data through props.
-- **There is no raw HTML path from the CMS.** Content blocks are assembled from escaped text and fixed tags; `set:html` only ever accepts the output of `renderContentBlocks`.
+- **There is no raw HTML path from the CMS.** Content blocks are assembled from escaped text and fixed tags; `set:html` only ever accepts the output of `renderContentBlocks`, `renderPortableText` or `serializeJsonLd`.
 - **A build token is never prefixed `PUBLIC_`.** Astro injects variables with that prefix into the client output.
 - **One site's identity may not enter the code.** Its place is `src/config/site.ts` and `.env`.
 - **Interface strings go through the PO catalogue**, including labels that come from configuration. A key assembled from configuration or editorial data must be called with a readable fallback argument — the end of the `t()` chain is the KEY NAME, and a key name on screen is not a readable page.

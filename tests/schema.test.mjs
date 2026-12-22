@@ -21,7 +21,7 @@
 import { test, describe } from "bun:test";
 import assert from "node:assert/strict";
 
-import { articleSchema, tipeArtikelSeksi } from "../src/lib/schema.ts";
+import { articleSchema, serializeJsonLd, tipeArtikelSeksi } from "../src/lib/schema.ts";
 
 const TERBIT = new Date("2026-08-01T02:00:00.000Z");
 const DIUBAH = new Date("2026-08-05T09:30:00.000Z");
@@ -192,4 +192,25 @@ describe("tipeArtikelSeksi", () => {
       assert.equal(tab.urutanSeksi, "manual", tab.slug);
     }
   });
+});
+
+describe("serializeJsonLd", () => {
+  // `awcms` accepts all of these in a title and does not look inside an FAQ
+  // answer. An HTML parser ends the script element at the first `</script`,
+  // even inside a JSON string, and parses the rest of the value as markup.
+  for (const text of [
+    "</script><img src=x>",
+    "<!--<script>",
+    "Tom & Jerry &lt;b&gt;",
+    "line\u2028separator\u2029end"
+  ]) {
+    test(`${JSON.stringify(text)} cannot leave the script element`, () => {
+      const schema = { "@type": "Answer", text };
+      const output = serializeJsonLd(schema);
+
+      assert.doesNotMatch(output, /[<>&\u2028\u2029]/);
+      // Escaping must not change what a crawler reads.
+      assert.deepEqual(JSON.parse(output), schema);
+    });
+  }
 });

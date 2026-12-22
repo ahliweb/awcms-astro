@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](AGENTS.md)
 
-<!-- i18n-source-hash: sha256:c060751600e8df22288c0536080c73803be7db77352c540aeb2dded2c0fee808 -->
+<!-- i18n-source-hash: sha256:083ca3a3a60bc5b6548c5d0607201bb99f242a03e75e6d2797c2fb4834cf2d8e -->
 
 # AGENTS.md — kontrak kerja `awcms-astro`
 
@@ -452,8 +452,12 @@ yang [ADR-0034](docs/adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.m
 - **Tidak ada jalur HTML mentah dari CMS.** `src/lib/content-blocks.ts` menyusun
   setiap elemen dari teks ter-escape dan tag tetap. Menambahkan tipe blok
   `html`/`raw`/`embed` membatalkan seluruh jaminannya.
-- **`set:html` hanya boleh menerima keluaran `renderContentBlocks`.** Jangan
-  pernah memberinya string dari sumber lain.
+- **`set:html` hanya boleh menerima keluaran `renderContentBlocks`,
+  `renderPortableText`, atau `serializeJsonLd`.** Jangan pernah memberinya string
+  dari sumber lain, termasuk `JSON.stringify`: ia membiarkan `<` apa adanya,
+  sehingga `</script>` di sebuah judul menutup blok JSON-LD dan sisanya dibaca
+  sebagai markup. `tests/content-blocks.test.mjs` menolak nilai lain.
+- **Validasi dan sanitasi masukan (standar lintas-portofolio internal, DL-190).** Setiap masukan tidak tepercaya (formulir, JSON, kueri, header, nama berkas, unggahan) WAJIB divalidasi di batas kepercayaan sisi server dengan skema daftar putih yang menolak kunci tak dikenal; validasi klien hanya kenyamanan. Nilai disimpan dalam bentuk aslinya dan disandikan sesuai konteks keluaran (HTML, atribut, URL, JavaScript, CSS, log, CSV); SQL WAJIB berparameter dan perintah OS tanpa shell. `set:html`, `innerHTML`, `dangerouslySetInnerHTML`, dan SQL mentah tak terparameter TIDAK BOLEH dipakai dengan masukan pengguna tanpa pembenaran tertulis di PR. Setiap field baru WAJIB punya uji negatif. Aturan lengkap dan checklist review: `docs/awcms-astro/input-validation-and-sanitization.id.md` (salinan lokal standar itu). Aturan yang lebih ketat di repo ini tetap berlaku: `set:html` hanya menerima tiga keluaran yang disebut di butir di atas.
 - **Token build tidak pernah ber-prefix `PUBLIC_`.** Astro hanya menyisipkan
   variabel ber-prefix itu ke keluaran klien; token di bundel statis adalah token
   yang diterbitkan ke setiap pembaca.

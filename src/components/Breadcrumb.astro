@@ -1,6 +1,7 @@
 ---
 import { getLocaleFromPath, localePath, getSiteUrl } from '../config/site';
 import { t } from '../lib/po';
+import { serializeJsonLd } from '../lib/schema';
 
 interface BreadcrumbItem {
   name: string;
@@ -46,7 +47,7 @@ const breadcrumbSchema = {
   </ol>
 </nav>
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+<script is:inline type="application/ld+json" set:html={serializeJsonLd(breadcrumbSchema)} />
 
 <style>
   /* `padding-left` sengaja TIDAK di-reset: aturan inline sebelumnya juga tidak,

@@ -16,6 +16,7 @@
  */
 import { test, describe } from "bun:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import {
   AWCMS_BLOCK_TYPES,
@@ -374,5 +375,27 @@ describe("galeri: id registri diresolusi, bukan diganti placeholder (awcms #597 
     );
 
     assert.match(html, /blok-tak-tersedia/);
+  });
+});
+
+describe("raw HTML sinks in src/", () => {
+  // Matched against the start of the value, so anything else fails, including
+  // a value written on the next line. The CSP stops an injected script; it does
+  // not stop an injected link, form or image, and the build is green either way.
+  const ALLOWED_VALUES = [/^\{entry\.bodyHtml\}/, /^\{serializeJsonLd\(\w+\)\}/];
+
+  test("every `set:html` receives the rendered body or serialized JSON-LD", () => {
+    const sinks = [...new Bun.Glob("src/**/*.astro").scanSync(".")].flatMap((file) =>
+      [...readFileSync(file, "utf8").matchAll(/set:html=(.*)/g)].map(([, value]) => ({
+        file,
+        value
+      }))
+    );
+
+    assert.ok(sinks.length > 0, "no sink found, so this gate checked nothing");
+    assert.deepEqual(
+      sinks.filter(({ value }) => !ALLOWED_VALUES.some((allowed) => allowed.test(value))),
+      []
+    );
   });
 });

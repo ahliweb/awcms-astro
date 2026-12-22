@@ -1,6 +1,7 @@
 ---
 import { getLocaleFromPath } from '../config/site';
 import { t } from '../lib/po';
+import { serializeJsonLd } from '../lib/schema';
 
 interface FaqItem {
   q: string;
@@ -61,5 +62,5 @@ const faqSchema = faq.length > 0 ? {
 </style>
 
 {faqSchema && (
-  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script is:inline type="application/ld+json" set:html={serializeJsonLd(faqSchema)} />
 )}

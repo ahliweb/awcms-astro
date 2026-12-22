@@ -24,7 +24,7 @@ import {
 } from '../config/site';
 import { t } from '../lib/po';
 import { kartuSitus, type KartuShare } from '../lib/social-image';
-import { siteSchema } from '../lib/schema';
+import { serializeJsonLd, siteSchema } from '../lib/schema';
 import { profilSitus } from '../lib/awcms/profil';
 import {
   adaKontak,
@@ -293,7 +293,7 @@ const jsonLd = {
         membaca JSON-LD dari halamannya, dan berkas terpisah adalah data yang
         tidak dibaca siapa pun. `tests/keluaran-csp.test.mjs` mengizinkan tepat
         tipe ini dan menolak skrip inline lainnya. */}
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
 
     {/* Tema dipasang sebelum paint pertama agar tidak ada kedip (FOUC), jadi
         skrip ini klasik dan tidak ditunda — lihat `public/tema.js` untuk alasan

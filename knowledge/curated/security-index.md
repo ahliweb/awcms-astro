@@ -5,8 +5,9 @@
 [`src/lib/content-blocks.ts`](../../src/lib/content-blocks.ts) assembles every
 rendered element from escaped text and a fixed tag — there is no `html`/
 `raw`/`embed` block type, and adding one voids the whole guarantee. `set:html`
-may only ever receive that function's output, never a string from any other
-source.
+may only ever receive the output of that renderer, of `renderPortableText`, or of
+`serializeJsonLd` in [`src/lib/schema.ts`](../../src/lib/schema.ts), never a
+string from any other source.
 
 ## CSP is decided in exactly one place
 

@@ -126,7 +126,7 @@ path carrying credentials. Its full list is in
 | --- | --- | --- | --- |
 | A01 | Broken Access Control | Not applicable on the public surface | There is no per-user object. What remains: a leak **between tenants** at build time — guarded by the tenant assertion in [`src/lib/awcms/tenant.ts`](../../src/lib/awcms/tenant.ts) |
 | A02 | Cryptographic Failures | Met | TLS belongs to Traefik; the build token never enters the output (no `PUBLIC_` prefix); **HSTS is sent in production** since [ADR-0029](../adr/0029-hsts-digerbangi-produksi-tanpa-includesubdomains.md) |
-| A03 | Injection | Met | There is no raw HTML path: [`src/lib/content-blocks.ts`](../../src/lib/content-blocks.ts) assembles every element from escaped text and fixed tags; `set:html` only accepts its output. Guarded by [`tests/content-blocks.test.mjs`](../../tests/content-blocks.test.mjs) |
+| A03 | Injection | Met | There is no raw HTML path: [`src/lib/content-blocks.ts`](../../src/lib/content-blocks.ts) and [`src/lib/portable-text.ts`](../../src/lib/portable-text.ts) assemble every element from escaped text and fixed tags. JSON-LD goes through `serializeJsonLd`, so CMS text cannot end its script element. [`tests/content-blocks.test.mjs`](../../tests/content-blocks.test.mjs) refuses any other `set:html` value |
 | A04 | Insecure Design | Met | Static-by-default is an ADR decision ([ADR-0014](../adr/0014-rendering-campuran-dan-bff-portal.md)), not an accidental default. Silently truncating content is treated as a **failure** in [`src/lib/content.ts`](../../src/lib/content.ts) |
 | A05 | Security Misconfiguration | Met | Six headers in production, a strict CSP sent by the server ([ADR-0019](../adr/0019-csp-ketat-dikirim-penyaji.md), [ADR-0029](../adr/0029-hsts-digerbangi-produksi-tanpa-includesubdomains.md)); `Server`/`X-Powered-By` removed; no secrets in the repo; a non-root image |
 | A06 | Vulnerable Components | Met | `bun audit --audit-level=low` in the CI `check` job; weekly Dependabot; `bun install --frozen-lockfile` in CI and in the image; the `bun run check:lockfile` gate |
@@ -139,7 +139,7 @@ path carrying credentials. Its full list is in
 
 | Category | The relevant items | State |
 | --- | --- | --- |
-| V5 Validation & Encoding | Output encoding at every sink | Met. Astro escapes by default; the only `set:html` accepts the output of `renderContentBlocks` and never a string from another source |
+| V5 Validation & Encoding | Output encoding at every sink | Met. Astro escapes by default; `set:html` accepts only the output of the two body renderers and of `serializeJsonLd`, never a string from another source |
 | V9 Communications | TLS in production | Met — TLS belongs to Traefik, HSTS is sent by the server in production (ADR-0029) |
 | V14.4 HTTP Security Headers | CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy` | Met and **proven by tests**, not checked by eye |
 | V14.4 | Headers leaking technology (`Server`, `X-Powered-By`) | Met — removed by `pasangHeader`, and their absence asserted over three response classes |
