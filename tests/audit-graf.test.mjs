@@ -634,6 +634,23 @@ describe("bounded content staleness (MAX_STALE_FILES = 40)", () => {
     expect(kode).toBe(0);
   });
 
+  test("the skill that .graphifyignore keeps out of the graph does not count, every other skill does", () => {
+    // `.graphifyignore` excludes this one skill directory, so its SKILL.md can
+    // never enter manifest.json. Counted, it is one `added` file forever, and the
+    // bound of 40 is really 39.
+    const root = repoWithStaleFiles(0, {
+      known: { "README.md": "# fixture\n" },
+      added: {
+        ".claude/skills/pengetahuan-ringkas/SKILL.md": "# how to read the graph\n",
+        ".claude/skills/awcms-astro-gerbang/SKILL.md": "# indexed like any other document\n"
+      }
+    });
+
+    const { kode, keluaran } = jalankan(root);
+    expect(keluaran).toContain("staleness: 1/40 file(s)");
+    expect(kode).toBe(0);
+  });
+
   test("SKIPPED, not silently passed as clean, when graphify-out/manifest.json does not exist", () => {
     // manifest.json missing also fails the SEPARATE "four shared artefacts
     // tracked" check (it is one of the four) — that failure is real and
