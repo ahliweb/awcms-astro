@@ -164,6 +164,50 @@ for (const tema of ["light", "dark"]) {
   });
 }
 
+/**
+ * Cards and buttons carry a sheen: a moving layer over their text. axe cannot
+ * tell the contrast of text under another layer and reports it as undecided,
+ * which is not a violation, so the cases above pass whatever that contrast is.
+ * Without motion the layer is gone and axe reads the colours a reader sees.
+ */
+for (const theme of ["light", "dark"]) {
+  test.describe(`without motion, ${theme}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+    });
+
+    for (const [, path] of HALAMAN) {
+      test(`the page passes, ${path}`, async ({ page }) => {
+        await buka(page, path, { tema: theme });
+
+        // The state under test: the panel took the setting over from the device.
+        await expect(page.locator("html")).toHaveAttribute("data-a11y-motion", "reduce");
+        await periksa(page);
+      });
+    }
+
+    test("the open language menu passes", async ({ page }) => {
+      await buka(page, "/", { tema: theme });
+      await page.locator(".lang-switcher summary").click();
+      await expect(page.locator(".lang-switcher-menu a.is-current")).toBeVisible();
+      await periksa(page);
+    });
+
+    test("a card under the pointer passes", async ({ page }) => {
+      await buka(page, "/panduan/", { tema: theme });
+      const card = page.locator("a.card").first();
+      const title = card.locator(".card-title");
+      const color = () => title.evaluate((element) => getComputedStyle(element).color);
+
+      const atRest = await color();
+      await card.hover();
+      // The state under test: the title has taken its hover colour.
+      await expect.poll(color).not.toBe(atRest);
+      await periksa(page);
+    });
+  });
+}
+
 test.describe("semua mode aktif, lebar 360 px", () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
