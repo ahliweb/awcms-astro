@@ -107,10 +107,11 @@
    */
   --ratio-visual: 16 / 9;
 
-  /* The strip kept free under the sticky masthead: it is 67px in one row and up
-     to 115px when a long site name pushes the section bar onto a second. In rem,
-     so that it grows with the text-size preference as the masthead does. */
-  --masthead-clearance: 7.5rem;
+  /* The strip at the top of a wide screen that the sticky masthead needs. The
+     masthead is 67px in one row, and 129px with a 63-character site name, which
+     takes two lines and pushes the section bar onto a row of its own. In rem, so
+     that it grows with the text-size preference as the masthead does. */
+  --masthead-clearance: 8.5rem;
 
   --max-width: 1200px;
 }
