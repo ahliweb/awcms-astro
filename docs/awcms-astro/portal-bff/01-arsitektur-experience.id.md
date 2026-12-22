@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](01-arsitektur-experience.md)
 
-<!-- i18n-source-hash: sha256:f9435f5bdcecfbebc7b44d04628a6ebb056e9c8cf545d65833dd11df7e6a1a08 -->
+<!-- i18n-source-hash: sha256:955c5026b9b0b2e85d3d8af1d5f40619bb3a5306c3fd38a62f249554226d6502 -->
 
 # 01 — Arsitektur experience layer
 
@@ -76,7 +76,7 @@ Aturan `AGENTS.md` yang tetap berlaku dan mengikat kode baru:
 - **`src/lib/awcms/*` adalah satu-satunya yang menghubungi `awcms`.** Komponen
   menerima data lewat props; ia tidak pernah mengambil datanya sendiri.
 - **Tidak ada jalur HTML mentah dari CMS.** `set:html` hanya menerima keluaran
-  renderer blok terkontrol.
+  renderer isi yang terkontrol dan serializer JSON-LD.
 - **Token tidak pernah ber-prefix `PUBLIC_`.** Variabel ber-prefix itu masuk ke
   bundel klien; token di bundel klien adalah token yang diterbitkan ke setiap
   pengunjung.

@@ -15,6 +15,21 @@ import { SITE_SOCIAL_IMAGE, SOCIAL_IMAGE_HEIGHT, SOCIAL_IMAGE_WIDTH } from './so
 type Schema = Record<string, unknown>;
 
 /**
+ * A schema as text that is safe inside `<script type="application/ld+json">`.
+ *
+ * `JSON.stringify` leaves `<` as it is, and an HTML parser ends the element at
+ * the first `</script`, even inside a JSON string. Titles and FAQ answers come
+ * from `awcms` with `<` allowed. The escape means the same character to a JSON
+ * parser, and these characters only ever occur inside JSON strings.
+ */
+export function serializeJsonLd(schema: Schema): string {
+  return JSON.stringify(schema).replace(
+    /[<>&\u2028\u2029]/g,
+    (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`
+  );
+}
+
+/**
  * Tipe schema.org untuk artikel di sebuah seksi.
  *
  * Fungsi murni, di `src/lib/`, dan bukan ekspresi terner di dalam sebuah

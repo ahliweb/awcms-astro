@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](CONTRIBUTING.md)
 
-<!-- i18n-source-hash: sha256:b9a07a1008b8728640f5502caadf8b91420d2de47d83414a169d568969e9c7a7 -->
+<!-- i18n-source-hash: sha256:29834580ec9613f79d6d2c97c5d9108677ca9c920d5c26c632ee747cebf56ef1 -->
 
 # Panduan Kontribusi
 
@@ -105,7 +105,7 @@ Issue dibuat dari form di tab Issues (`.github/ISSUE_TEMPLATE/`) dan mengikuti s
 Rincian lengkap dan alasan tiap butir ada di [`AGENTS.md`](AGENTS.md). Yang paling sering dilanggar tanpa disadari — semuanya karena pelanggarannya **tidak pernah gagal**:
 
 - **Hanya `src/lib/awcms/client.ts` yang boleh menghubungi awcms.** Komponen menerima data lewat props.
-- **Tidak ada jalur HTML mentah dari CMS.** Blok konten disusun dari teks ter-escape dan tag tetap; `set:html` hanya menerima keluaran `renderContentBlocks`.
+- **Tidak ada jalur HTML mentah dari CMS.** Blok konten disusun dari teks ter-escape dan tag tetap; `set:html` hanya menerima keluaran `renderContentBlocks`, `renderPortableText`, atau `serializeJsonLd`.
 - **Token build tidak pernah ber-prefix `PUBLIC_`.** Astro menyisipkan variabel ber-prefix itu ke keluaran klien.
 - **Identitas satu situs tidak boleh masuk kode.** Tempatnya `src/config/site.ts` dan `.env`.
 - **String antarmuka lewat katalog PO**, termasuk label yang datang dari konfigurasi. Key yang dirangkai dari konfigurasi atau data redaksi wajib dipanggil dengan argumen fallback yang layak dibaca — ujung rantai `t()` adalah NAMA KEY, dan nama key di layar bukan halaman terbaca.
