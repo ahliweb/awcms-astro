@@ -303,6 +303,8 @@ This repo tracks the knowledge graph index produced by [graphify](https://github
 
 `.changesets/` is excluded, and its reasoning is structural rather than a matter of taste. It contributes **171 of 971 nodes** (18% of the graph) with 139 edges pointing at other changesets and only 39 crossing over: many nodes, almost no bridges — a separate clump. It raised the community count from 90 to 101 in one rebuild, lowered their cohesion, and buried the communities that mean something. It also **retells** the documents it summarises, so the same content enters the graph twice in different words — visible immediately as twin key concepts in the report. What is lost by excluding it: nothing. The rationale of every decision lives in `docs/adr/`, and that is still indexed.
 
+The scanner rules copied from a third party are excluded too, along with `tools/ci/sast/rules/SUMBER.md`, the source note the sync script writes next to them. They describe defects in other people's code, the sync overwrites them wholesale, and none was ever a node in this graph. The rules this repo writes itself, in `tools/ci/sast/rules/lokal/`, stay in scope.
+
 A rebuild run without `.graphifyignore` puts back what was excluded. Its gate catches that.
 
 ### A community's name must be chosen, not inherited
