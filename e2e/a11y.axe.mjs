@@ -216,6 +216,33 @@ for (const [path, message] of [
 }
 
 /**
+ * A screen reader lists a page by its headings, and a level that is missing
+ * reads as a part of the page that was left out. axe has a rule for this, but
+ * it is a best-practice rule outside the WCAG tags this gate runs.
+ */
+for (const path of ["/sitemap/", "/en/sitemap/"]) {
+  test(`no heading sits more than one level below the one before it, ${path}`, async ({ page }) => {
+    await buka(page, path);
+
+    const levels = await page.evaluate(() =>
+      [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")]
+        .filter((heading) => heading.checkVisibility())
+        .map((heading) => Number(heading.tagName.slice(1)))
+    );
+
+    // The state under test: the page title, then at least one section title.
+    expect(levels.filter((level) => level === 1)).toHaveLength(1);
+    expect(levels.length).toBeGreaterThan(1);
+
+    const skipped = levels
+      .map((level, index) => [levels[index - 1] ?? level, level])
+      .filter(([previous, level]) => level > previous + 1)
+      .map(([previous, level]) => `h${previous} then h${level}`);
+    expect(skipped).toEqual([]);
+  });
+}
+
+/**
  * The site is static, so no `<button>` on it can do anything without
  * JavaScript. One that is still on screen then is a control that stays silent
  * when clicked, which `AGENTS.md` §Interface forbids.
@@ -230,6 +257,24 @@ test.describe("JavaScript off", () => {
         .locator("button:visible")
         .evaluateAll((all) => all.map((b) => b.getAttribute("aria-label") ?? b.textContent?.trim()));
       expect(labels).toEqual([]);
+    });
+  }
+
+  // Both pages are one component. Its note once said "subscribing" on the page
+  // a reader opens to stop the newsletter.
+  for (const [path, note] of [
+    [
+      "/newsletter/confirm/",
+      "Berlangganan membutuhkan JavaScript, karena halaman ini statis dan pendaftarannya dikirim langsung dari peramban Anda."
+    ],
+    [
+      "/newsletter/unsubscribe/",
+      "Berhenti berlangganan membutuhkan JavaScript, karena halaman ini statis dan permintaannya dikirim langsung dari peramban Anda."
+    ]
+  ]) {
+    test(`the note says what this page needs JavaScript for, ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator(".token-catatan")).toHaveText(note);
     });
   }
 });
@@ -263,6 +308,55 @@ test("the share box keeps its height when its script arrives late", async ({ pag
   await page.waitForLoadState("load");
   await expect(page.locator("[data-share-copy]")).toBeVisible();
   expect(Math.round((await box.boundingBox())?.height ?? 0)).toBe(before);
+});
+
+/**
+ * The theme button is on screen from the first paint, and module scripts hold
+ * `DOMContentLoaded` back until they have loaded. A click handler attached at
+ * that event leaves the button silent for as long as the connection is slow.
+ */
+test("the theme button answers a click while module scripts are still loading", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/_astro/*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+
+  await page.addInitScript(() => {
+    window.__domContentLoaded = false;
+    document.addEventListener("DOMContentLoaded", () => {
+      window.__domContentLoaded = true;
+    });
+    try {
+      localStorage.setItem("theme", "light");
+    } catch {
+      /* storage blocked: the attribute assertion below will say so */
+    }
+  });
+
+  await page.goto("/panduan/paspor/", { waitUntil: "commit" });
+  await page.waitForFunction(() => document.readyState !== "loading");
+
+  const html = page.locator("html");
+  const button = page.locator("[data-theme-toggle]");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(button).toBeVisible();
+
+  // The state under test: the document is parsed and its scripts are not in yet.
+  expect(await page.evaluate(() => window.__domContentLoaded)).toBe(false);
+
+  await button.click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+
+  // Once everything has loaded, one click is still one change.
+  release();
+  await page.waitForLoadState("load");
+  expect(await page.evaluate(() => window.__domContentLoaded)).toBe(true);
+  await button.click();
+  await expect(html).toHaveAttribute("data-theme", "light");
 });
 
 test("JavaScript on, the theme and copy-link buttons are on screen", async ({ page }) => {
