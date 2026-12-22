@@ -356,7 +356,7 @@ Mandatory, and mandatory to stay in sync with the code:
 | `AGENTS.md` | The binding technical working contract that binds every standard and points at its detailed document | Yes |
 | `README.md` | Why this site exists, its shape, how to run it | Yes |
 | `docs/adr/` | Decisions with their reasoning | Yes — its index gated in both directions |
-| `.claude/skills/` | The standards above, encoded as procedures an AI agent can run | Yes — four skills |
+| `.claude/skills/` | The standards above, encoded as procedures an AI agent can run | Yes — listed in its [README](../../.claude/skills/README.md) |
 | `docs/ARCHITECTURE.md` | The anatomy of every folder and file; what exists vs the gaps | **No.** Its role is carried by §Structure of the README and each file's docblock |
 | `docs/PROJECT_STATE.md` | The project's state, its known debt, its resumption points | **No.** Its role is carried by §"What does not exist yet" in the README and §Gaps in the standards document |
 | `docs/workflows/` | How to do repeated tasks | **No.** Its role is carried by `.claude/skills/` — a procedure that can be run beats a procedure that has to be read first |

@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](checklist-repo-baru.md)
 
-<!-- i18n-source-hash: sha256:bbc985c14d444d2f68460ce0c9fdc160162c1bb03852d7d50f9419b56d6cde2a -->
+<!-- i18n-source-hash: sha256:c818a5f6bcb64c5ce1194838cb39fb9541d969ad77bb92535abd2f6c9ad3785f -->
 
 # Memulai Situs Baru di Atas awcms-astro
 
@@ -157,10 +157,10 @@ Tampilan dikerjakan terakhir karena ia satu-satunya lapisan yang murah diubah.
 - [ ] `LICENSE` — periksa cakupannya; kode dan konten sering butuh ketentuan berbeda.
 - [ ] `SECURITY.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`.
 - [ ] `.github/workflows/ci.yml` dan templat issue/PR.
-- [ ] `.claude/skills/` — template membawa **empat** skill yang berlaku untuk
-      setiap situs turunan (integrasi `awcms`, gerbang, menurunkan situs baru,
-      dan performa/keamanan). Biarkan keempatnya; **tambahkan** skill khas
-      domainmu di sampingnya, jangan menggantinya. Skill yang memerikan sesuatu
+- [ ] `.claude/skills/` — skill template berlaku untuk setiap situs turunan dan
+      terdaftar di [README-nya](../../.claude/skills/README.id.md). Biarkan
+      semuanya; **tambahkan** skill khas domainmu di sampingnya, jangan
+      menggantinya. Skill yang memerikan sesuatu
       yang tidak ada di repomu adalah cacat, dan `bun run audit:dokumen`
       memeriksa jalur yang disebutnya — `.claude/` tidak dikecualikan.
 - [ ] **Pastikan deployment-mu menyetel `NODE_ENV=production`.**

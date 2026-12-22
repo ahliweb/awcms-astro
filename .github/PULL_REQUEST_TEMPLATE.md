@@ -24,6 +24,17 @@ Closes #
 - [ ] Variabel env baru ada di `.env.example` beserta konsekuensi salah isi
 - [ ] Perubahan pada penyajian (header, `Cache-Control`, kompresi, port) dibuktikan `tests/penyaji.test.mjs`
 
+## Delivery record kualitas keluaran (`aw-ai-quality-review`)
+
+<!-- Wajib bila PR ini membuat atau mengubah tampilan, teks publik, atau rancangan
+     visual (ADR-0061). Tiap butir: PASS, FAIL, NOT RUN, atau N/A, beserta bukti atau
+     alasannya. Selain itu hapus daftarnya dan tulis satu baris: N/A, karena ... -->
+
+- Arah desain:
+- Kondisi nyata:
+- Aksesibilitas:
+- Teks dan klaim:
+
 ## Definition of Done
 
 - [ ] `bun run build` sukses tanpa error `astro check`

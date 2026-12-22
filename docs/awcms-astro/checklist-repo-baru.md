@@ -154,10 +154,9 @@ Presentation comes last because it is the only layer that is cheap to change.
 - [ ] `LICENSE` — check its scope; code and content often need different terms.
 - [ ] `SECURITY.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`.
 - [ ] `.github/workflows/ci.yml` and the issue/PR templates.
-- [ ] `.claude/skills/` — the template carries **four** skills that apply to every
-      derived site (the `awcms` integration, the gates, deriving a new site, and
-      performance/security). Keep all four; **add** your domain-specific skills
-      alongside them rather than replacing them. A skill describing something that
+- [ ] `.claude/skills/` — the template's skills apply to every derived site and are
+      listed in [its README](../../.claude/skills/README.md). Keep them all; **add**
+      your domain-specific skills alongside them rather than replacing them. A skill describing something that
       does not exist in your repo is a defect, and `bun run audit:dokumen` checks
       the paths it names — `.claude/` is not excluded.
 - [ ] **Make sure your deployment sets `NODE_ENV=production`.**

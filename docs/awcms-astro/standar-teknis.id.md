@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](standar-teknis.md)
 
-<!-- i18n-source-hash: sha256:a7d1e272ce6e100ce97ee1f17a7948c910e3b94000e7732de00437b83a35ffbb -->
+<!-- i18n-source-hash: sha256:4d9ce858fd18af028b93a93cdb2bf6270122195685a69313aecab88b8017ffb3 -->
 
 # awcms-astro — Standar Teknis
 
@@ -357,7 +357,7 @@ Wajib ada dan wajib sinkron dengan kode:
 | `AGENTS.md` | Kontrak kerja teknis yang mengikat seluruh standar dan menunjuk dokumen rincinya | Ya |
 | `README.md` | Kenapa situs ini ada, bentuknya, cara menjalankan | Ya |
 | `docs/adr/` | Keputusan beserta alasannya | Ya — indeksnya digerbangi dua arah |
-| `.claude/skills/` | Standar di atas, di-encode menjadi prosedur yang bisa dijalankan agen AI | Ya — empat skill |
+| `.claude/skills/` | Standar di atas, di-encode menjadi prosedur yang bisa dijalankan agen AI | Ya — daftarnya di [README](../../.claude/skills/README.id.md)-nya |
 | `docs/ARCHITECTURE.md` | Anatomi setiap folder dan berkas; apa yang sudah ada vs gap | **Tidak.** Perannya dipikul §Struktur README dan docblock tiap berkas |
 | `docs/PROJECT_STATE.md` | Keadaan proyek, utang yang diketahui, titik lanjut | **Tidak.** Perannya dipikul §"Yang belum ada" di README dan §Celah di dokumen standar |
 | `docs/workflows/` | Cara mengerjakan tugas berulang | **Tidak.** Perannya dipikul `.claude/skills/` — prosedur yang bisa dijalankan mengalahkan prosedur yang harus dibaca dulu |

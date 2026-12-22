@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](AGENTS.md)
 
-<!-- i18n-source-hash: sha256:cec7efe2ea2116640d35ebbba13bcd47978f4021f74cc43558018f35266b3af8 -->
+<!-- i18n-source-hash: sha256:63e2cff6bac9522877da1718ceb9ad566c95cbb0e271ea2d38c69d9424a9bdd2 -->
 
 # AGENTS.md — kontrak kerja `awcms-astro`
 
@@ -337,9 +337,11 @@ yang [ADR-0034](docs/adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.m
 5. Perubahan yang mengubah perilaku wajib memperbarui dokumen yang menjelaskan
    perilaku itu — di repo ini dokumentasi adalah bagian dari produk, bukan
    pelengkap.
-6. Pekerjaan produk mengikuti alur pengembangan 18 langkah v2.0.0 milik
-   portofolio (standar lintas-portofolio internal pemilik,
-   diadopsi `awcms` lewat [ADR-0156](https://github.com/ahliweb/awcms/blob/main/docs/adr/0156-adopt-development-flow-v2-validated-ux-before-data-model-frontend-backend-integration-per-slice.id.md)).
+6. Pekerjaan produk mengikuti alur pengembangan 18 langkah v2.1.0 milik
+   portofolio (standar lintas-portofolio internal pemilik, dirawat `awcms` lewat
+   [ADR-0156](https://github.com/ahliweb/awcms/blob/main/docs/adr/0156-adopt-development-flow-v2-validated-ux-before-data-model-frontend-backend-integration-per-slice.id.md)
+   dan [ADR-0195](https://github.com/ahliweb/awcms/blob/main/docs/adr/0195-adopt-development-flow-v2-1-security-architecture-performance-and-ai-output-quality-items-in-two-pull-requests.id.md) miliknya,
+   dan dibaca untuk repo ini di [ADR-0061](docs/adr/0061-development-flow-v2-1-and-a-mandatory-ai-output-quality-review.id.md)).
    Untuk repo ini artinya: sebuah layar divisualisasikan dan diuji usabilitasnya
    (langkah 4) sebelum model data dan kontrak yang dibutuhkannya; langkah 11
    berjalan per slice sebagai **11.1 frontend di sini, dibangun terhadap kontrak
@@ -348,6 +350,12 @@ yang [ADR-0034](docs/adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.m
    `tests/kontrak-awcms.test.mjs`, lalu E2E). Layar tanpa sumber data di kontrak
    belum siap dibangun. Otorisasi tidak pernah ditegakkan hanya di sini: `awcms`
    dan basis datanya yang memutuskan, repo ini mencerminkan.
+
+   **Pekerjaan yang membuat atau mengubah tampilan, teks publik, atau rancangan
+   visual melewati skill `aw-ai-quality-review`** di langkah 4, 11.1, dan 12, dan
+   pull request-nya memuat Delivery record. Pull request lain menulis satu baris
+   N/A beserta alasannya. Tidak ada gerbang yang memeriksanya; manusia yang
+   membacanya (ADR-0061 §4).
 
    "`awcms` dulu, selalu" (§Peran repo ini butir 4) mengurutkan **kepemilikan
    dan kontrak**, bukan kode: tiga gerbang, bukan satu. **A, kesiapan desain** —
@@ -359,9 +367,9 @@ yang [ADR-0034](docs/adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.m
    terhadap backend nyata. **Mock, server tiruan, atau build hijau berbasis mock
    tidak pernah menggantikan gerbang C**, dan tidak ada yang di sini boleh
    menyimpan data atau jatuh kembali ke salinan saat `awcms` tidak terjangkau.
-   Ini adalah pembacaan yang diusulkan
+   Ini adalah pembacaan
    [ADR-0057](docs/adr/0057-awcms-first-orders-ownership-and-contract-not-code-and-three-gates-separate-design-mock-and-release.id.md)
-   (Proposed, isu #186); ia tidak mengubah norma ADR-0034 maupun ADR-0038.
+   (Diterima, isu #186); ia tidak mengubah norma ADR-0034 maupun ADR-0038.
 
 ## Aturan yang tidak bisa dilanggar
 
@@ -908,6 +916,9 @@ performa:
       konvensi repo ini, bukan pemanis opsional: tujuh sudah ada dengan tangan
       dan pernah hanyut tiga versi di belakang tag dengan setiap gerbang lain
       hijau.
+- [ ] Pull request yang mengubah tampilan, teks publik, atau rancangan visual
+      memuat Delivery record `aw-ai-quality-review`; yang lain menulis satu baris
+      N/A beserta alasannya. **Tidak ada yang merah tanpanya** (ADR-0061 §4).
 - [ ] Halaman baru bekerja dengan JavaScript dimatikan.
 - [ ] String antarmuka baru masuk ke SELURUH katalog locale.
 - [ ] Key yang dirangkai dari konfigurasi atau data redaksi dipanggil dengan

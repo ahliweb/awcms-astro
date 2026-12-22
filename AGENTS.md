@@ -327,9 +327,11 @@ exactly what
 4. Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`).
 5. A change that changes behaviour must update the document that explains that
    behaviour — in this repo documentation is part of the product, not a garnish.
-6. Product work follows the portfolio's 18-step development flow v2.0.0
-   (the owner's internal cross-portfolio standard,
-   adopted by `awcms` in [ADR-0156](https://github.com/ahliweb/awcms/blob/main/docs/adr/0156-adopt-development-flow-v2-validated-ux-before-data-model-frontend-backend-integration-per-slice.md)).
+6. Product work follows the portfolio's 18-step development flow v2.1.0
+   (the owner's internal cross-portfolio standard, kept by `awcms` in its
+   [ADR-0156](https://github.com/ahliweb/awcms/blob/main/docs/adr/0156-adopt-development-flow-v2-validated-ux-before-data-model-frontend-backend-integration-per-slice.md)
+   and [ADR-0195](https://github.com/ahliweb/awcms/blob/main/docs/adr/0195-adopt-development-flow-v2-1-security-architecture-performance-and-ai-output-quality-items-in-two-pull-requests.md),
+   and read for this repo in [ADR-0061](docs/adr/0061-development-flow-v2-1-and-a-mandatory-ai-output-quality-review.md)).
    For this repo that means: a screen is visualised and usability-tested
    (step 4) before the data model and contract it needs; step 11 runs per slice
    as **11.1 frontend here, built against the `awcms` OpenAPI contract and a
@@ -338,6 +340,11 @@ exactly what
    then E2E). A screen with no data source in the contract is not ready to
    build. Authorisation is never enforced only here: `awcms` and its database
    decide, this repo reflects.
+
+   **Work that creates or changes an interface, public copy or a visual spec goes
+   through the skill `aw-ai-quality-review`** at steps 4, 11.1 and 12, and its
+   pull request carries the Delivery record. Any other pull request writes one
+   N/A line with its reason. No gate checks this; a human reads it (ADR-0061 §4).
 
    "`awcms` first, always" (§This repo's role item 4) orders **ownership and
    contract**, not code: three gates, not one. **A, design readiness** — the
@@ -348,9 +355,9 @@ exactly what
    can manage it there, and it is proven against the real backend. **A mock, the
    stand-in server or a mock-green build never substitutes for gate C**, and
    nothing here may hold data or fall back to a copy when `awcms` is
-   unreachable. This is the reading proposed in
+   unreachable. This is the reading of
    [ADR-0057](docs/adr/0057-awcms-first-orders-ownership-and-contract-not-code-and-three-gates-separate-design-mock-and-release.md)
-   (Proposed, issue #186); it changes no norm of ADR-0034 or ADR-0038.
+   (Accepted, issue #186); it changes no norm of ADR-0034 or ADR-0038.
 
 ## Rules that cannot be broken
 
@@ -877,6 +884,9 @@ Four things to know before touching headers, cache, or the performance budget:
       tag on the remote has a matching GitHub Release.** GitHub Releases are
       this repo's convention, not an optional extra: seven exist by hand and
       once drifted three versions behind the tags with every other gate green.
+- [ ] A pull request that changes an interface, public copy or a visual spec
+      carries the Delivery record of `aw-ai-quality-review`; any other writes one
+      N/A line with its reason. **Nothing turns red without it** (ADR-0061 §4).
 - [ ] A new page works with JavaScript switched off.
 - [ ] New interface strings enter EVERY locale catalogue.
 - [ ] A key assembled from configuration or editorial data is called with a
