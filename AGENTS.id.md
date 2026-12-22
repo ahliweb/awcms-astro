@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](AGENTS.md)
 
-<!-- i18n-source-hash: sha256:083ca3a3a60bc5b6548c5d0607201bb99f242a03e75e6d2797c2fb4834cf2d8e -->
+<!-- i18n-source-hash: sha256:cec7efe2ea2116640d35ebbba13bcd47978f4021f74cc43558018f35266b3af8 -->
 
 # AGENTS.md — kontrak kerja `awcms-astro`
 
@@ -1009,21 +1009,30 @@ Tiga hal yang perlu dibaca sebelum menyentuh area itu:
 
 ## Orchestrator & Agent (model AI)
 
-> Standar lintas-portofolio internal tentang tingkatan model AI (snapshot 2026-10-28). Harga, effort, dan lini model dipelihara di standar internal itu — jangan disalin ke repo ini.
+> Standar lintas-portofolio internal tentang tingkatan model AI (snapshot 2026-12-22). Harga, effort, dan lini model dipelihara di standar internal itu — jangan disalin ke repo ini.
 
 Pekerjaan yang perlu dipecah ke beberapa agent memakai pola **orchestrator → agent**. Orchestrator memecah pekerjaan, membagi tugas, mengatur ketergantungan, lalu memeriksa dan menyatukan hasil; agent mengerjakan satu bagian yang sudah dibatasi.
 
 | Peran | Claude Code | Codex / OpenAI |
 | --- | --- | --- |
-| Orchestrator | Opus 5.5, effort `high` | GPT-6.1 Sol, `high` |
-| Agent kompleks — lintas komponen, keamanan, integrasi, risiko regresi | Sonnet 5.5, `medium` (subagent `pelaksana-kompleks`) | GPT-6.1 Sol atau Terra, `medium` |
-| Agent sederhana — mekanis, terdefinisi jelas, risiko rendah | Haiku 5.5, `low` (subagent `pelaksana-sederhana`) | GPT-6 Luna atau Terra, `low` |
+| Orchestrator (bawaan: tingkat 3 dari 5) | Sonnet 5.6, effort `high` | GPT-6.2 Sol, `high` |
+| Orchestrator (naik, hanya lewat pemicu di bawah) | Opus 5.6 (tingkat 4), lalu Fable 5.2 (tingkat 5) | GPT-6.3 Astra `high` (tingkat 4), lalu GPT-6.3 Astra `xhigh` (tingkat 5) |
+| Agent kompleks (tingkat 3) — lintas komponen, keamanan, integrasi, risiko regresi | Sonnet 5.6, `medium` (`high` bila risikonya tinggi; subagent `pelaksana-kompleks`) | GPT-6.2 Sol, `medium` |
+| Agent sederhana (tingkat 2) — mekanis, terdefinisi jelas, risiko rendah | Haiku 5.5, `low` (subagent `pelaksana-sederhana`) | GPT-6.1 Terra, `low` |
+| Agent klasifikasi (tingkat 1) — klasifikasi, ekstraksi, routing; bukan kode | Haiku 5.5, `low` | GPT-6 Luna, `low` |
 
-Pekerjaan kritis (arsitektur, keamanan, migrasi besar): orchestrator Fable 5.1 `high`–`xhigh`, agent kompleks Opus 5.5 `high`.
+Orchestrator mulai di tingkat 3 dan hanya berpindah lewat pemicu yang dicatat (EKS-23; DL-201, DL-205):
+
+- **Naik satu tingkat** bila pekerjaan menjalankan tiga agent atau lebih secara paralel, menyentuh dua repo atau lebih, atau menyentuh keamanan, autentikasi, RLS, kriptografi, migrasi skema atau data, keputusan arsitektur, atau bug lintas komponen yang sulit direproduksi. Juga bila pekerjaan gagal di tengah jalan: pemeriksaan yang sama gagal dua kali, agent berbenturan dan tidak bisa disatukan, atau konteks terus dikompaksi.
+- **Naik dua tingkat** bila pekerjaan kritis dan sekaligus menyentuh dua repo atau lebih, atau memakai tiga agent atau lebih.
+- **Satu langkah sekali, naik atau turun.** Setiap langkah dicatat satu baris di badan pull request atau laporan sesi: pemicunya, buktinya, dan model sesi yang benar-benar dipakai. Baris di laporan sesi kemudian dipindahkan ke issue atau pull request (EKS-19).
+- **Model sesi adalah pilihan pemilik.** Agent tidak pernah mengganti model sesinya sendiri. Ia menawarkan penggantian itu lewat dialog pilihan baku (EKS-15).
+- **Peninjau read-only** berjalan satu tingkat di atas sesi. Tingkat tertinggi membutuhkan bukti kebutuhan yang dicatat.
+- **Agent tidak pernah berjalan di atas tingkat orchestrator**; tingkat yang sama boleh. Tingkat 1 dan 2 tidak pernah menjadi orchestrator.
 
 Aturan:
 
-1. **Jangan memecah tugas kecil.** Coba satu model kuat (Opus 5.5 / GPT-6.1 Sol) dengan effort rendah lebih dulu.
+1. **Jangan memecah tugas kecil.** Kerjakan langsung bila itu lebih murah daripada mendelegasikan.
 2. **Naikkan, jangan menebak.** Agent sederhana yang menemukan ambiguitas, risiko, atau sentuhan arsitektur berhenti dan mengembalikan tugas ke orchestrator, yang memindahkannya ke agent kompleks.
 3. **Agent paralel terisolasi.** Tidak boleh menyentuh file atau modul yang sama; tugas yang saling bergantung dijalankan berurutan.
 4. **Verifikasi tetap di orchestrator.** Diff, uji, dan angka dicek sendiri sebelum dipakai; laporan agent bukan bukti.
