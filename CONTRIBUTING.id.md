@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](CONTRIBUTING.md)
 
-<!-- i18n-source-hash: sha256:29834580ec9613f79d6d2c97c5d9108677ca9c920d5c26c632ee747cebf56ef1 -->
+<!-- i18n-source-hash: sha256:b51c69b7a688474a2bc378e38d1adb0f3e79d2bfb408ee3df56e7a10e78aab45 -->
 
 # Panduan Kontribusi
 
@@ -65,7 +65,7 @@ bun run dev           # http://localhost:4321
 5. **Perbarui dokumentasi** bila perilaku, workflow, struktur, atau konfigurasi berubah — pada iterasi yang sama. Di repo ini dokumentasi adalah bagian dari produk.
 6. **Tulis changeset** di [`.changesets/`](.changesets/README.md) pada iterasi yang sama, bukan dirapel di akhir.
 7. **Jalankan `bun run build` dan `bun test`**; keduanya harus bersih.
-8. **Buka Pull Request** dengan `Closes #<issue>`. Pull request adalah satu-satunya jalan masuk ke `main`: `Check`, `Build`, dan `keamanan / sast-rahasia-dependensi` harus hijau dan branch harus mutakhir terhadap `main` (rebase atau merge `main` bila GitHub menyatakan tertinggal). Tidak ada jumlah approval yang diwajibkan — satu maintainer tak bisa menyetujui pull request-nya sendiri — jadi review adalah soal praktik, tidak ditegakkan. Branch yang sudah di-merge dihapus otomatis. Perhatikan bahwa `Build` memiliki `needs: Check`: saat `Check` gagal, `Build` di-skip dan dianggap terpenuhi, jadi pemblokirannya datang dari `Check`; dan di template ini `Build` melewati langkah integrasinya selama `vars.AWCMS_API_URL` kosong, jadi hijau tidak berarti build integrasi berjalan.
+8. **Buka Pull Request** dengan `Closes #<issue>`. Pull request adalah satu-satunya jalan masuk ke `main`: `Check`, `Build`, dan `keamanan / sast-rahasia-dependensi` harus hijau dan branch harus mutakhir terhadap `main` (rebase atau merge `main` bila GitHub menyatakan tertinggal). Tidak ada jumlah approval yang diwajibkan — satu maintainer tak bisa menyetujui pull request-nya sendiri — jadi review adalah soal praktik, tidak ditegakkan. Perubahan tampilan, teks publik, atau rancangan visual mengisi Delivery record di template; perubahan lain menulis satu baris N/A beserta alasannya ([ADR-0061](docs/adr/0061-development-flow-v2-1-and-a-mandatory-ai-output-quality-review.id.md)). Branch yang sudah di-merge dihapus otomatis. Perhatikan bahwa `Build` memiliki `needs: Check`: saat `Check` gagal, `Build` di-skip dan dianggap terpenuhi, jadi pemblokirannya datang dari `Check`; dan di template ini `Build` melewati langkah integrasinya selama `vars.AWCMS_API_URL` kosong, jadi hijau tidak berarti build integrasi berjalan.
 
 ### Penamaan branch
 

@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](README.md)
 
-<!-- i18n-source-hash: sha256:fc54e3ca11ff85a749239fe632eb9a726a2276ed36f612d55304f2cadd8f4f1a -->
+<!-- i18n-source-hash: sha256:43176fda5b99032a12db677e5ef47d74bc09ec4c72dd26b9c439aba187fd44ed -->
 
 # Skill proyek `awcms-astro`
 
@@ -19,8 +19,10 @@ konsisten. Dipanggil otomatis saat relevan, atau manual lewat `/<nama-skill>`.
 | [`awcms-astro-gerbang`](awcms-astro-gerbang/SKILL.md) | Sebelum PR; menambah aturan ke dokumen; sebuah gerbang merah dan sebabnya tidak jelas |
 | [`awcms-astro-situs-baru`](awcms-astro-situs-baru/SKILL.md) | Memulai repo situs baru dari template ini; situs turunan berperilaku seperti template-nya |
 | [`awcms-astro-performa-keamanan`](awcms-astro-performa-keamanan/SKILL.md) | Sebelum rilis atau go-live; menyentuh `server/penyaji.mjs` atau anggaran performa; menjawab pertanyaan kepatuhan |
+| [`aw-ai-quality-review`](aw-ai-quality-review/SKILL.id.md) | **Wajib** saat sebuah perubahan membuat atau mengubah tampilan, teks publik, atau rancangan visual, sebelum pull request-nya siap |
+| [`pengetahuan-ringkas`](pengetahuan-ringkas/SKILL.id.md) | Sebelum membaca banyak berkas untuk menjawab pertanyaan tentang struktur; ia mulai dari graf di `graphify-out/` |
 
-## Empat skill, bukan lima puluh
+## Daftar pendek, dengan sengaja
 
 `awcms` punya 55 skill karena ia punya 22 modul terdaftar. Repo ini punya satu
 tanggung jawab utama — menerbitkan halaman publik dari konten `awcms` — dan
@@ -38,18 +40,22 @@ DOKUMEN, di
 [`docs/awcms-astro/permukaan-admin-user.md`](../../docs/awcms-astro/permukaan-admin-user.md),
 yang memang tempatnya menerangkan apa yang harus dilakukan situs turunan. Bila
 kelak sebuah situs benar-benar menyalakannya dan prosedurnya terbukti berulang,
-skill kelima lolos batasnya sendiri; hari ini belum.
+skill untuknya lolos batas itu; hari ini belum.
 
 **Skill baru ditambahkan saat ada prosedur yang benar-benar berulang di repo
-ini**, bukan untuk melengkapi katalog. Yang keempat lolos batas itu karena
-pemeriksaan performa dan keamanan berulang pada tiap rilis template **dan** pada
-tiap go-live situs turunan — dua peristiwa yang jaraknya jauh, yang dijalankan
-orang berbeda, dan yang selama ini dijawab dari ingatan.
+ini**, bukan untuk melengkapi katalog. `awcms-astro-performa-keamanan` lolos batas
+itu karena pemeriksaan performa dan keamanan berulang pada tiap rilis template
+**dan** pada tiap go-live situs turunan — dua peristiwa yang jaraknya jauh, yang
+dijalankan orang berbeda, dan yang sebelumnya dijawab dari ingatan.
+`aw-ai-quality-review` lolos karena setiap pull request yang menyentuh layar atau
+teks pembaca butuh pemeriksaan yang sama, dan tidak ada gerbang yang bisa
+menggantikannya
+([ADR-0061](../../docs/adr/0061-development-flow-v2-1-and-a-mandatory-ai-output-quality-review.id.md)).
 
 ## Yang ikut tersalin ke situs turunan
 
 Repo ini **template repository** GitHub, jadi seluruh isi direktori ini ikut ke
-setiap situs yang menekan "Use this template". Keempatnya ditulis untuk template
+setiap situs yang menekan "Use this template". Isinya ditulis untuk template
 — bukan untuk satu domain — sehingga tetap benar di sana. Skill khas domain
 sebuah situs ditulis **di repo situs itu**, bukan di sini.
 

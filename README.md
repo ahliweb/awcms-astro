@@ -406,7 +406,7 @@ lets it need no `node_modules` at all.
 | [`docs/awcms-astro/ui-ux-design-system.md`](docs/awcms-astro/ui-ux-design-system.md)  | Design tokens, components, accessibility |
 | [`docs/awcms-astro/integrasi-awcms.md`](docs/awcms-astro/integrasi-awcms.md)          | The integration contract with awcms     |
 | [`docs/deploy-coolify.md`](docs/deploy-coolify.md)                                    | Deploying and rebuilding by webhook     |
-| [`.claude/skills/`](.claude/skills/README.md)                                         | Project skills: integration, gates, new site, performance-security |
+| [`.claude/skills/`](.claude/skills/README.md)                                         | Project skills: integration, gates, new site, performance-security, output quality, knowledge graph |
 
 ## Language
 

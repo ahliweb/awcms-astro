@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](README.md)
 
-<!-- i18n-source-hash: sha256:62871268b2f1bc61b4af61447f9612cd8626520b629bca7483f3a810c0fbad2d -->
+<!-- i18n-source-hash: sha256:24065b5d38389ee1691b40843ba818100052e6b63187c55cd3013f3e58e38ac8 -->
 
 # Architecture Decision Records
 
@@ -67,6 +67,7 @@ menyesuaikan gaya, menambah tes.
 | [0058](0058-editorial-neutralisation-of-entity-names-meaning-unchanged.md) | Netralisasi editorial nama entitas di ADR yang diterima: nama dibaca sebagai kategori, hanya target tautan yang disunting, tidak ada keputusan yang berubah | Diterima |
 | [0059](0059-opengrep-replaces-codeql-with-copied-rules-and-a-shrink-only-baseline.md) | OpenGrep menggantikan CodeQL sebagai mesin analisis statik (aturan tersalin pada commit terpin, baseline yang hanya menyusut, gitleaks atas rentang commit, check wajib berganti nama menjadi `keamanan / sast-rahasia-dependensi`) — menggantikan [ADR-0032](0032-dua-celah-terakhir-ditutup-dengan-syarat-kejujuran.md) §A | Diterima |
 | [0060](0060-the-security-leg-gains-the-l1-per-ecosystem-layer-and-a-betterleaks-pilot.md) | Leg keamanan [ADR-0059](0059-opengrep-replaces-codeql-with-copied-rules-and-a-shrink-only-baseline.md) memperoleh lapis L1 per ekosistem dari standar lintas-portofolio internal (DL-122): pemeriksa terpin (OSV-Scanner offline, zizmor, actionlint, hadolint, ShellCheck) disalin ke `tools/ci/l1/` dan dijalankan di job wajib yang sama, OpenGrep kini diverifikasi cosign, baseline yang hanya menyusut dan pengecualian bertanggal 7, 30, dan 90 hari (keduanya tidak dibuat saat adopsi), ditambah pilot Betterleaks informasional sebagai job terpisah non-wajib dengan verifikasi aktif mati; bergantung pada pull request ADR-0059 di-merge lebih dulu | Diterima |
+| [0061](0061-development-flow-v2-1-and-a-mandatory-ai-output-quality-review.md) | Pekerjaan produk di sini mengikuti alur pengembangan v2.1.0 yang dirawat di `awcms`, dan skill `aw-ai-quality-review` wajib untuk perubahan tampilan, teks publik, atau rancangan visual, dengan Delivery record di pull request yang dibaca manusia dan tidak diperiksa gerbang mana pun | Diterima |
 
 > **Kenapa penomoran mulai dari 0014.** ADR di repo ini melanjutkan urutan repo
 > rujukan yang identitasnya dilepas di [#11](https://github.com/ahliweb/awcms-astro/pull/11);

@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](README.md)
 
-<!-- i18n-source-hash: sha256:83da4ff86bf5f4ae614cf5e878ce6cc81eb259982f1b895e8f51608831a7e26f -->
+<!-- i18n-source-hash: sha256:28283a82329dfa81100834c24156de61d65c1122ef4ef42855c7dd3cb9a57312 -->
 
 # awcms-astro
 
@@ -407,7 +407,7 @@ membuatnya tidak perlu `node_modules` sama sekali.
 | [`docs/awcms-astro/ui-ux-design-system.md`](docs/awcms-astro/ui-ux-design-system.md) | Design token, komponen, aksesibilitas   |
 | [`docs/awcms-astro/integrasi-awcms.md`](docs/awcms-astro/integrasi-awcms.md)         | Kontrak integrasi dengan awcms          |
 | [`docs/deploy-coolify.md`](docs/deploy-coolify.md)                                   | Deploy dan rebuild lewat webhook        |
-| [`.claude/skills/`](.claude/skills/README.md)                                        | Skill proyek: integrasi, gerbang, situs baru, performa-keamanan |
+| [`.claude/skills/`](.claude/skills/README.md)                                        | Skill proyek: integrasi, gerbang, situs baru, performa-keamanan, kualitas keluaran, graf pengetahuan |
 
 ## Bahasa
 

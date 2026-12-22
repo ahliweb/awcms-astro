@@ -5,7 +5,7 @@ description: Kontrak integrasi awcms-astro ↔ awcms — tenant dari token mesin
 
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](SKILL.md)
 
-<!-- i18n-source-hash: sha256:a24839432391227e8a93519db5baca8dc12d032617c13cc2ce9b1f0c21fb1729 -->
+<!-- i18n-source-hash: sha256:54331ed84fa7ac5856b2ae5af16bf691824e6c39a8c08de6e809177c5866a691 -->
 
 # awcms-astro — kontrak integrasi dengan `awcms`
 

@@ -18,8 +18,10 @@ consistently. They are invoked automatically when relevant, or by hand through
 | [`awcms-astro-gerbang`](awcms-astro-gerbang/SKILL.md) | Before a PR; adding a rule to a document; a gate is red and the reason is not obvious |
 | [`awcms-astro-situs-baru`](awcms-astro-situs-baru/SKILL.md) | Starting a new site repo from this template; a derived site behaves like its template |
 | [`awcms-astro-performa-keamanan`](awcms-astro-performa-keamanan/SKILL.md) | Before a release or a go-live; touching `server/penyaji.mjs` or the performance budgets; answering a compliance question |
+| [`aw-ai-quality-review`](aw-ai-quality-review/SKILL.md) | **Mandatory** when a change creates or alters an interface, public copy or a visual spec, before its pull request is ready |
+| [`pengetahuan-ringkas`](pengetahuan-ringkas/SKILL.md) | Before reading many files to answer a question about structure; it starts from the graph in `graphify-out/` |
 
-## Four skills, not fifty
+## A short list, on purpose
 
 `awcms` has 55 skills because it has 22 registered modules. This repo has one
 principal responsibility — publishing public pages from `awcms` content — and a
@@ -36,19 +38,22 @@ that does not exist. The material is real and has already landed — as a
 DOCUMENT, in
 [`docs/awcms-astro/permukaan-admin-user.md`](../../docs/awcms-astro/permukaan-admin-user.md),
 which is exactly the place to explain what a derived site must do. If a site
-genuinely switches it on one day and the procedure proves repetitive, a fifth
-skill will clear its own bar; today it does not.
+genuinely switches it on one day and the procedure proves repetitive, a skill for
+it will clear the bar; today it does not.
 
 **A new skill is added when there is a procedure that genuinely repeats in this
-repo**, not to complete a catalogue. The fourth cleared that bar because
-performance and security checks repeat at every template release **and** at
-every derived-site go-live — two events far apart in time, run by different
-people, and until now answered from memory.
+repo**, not to complete a catalogue. `awcms-astro-performa-keamanan` cleared that
+bar because performance and security checks repeat at every template release
+**and** at every derived-site go-live — two events far apart in time, run by
+different people, and until then answered from memory. `aw-ai-quality-review`
+cleared it because every pull request that touches a screen or a reader's text
+needs the same look, and no gate can take it
+([ADR-0061](../../docs/adr/0061-development-flow-v2-1-and-a-mandatory-ai-output-quality-review.md)).
 
 ## What is copied into a derived site
 
 This repo is a GitHub **template repository**, so the entire contents of this
-directory travel to every site that presses "Use this template". All four are
+directory travel to every site that presses "Use this template". They are
 written for the template — not for one domain — so they stay true there. A
 skill specific to a site's domain is written **in that site's repo**, not here.
 
