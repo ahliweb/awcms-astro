@@ -2,9 +2,9 @@
 
 # ADR-0061 — Development flow v2.1.0, and a mandatory AI output quality review for interfaces and public copy
 
-- **Status:** Proposed
-- **Date:** 22 December 2026
-- **Decision-makers:** the owner, who chose this direction on 22 December 2026 through the standard choice dialog and asked to approve the content before the merge
+- **Status:** Accepted
+- **Date:** 22 December 2026 (proposed and accepted)
+- **Decision-makers:** the owner, who chose this direction and then accepted this text on 22 December 2026, both through the standard choice dialog; recorded in the applying pull request
 - **Follows:** `awcms` [ADR-0195](https://github.com/ahliweb/awcms/blob/main/docs/adr/0195-adopt-development-flow-v2-1-security-architecture-performance-and-ai-output-quality-items-in-two-pull-requests.md), which moved the flow there from v2.0.0 (`awcms` ADR-0156) to v2.1.0
 - **Related:** [ADR-0030](0030-aturan-tertulis-mendapat-pemeriksanya.md) (a written rule brings its checker), [ADR-0034](0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.md) (public pages are the primary function), [ADR-0056](0056-accessibility-is-gated-by-axe-in-a-real-browser-with-no-exceptions.md) (axe in a real browser), [`docs/ai-quality-adoption.md`](../ai-quality-adoption.md) (issue #240)
 

@@ -1,12 +1,12 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](0061-development-flow-v2-1-and-a-mandatory-ai-output-quality-review.md)
 
-<!-- i18n-source-hash: sha256:6ac204df447d0ec650b98e07a0ed1425446d4abffebe1215fad009f9944d082c -->
+<!-- i18n-source-hash: sha256:d5cc998ae201ebfe7f75afec6af7abcb5459fb1b990629d7749318fdece88570 -->
 
 # ADR-0061 — Alur pengembangan v2.1.0, dan tinjauan kualitas keluaran AI yang wajib untuk tampilan dan teks publik
 
-- **Status:** Diusulkan
-- **Tanggal:** 22 Desember 2026
-- **Pengambil keputusan:** pemilik, yang memilih arah ini pada 22 Desember 2026 lewat dialog pilihan baku dan meminta menyetujui isinya sebelum merge
+- **Status:** Diterima
+- **Tanggal:** 22 Desember 2026 (diusulkan dan diterima)
+- **Pengambil keputusan:** pemilik, yang memilih arah ini lalu menerima teks ini pada 22 Desember 2026, keduanya lewat dialog pilihan baku; dicatat di pull request yang menerapkannya
 - **Mengikuti:** `awcms` [ADR-0195](https://github.com/ahliweb/awcms/blob/main/docs/adr/0195-adopt-development-flow-v2-1-security-architecture-performance-and-ai-output-quality-items-in-two-pull-requests.id.md), yang menaikkan alur di sana dari v2.0.0 (`awcms` ADR-0156) ke v2.1.0
 - **Terkait:** [ADR-0030](0030-aturan-tertulis-mendapat-pemeriksanya.id.md) (aturan tertulis membawa pemeriksanya), [ADR-0034](0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.id.md) (halaman publik adalah fungsi utama), [ADR-0056](0056-accessibility-is-gated-by-axe-in-a-real-browser-with-no-exceptions.id.md) (axe di peramban nyata), [`docs/ai-quality-adoption.id.md`](../ai-quality-adoption.id.md) (isu #240)
 
