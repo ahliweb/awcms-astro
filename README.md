@@ -231,10 +231,11 @@ see that; a verified assertion can. The details are in
 ## What makes this template different
 
 **Readable without JavaScript.** Navigation, the language switcher, the FAQ
-accordion, and the whole body of every page work fully without JS. The only
-thing that needs JS is the copy-link button — and that button is **hidden** when
-JS is off, because a button that does nothing when clicked is worse than a
-button that is not there.
+accordion, and the whole body of every page work fully without JS. What does
+need JS — the theme, copy-link and reading-preferences buttons, search, and the
+newsletter form — is **hidden** when JS is off, because a button that does
+nothing when clicked is worse than a button that is not there. Search and the
+newsletter form say so in their place.
 
 **Multi-locale with no lame pages.** The set of slugs is decided by one source
 locale, and other locales are paired to it through `translationGroupId`. Every

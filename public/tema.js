@@ -32,9 +32,8 @@
 (function () {
   var root = document.documentElement;
 
-  // Penanda "JS hidup" untuk gaya yang hanya masuk akal saat skrip jalan.
-  // Belum ada satu pun aturan di `global.css` yang memakainya; ia disediakan
-  // untuk situs turunan, dan disebutkan di sini supaya tidak dikira mati.
+  // Marks that scripts run. `global.css` hides the theme and copy-link buttons
+  // until this is set, because without a script neither could do anything.
   root.classList.add('has-js');
 
   function temaAwal() {

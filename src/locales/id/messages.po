@@ -175,6 +175,9 @@ msgstr "Informasi"
 msgid "tab.informasi.metaDesc"
 msgstr "Pengumuman dan perubahan yang perlu diketahui."
 
+msgid "tab.empty"
+msgstr "Belum ada artikel di bagian ini."
+
 msgid "tab.articleNo"
 msgstr "Artikel "
 

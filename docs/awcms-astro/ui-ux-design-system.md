@@ -11,7 +11,7 @@ That mapping is not a garnish. It is what makes moving to dynamic management mec
 The AWCMS principles adapted to the context of a public static site. What differs is marked.
 
 1. **Readable without JavaScript.** Every core function — navigation, the language switcher, the FAQ accordion, and the whole article body — works without JS. Different from the AWCMS back-office, which may rely on islands.
-2. **Explicit states.** Every page has a filled, an empty, and a fallback state that are visible. A static site has no loading state, but it does have a **translation fallback state**, which must be marked for the reader.
+2. **Explicit states.** Every page has a filled, an empty, and a fallback state that are visible. A static site has no loading state, but it does have a **translation fallback state**, which must be marked for the reader. A section with no articles yet says so, on its own page and in the sitemap, instead of showing an empty grid or an empty list.
 3. **Accessible.** The WCAG 2.2 AA target: sufficient contrast in both themes, visible focus, full keyboard navigation.
 4. **Light.** Its readers are on connections that cannot be relied on. Image and JavaScript budgets are treated as limits, not as advice.
 5. **Mobile-first.** The opposite of the desktop-first AWCMS back-office. Layouts are designed from 360px up.
@@ -194,7 +194,8 @@ The same gate then recorded what is still wrong and was not fixed here: `BaseLay
 | The FAQ accordion | Opens through `<details>` |
 | The whole article body — requirements, steps, fees, legal basis | Fully rendered; it is static HTML, not the result of client rendering |
 | The theme | Follows `prefers-color-scheme` |
-| The copy-link button | **Hidden** — a button that stays silent when clicked is worse than a button that is not there |
+| The copy-link button | **Hidden** — a button that stays silent when clicked is worse than a button that is not there. `public/tema.js` marks `<html>` with `has-js` before the first paint and `global.css` hides the button without that mark, so with JavaScript the share box does not grow when its own script arrives |
+| The theme button | **Hidden** for the same reason, by the same `has-js` rule |
 | The reading-preferences button | **Hidden** for the same reason; the OS media queries `prefers-contrast: more` and `prefers-reduced-motion: reduce` still apply through CSS |
 
 ### Accessibility

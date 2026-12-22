@@ -109,6 +109,7 @@ const schema = collectionSchema(
   </section>
 
   <div class="grid-cards">
+    {articles.length === 0 && <p>{t(locale, 'tab.empty')}</p>}
     {articles.map((article) => {
       const { entry, slug } = article;
       const imgInfo = getArticleVisual(article, tab, slug);

@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](README.md)
 
-<!-- i18n-source-hash: sha256:28283a82329dfa81100834c24156de61d65c1122ef4ef42855c7dd3cb9a57312 -->
+<!-- i18n-source-hash: sha256:ade3b880c091e1aeb5c5c18f0121241ef33ceb6ca2a6be13d75fb6097751eb75 -->
 
 # awcms-astro
 
@@ -234,9 +234,11 @@ pernyataan yang diverifikasi bisa. Rinciannya di
 ## Yang membuat template ini berbeda
 
 **Terbaca tanpa JavaScript.** Navigasi, pengalih bahasa, accordion FAQ, dan
-seluruh isi halaman bekerja penuh tanpa JS. Satu-satunya yang butuh JS adalah
-tombol salin tautan — dan tombol itu **disembunyikan** saat JS mati, karena
-tombol yang diam saat diklik lebih buruk daripada tombol yang tidak ada.
+seluruh isi halaman bekerja penuh tanpa JS. Yang memang butuh JS — tombol tema,
+tombol salin tautan, tombol preferensi baca, pencarian, dan formulir buletin —
+**disembunyikan** saat JS mati, karena tombol yang diam saat diklik lebih buruk
+daripada tombol yang tidak ada. Pencarian dan formulir buletin mengatakannya di
+tempatnya.
 
 **Multi-locale tanpa halaman pincang.** Kumpulan slug ditentukan satu locale
 sumber, dan locale lain dipasangkan lewat `translationGroupId`. Setiap bahasa

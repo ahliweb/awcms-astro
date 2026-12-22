@@ -594,6 +594,12 @@ p {
   }
 }
 
+/* Without JavaScript neither button can do anything. `tema.js` sets `has-js`
+   before the first paint, so with JavaScript both are there from the start and
+   nothing moves when a later script arrives. */
+html:not(.has-js) .theme-toggle-btn,
+html:not(.has-js) .share-copy-item { display: none; }
+
 /* Theme Toggle Button Icon Rules */
 .theme-toggle-btn .sun-icon { display: block; }
 .theme-toggle-btn .moon-icon { display: none; }

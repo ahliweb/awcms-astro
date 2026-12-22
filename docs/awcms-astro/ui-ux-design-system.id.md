@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](ui-ux-design-system.md)
 
-<!-- i18n-source-hash: sha256:a34a0d7807a7eb377855a9a0ba252fa50af600282cfcc745c59260bb8947d243 -->
+<!-- i18n-source-hash: sha256:c91b2eff80a5d1bde1103ff3829c0e9532eb9728693a3c992b4ce8f1a3206225 -->
 
 # awcms-astro — Design System
 
@@ -13,7 +13,7 @@ Pemetaan itu bukan pelengkap. Ia yang membuat perpindahan ke pengelolaan dinamis
 Prinsip AWCMS diadaptasi ke konteks situs statis publik. Yang berbeda ditandai.
 
 1. **Terbaca tanpa JavaScript.** Seluruh fungsi inti — navigasi, pengalih bahasa, accordion FAQ, dan seluruh badan artikel — bekerja tanpa JS. Berbeda dari back-office AWCMS yang boleh mengandalkan islands.
-2. **State eksplisit.** Setiap halaman punya keadaan terisi, kosong, dan fallback yang terlihat. Situs statis tidak punya loading state, tetapi punya **state fallback terjemahan** yang wajib ditandai ke pembaca.
+2. **State eksplisit.** Setiap halaman punya keadaan terisi, kosong, dan fallback yang terlihat. Situs statis tidak punya loading state, tetapi punya **state fallback terjemahan** yang wajib ditandai ke pembaca. Seksi yang belum punya artikel menyatakannya, di halamannya sendiri dan di peta situs, bukan menampilkan kisi kosong atau daftar kosong.
 3. **Aksesibel.** Target WCAG 2.2 AA: kontras cukup di kedua tema, fokus terlihat, navigasi keyboard penuh.
 4. **Ringan.** Pembacanya di jaringan yang tidak dapat diandalkan. Anggaran gambar dan JavaScript diperlakukan sebagai batas, bukan saran.
 5. **Mobile-first.** Kebalikan dari back-office AWCMS yang desktop-first. Layout dirancang dari 360px ke atas.
@@ -196,7 +196,8 @@ Gerbang yang sama lalu mencatat apa yang masih salah dan tidak diperbaiki di sin
 | Accordion FAQ | Terbuka lewat `<details>` |
 | Seluruh badan artikel — syarat, langkah, biaya, dasar hukum | Terender penuh; ia HTML statis, bukan hasil render klien |
 | Tema | Mengikuti `prefers-color-scheme` |
-| Tombol salin tautan | **Disembunyikan** — tombol yang diam saat diklik lebih buruk daripada tombol yang tidak ada |
+| Tombol salin tautan | **Disembunyikan** — tombol yang diam saat diklik lebih buruk daripada tombol yang tidak ada. `public/tema.js` menandai `<html>` dengan `has-js` sebelum paint pertama dan `global.css` menyembunyikan tombol ini tanpa tanda itu, jadi dengan JavaScript kotak bagikan tidak bertambah tinggi saat skripnya sendiri datang |
+| Tombol tema | **Disembunyikan** karena alasan yang sama, lewat aturan `has-js` yang sama |
 | Tombol preferensi baca | **Disembunyikan** karena alasan yang sama; media query OS `prefers-contrast: more` dan `prefers-reduced-motion: reduce` tetap berlaku lewat CSS |
 
 ### Aksesibilitas

@@ -100,8 +100,9 @@ const targets = [
 </section>
 
 <script>
-  // Tombol salin butuh JavaScript, jadi baru ditampilkan setelah skrip jalan.
-  // Tanpa ini pengguna tanpa JS melihat tombol yang diam saat diklik.
+  // `global.css` hides this button when JavaScript is off. Here it is removed
+  // where the browser offers no clipboard (an insecure origin, an old browser),
+  // because the button could copy nothing there.
   document.querySelectorAll<HTMLElement>('.share-copy-item').forEach((item) => {
     item.hidden = !navigator.clipboard;
   });
