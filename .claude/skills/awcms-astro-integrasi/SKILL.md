@@ -504,6 +504,7 @@ predating this consumer, and this repo has **not** examined them systematically
 | 0196 | diperiksa | `awcms` is declared a High Approval Area: gate 9, gate 15 and every merge or deploy need a recorded human decision. Accepted 2026-12-21, documents only. It binds pull requests and releases in `awcms`, and no surface this build calls changes |
 | 0197 | diperiksa | Policy numbers for gates, incidents and recovery in `awcms`: 7, 30 and 90 days by severity, RPO 24 hours, a provisional RTO of 4 hours. Accepted 2026-12-21, documents only. This repo holds no data to restore, and no request or response changes |
 | 0198 | diperiksa | The family editor (TipTap) and row-action standards become targets for the `awcms` admin, with the gap recorded. Accepted 2026-12-22, no code. Articles still arrive as Portable Text. Re-read when the editor's own ADR lands: a new block type would have to render here |
+| 0199 | diperiksa | The Varnish image in front of `awcms` moves from 7.5 to the 9.1 LTS series, because 7.5 no longer gets security fixes. Accepted 2026-12-22; its VCL is unchanged and still never stores `/api`, which is all this build reads. This site is not served through it |
 
 <!-- serapan:adr-awcms:selesai -->
 
