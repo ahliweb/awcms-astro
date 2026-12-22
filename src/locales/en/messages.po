@@ -533,7 +533,7 @@ msgid "buletin.konfirmasi.judul"
 msgstr "Confirm your subscription"
 
 msgid "buletin.konfirmasi.deskripsi"
-msgstr "One last step: press the button below to confirm this address is really yours."
+msgstr "One last step to confirm this address is really yours."
 
 msgid "buletin.konfirmasi.tombol"
 msgstr "Confirm subscription"
@@ -545,7 +545,7 @@ msgid "buletin.berhenti.judul"
 msgstr "Unsubscribe"
 
 msgid "buletin.berhenti.deskripsi"
-msgstr "Press the button below to stop receiving the newsletter. We ask for nothing else."
+msgstr "This page is for stopping the newsletter. We ask for nothing else."
 
 msgid "buletin.berhenti.tombol"
 msgstr "Unsubscribe"
