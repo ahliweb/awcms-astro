@@ -247,6 +247,11 @@ for (const path of ["/sitemap/", "/en/sitemap/"]) {
  * JavaScript. One that is still on screen then is a control that stays silent
  * when clicked, which `AGENTS.md` §Interface forbids.
  */
+const TOKEN_PAGES = ["/newsletter/confirm/", "/newsletter/unsubscribe/"];
+
+/** "Button" in the default locale of the site this gate builds. */
+const BUTTON_WORD = /tombol/i;
+
 test.describe("JavaScript off", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -277,7 +282,35 @@ test.describe("JavaScript off", () => {
       await expect(page.locator(".token-catatan")).toHaveText(note);
     });
   }
+
+  // The lead once said "press the button below" on a page whose button is
+  // hidden here.
+  for (const path of TOKEN_PAGES) {
+    test(`the page names no button while none is on screen, ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const section = page.locator(".token-buletin");
+      await expect(section.locator("button:visible")).toHaveCount(0);
+      await expect(section).not.toContainText(BUTTON_WORD, { useInnerText: true });
+    });
+  }
 });
+
+/**
+ * The same lead is wrong with JavaScript on too, when the link arrives without
+ * its token: the script says so and keeps the button hidden.
+ */
+for (const path of TOKEN_PAGES) {
+  test(`a link without its token names no button, ${path}`, async ({ page }) => {
+    await buka(page, path);
+    const section = page.locator(".token-buletin");
+
+    // The state under test: the script has run, said why, and shown no button.
+    await expect(section.locator("[data-token-status]")).not.toBeEmpty();
+    await expect(section.locator("button:visible")).toHaveCount(0);
+
+    await expect(section).not.toContainText(BUTTON_WORD, { useInnerText: true });
+  });
+}
 
 /**
  * Module scripts arrive after the first paint. A button that only appears once
