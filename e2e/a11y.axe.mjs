@@ -253,16 +253,16 @@ for (const path of [...HALAMAN.map(([, jalur]) => jalur), "/en/sitemap/", NOT_FO
   });
 }
 
-/**
- * The site is static, so no `<button>` on it can do anything without
- * JavaScript. One that is still on screen then is a control that stays silent
- * when clicked, which `AGENTS.md` §Interface forbids.
- */
 const TOKEN_PAGES = ["/newsletter/confirm/", "/newsletter/unsubscribe/"];
 
 /** "Button" in the default locale of the site this gate builds. */
 const BUTTON_WORD = /tombol/i;
 
+/**
+ * The site is static, so no `<button>` on it can do anything without
+ * JavaScript. One that is still on screen then is a control that stays silent
+ * when clicked, which `AGENTS.md` §Interface forbids.
+ */
 test.describe("JavaScript off", () => {
   test.use({ javaScriptEnabled: false });
 
