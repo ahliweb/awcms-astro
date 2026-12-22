@@ -544,24 +544,38 @@ describe("bounded content staleness (MAX_STALE_FILES = 40)", () => {
    * unchanged `.ts` entry (so the candidate scope learns the `.ts` extension
    * without itself contributing any drift), and `n` additional tracked `.ts`
    * files the manifest has never seen — each one counts as `added` staleness.
+   * `known` files are unchanged manifest entries, which is how a case teaches the
+   * scope another extension; `added` files are tracked but not in the manifest.
    */
-  function repoWithStaleFiles(n) {
+  function repoWithStaleFiles(n, { known = {}, added = {} } = {}) {
     const nodes = [node("a", 0, "Konten Terstruktur")];
     const seedContent = "export const seed = 0;\n";
     const seedHash = createHash("md5").update(seedContent).digest("hex");
     const files = {
       "graphify-out/graph.json": graf(nodes),
       "graphify-out/GRAPH_REPORT.md": laporan({ node: 1, komunitas: 1 }),
-      "graphify-out/manifest.json": JSON.stringify({ "src/seed.ts": { ast_hash: seedHash } }),
+      "graphify-out/manifest.json": JSON.stringify({
+        "src/seed.ts": { ast_hash: seedHash },
+        ...Object.fromEntries(
+          Object.entries(known).map(([path, content]) => [
+            path,
+            { ast_hash: createHash("md5").update(content).digest("hex") }
+          ])
+        )
+      }),
       "graphify-out/cost.json": "{}",
-      "src/seed.ts": seedContent
+      "src/seed.ts": seedContent,
+      ...known,
+      ...added
     };
     const tracked = [
       "graphify-out/graph.json",
       "graphify-out/GRAPH_REPORT.md",
       "graphify-out/manifest.json",
       "graphify-out/cost.json",
-      "src/seed.ts"
+      "src/seed.ts",
+      ...Object.keys(known),
+      ...Object.keys(added)
     ];
     for (let i = 0; i < n; i++) {
       const path = `src/stale${i}.ts`;
@@ -601,6 +615,23 @@ describe("bounded content staleness (MAX_STALE_FILES = 40)", () => {
     expect(keluaran).toContain("41 added");
     expect(keluaran).toContain("bun run knowledge:graph:update");
     expect(kode).toBe(1);
+  });
+
+  test("rule files copied from a third party do not count, the repo's own rule files do", () => {
+    const root = repoWithStaleFiles(0, {
+      known: { ".github/workflows/ci.yml": "name: CI\n", "README.md": "# fixture\n" },
+      added: {
+        "tools/ci/sast/rules/javascript/express/copied.yml": "rules: []\n",
+        "tools/ci/sast/rules/typescript/aws-cdk/copied.yml": "rules: []\n",
+        "tools/ci/sast/rules/yaml/github-actions/copied.yml": "rules: []\n",
+        "tools/ci/sast/rules/SUMBER.md": "# source note written by the sync script\n",
+        "tools/ci/sast/rules/lokal/own.yml": "rules: []\n"
+      }
+    });
+
+    const { kode, keluaran } = jalankan(root);
+    expect(keluaran).toContain("staleness: 1/40 file(s)");
+    expect(kode).toBe(0);
   });
 
   test("SKIPPED, not silently passed as clean, when graphify-out/manifest.json does not exist", () => {

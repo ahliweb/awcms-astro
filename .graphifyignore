@@ -71,6 +71,18 @@ knowledge/generated/
 # menegakkannya; ia juga disebut di `STALENESS_OUT_OF_SCOPE_PREFIXES` agar lima
 # berkas barunya tidak dihitung sebagai graf yang menjauh dari sumbernya.
 design/
+# Scanner rules copied from a third party, plus the source note the sync script
+# writes next to them. They describe defects in other people's code, the sync
+# overwrites them wholesale, and none was ever a node in this graph.
+#
+# Listed one by one on purpose: `tools/ci/sast/rules/lokal/` holds the rules this
+# repo writes itself, and those stay in scope. Plain prefixes, so rule 4 of
+# `bun run audit:graf` enforces them; `STALENESS_OUT_OF_SCOPE_PREFIXES` repeats
+# them so the staleness count ignores the same files.
+tools/ci/sast/rules/javascript/
+tools/ci/sast/rules/typescript/
+tools/ci/sast/rules/yaml/
+tools/ci/sast/rules/SUMBER.md
 
 # Baseline cakupan graphify (pengetahuan-ringkas). Sintaks gitignore.
 node_modules/

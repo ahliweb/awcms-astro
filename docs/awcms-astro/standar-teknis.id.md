@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](standar-teknis.md)
 
-<!-- i18n-source-hash: sha256:7f8e6982019acbc0061ebe247af1c438566a8e0ddc0ff46ad1c4e8a8cdb69cfe -->
+<!-- i18n-source-hash: sha256:a7d1e272ce6e100ce97ee1f17a7948c910e3b94000e7732de00437b83a35ffbb -->
 
 # awcms-astro — Standar Teknis
 
@@ -303,6 +303,8 @@ Repo ini melacak indeks graf pengetahuan hasil [graphify](https://github.com/saf
 `.graphifyignore` di akar repo menyempitkan korpus. Sintaksnya sintaks `.gitignore`, dibaca **setelah** `.gitignore`, dan hanya bisa mengecualikan lebih — tidak pernah mengembalikan yang sudah dibuang. Menambah baris di sana selalu aman ke satu arah.
 
 `.changesets/` dikecualikan, dan alasannya struktural, bukan selera. Ia menyumbang **171 dari 971 node** (18% graf) dengan 139 edge yang menunjuk sesama changeset dan hanya 39 yang menyeberang: banyak node, hampir tanpa jembatan — gumpalan terpisah. Ia menaikkan jumlah komunitas dari 90 ke 101 dalam satu rebuild, menurunkan kohesinya, dan mengubur komunitas yang berarti. Ia juga **menceritakan ulang** dokumen yang dirangkumnya, sehingga isi yang sama masuk graf dua kali dengan kata berbeda — terlihat langsung sebagai konsep kunci kembar di laporan. Yang hilang karenanya: tidak ada. Rasional setiap keputusan tinggal di `docs/adr/`, dan itu tetap diindeks.
+
+Aturan pemindai yang disalin dari pihak ketiga juga dikecualikan, bersama `tools/ci/sast/rules/SUMBER.md`, catatan asal yang ditulis skrip sinkron di sebelahnya. Isinya menjelaskan cacat di kode orang lain, sinkron menimpanya utuh, dan tidak satu pun pernah menjadi node di graf ini. Aturan yang ditulis repo ini sendiri, di `tools/ci/sast/rules/lokal/`, tetap masuk cakupan.
 
 Sebuah rebuild yang dijalankan tanpa `.graphifyignore` memasukkan kembali apa yang dikecualikan. Gerbangnya menangkap itu.
 
