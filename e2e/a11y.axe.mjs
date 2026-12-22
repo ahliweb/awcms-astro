@@ -219,10 +219,21 @@ for (const [path, message] of [
  * A screen reader lists a page by its headings, and a level that is missing
  * reads as a part of the page that was left out. axe has a rule for this, but
  * it is a best-practice rule outside the WCAG tags this gate runs.
+ *
+ * Every kind of page is opened, because the same card title is right on one
+ * page and a skipped level on another: under a section title on the home page,
+ * and straight under the page title on a section index.
  */
-for (const path of ["/sitemap/", "/en/sitemap/"]) {
+const NOT_FOUND = "/no-such-page/";
+
+for (const path of [...HALAMAN.map(([, jalur]) => jalur), "/en/sitemap/", NOT_FOUND]) {
   test(`no heading sits more than one level below the one before it, ${path}`, async ({ page }) => {
-    await buka(page, path);
+    if (path === NOT_FOUND) {
+      const response = await page.goto(path);
+      expect(response?.status(), `${path} must answer 404`).toBe(404);
+    } else {
+      await buka(page, path);
+    }
 
     const levels = await page.evaluate(() =>
       [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")]
