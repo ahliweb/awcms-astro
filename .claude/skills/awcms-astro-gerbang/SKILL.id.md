@@ -5,7 +5,7 @@ description: Sembilan gerbang awcms-astro (check, test, audit:konten, audit:doku
 
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](SKILL.md)
 
-<!-- i18n-source-hash: sha256:7fcd6d992fa35d8ac6569858f333912b5ae83021ee98827de3aae9139fe68cfe -->
+<!-- i18n-source-hash: sha256:d628789c556e64a17b36eee4dc0a147dd9e110ea40a72975008f9516239a17fb -->
 
 # awcms-astro — gerbang
 
@@ -49,6 +49,16 @@ Ia berjalan di CI di dalam `Check`, dan spesifikasinya `e2e/*.axe.mjs` sehingga
 `bun test` tidak pernah memungutnya (itu pula sebabnya ia tidak ada di hitungan
 berkas di atas). Baca run hijau sebagai "tidak ada pelanggaran yang bisa
 diotomasi", tidak pernah "aksesibel". Kata "sembilan" di dokumen ini lebih tua darinya.
+
+Berkas spesifikasi yang sama juga memuat **kasus perilaku yang tidak bisa
+dinyatakan axe**, disimpan di sana karena membutuhkan build dan peramban yang
+sama: apa yang tampil saat JavaScript mati (tidak ada `<button>`, dan catatan
+yang menyebut untuk apa halaman itu membutuhkan JavaScript), apa yang dikatakan
+seksi tanpa artikel, apa yang terjadi selagi skrip modul masih dimuat (tinggi
+kotak bagikan tetap, tombol tema menjawab klik), dan urutan judul di peta
+situs. Semuanya lulus atau gagal bersama gerbang ini, jadi `bun run
+test:a11y` yang merah tidak selalu berarti temuan axe: baca dulu nama kasus yang
+gagal. Daftarnya adalah berkas itu sendiri; paragraf ini hanya menyebut jenisnya.
 
 ## Yang TIDAK ditangkap — dan disebut supaya tidak dikira terjaga
 

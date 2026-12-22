@@ -47,6 +47,16 @@ CI inside `Check`, and its specs are `e2e/*.axe.mjs` so `bun test` never collect
 (which is also why it is not in the file count above). Read a green run as "no
 automatable violation", never "accessible". The "nine" in this document predates it.
 
+The same spec file also holds **behaviour cases that axe cannot express**, kept
+there because they need the same build and the same browser: what is on screen
+with JavaScript off (no `<button>`, and a note that names what the page needs
+JavaScript for), what a section with no articles says, what happens while module
+scripts are still loading (the share box keeps its height, the theme button
+answers a click), and the heading order of the sitemap. They pass or fail with
+the gate, so a red `bun run test:a11y` is not always an axe finding: read the
+name of the failing case first. The file is the list; this paragraph only names
+the kinds.
+
 ## What is NOT caught — named here so it is not taken for guarded
 
 - **The two image rules** in `AGENTS.md` (text in an image is only a topic label;
