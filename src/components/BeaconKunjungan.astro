@@ -34,7 +34,7 @@
  *
  * Astro membundel `<script>` sebuah komponen berdasarkan IMPOR-nya, bukan
  * berdasarkan apakah komponen itu merender sesuatu. `BaseLayout` mengimpor
- * berkas ini tanpa syarat, jadi bundelnya (588 byte) ikut di setiap halaman
+ * berkas ini tanpa syarat, jadi bundelnya (703 byte) ikut di setiap halaman
  * setiap situs — termasuk yang tidak menyatakan apa pun.
  *
  * Ia INERT di sana, dan itu diperiksa alih-alih diasumsikan: tanpa deklarasi
@@ -43,9 +43,9 @@
  * permintaan, nol cookie, nol pengaruh.
  *
  * Alternatifnya — memindahkan skripnya ke `public/` sebagai berkas klasik yang
- * ditaut hanya saat dinyatakan — menukar 588 byte inert dengan sebuah bundel
+ * ditaut hanya saat dinyatakan — menukar 703 byte inert dengan sebuah bundel
  * yang di-commit dengan tangan dan bisa menyimpang dari sumbernya. Repo ini
- * sudah pernah membayar kelas cacat itu; 588 byte lebih murah daripada dua
+ * sudah pernah membayar kelas cacat itu; 703 byte lebih murah daripada dua
  * salinan satu skrip.
  */
 import { beaconKunjungan } from '../config/site';
@@ -75,7 +75,7 @@ import { beaconKunjungan } from '../config/site';
     // diketahuinya.
     const muatan = muatanBeacon({
       tenantCode,
-      path: location.pathname + location.search,
+      path: location.pathname,
       referrer: document.referrer || undefined
     });
 
