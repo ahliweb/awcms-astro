@@ -544,7 +544,7 @@ p {
 
 .cari-tautan:hover,
 .cari-tautan:focus-visible {
-  color: var(--accent-primary);
+  color: var(--accent-hover);
 }
 
 @media (max-width: 480px) {
@@ -589,7 +589,7 @@ p {
   &:hover {
     background: var(--accent-subtle);
     border-color: var(--accent-primary);
-    color: var(--accent-primary);
+    color: var(--accent-hover);
     text-decoration: none;
   }
 }
@@ -869,7 +869,7 @@ html:not(.has-js) .share-copy-item { display: none; }
 }
 
 .card:hover .card-title {
-  color: var(--accent-primary);
+  color: var(--accent-hover);
 }
 
 .card-desc {
@@ -1338,7 +1338,7 @@ footer .buletin-tombol:focus-visible {
 }
 
 .teks-aksen {
-  color: var(--accent-primary);
+  color: var(--accent-hover);
 }
 
 /* ==========================================================================
@@ -1459,12 +1459,12 @@ footer .buletin-tombol:focus-visible {
 .lang-switcher-menu a:hover,
 .lang-switcher-menu a:focus-visible {
   background: var(--bg-subtle);
-  color: var(--accent-primary);
+  color: var(--accent-hover);
 }
 
 .lang-switcher-menu a.is-current {
   background: var(--accent-subtle);
-  color: var(--accent-primary);
+  color: var(--accent-hover);
   font-weight: 700;
 }
 
