@@ -189,7 +189,9 @@ const POSTS = [
   ...artikel({
     id: "p3",
     slug: "jam-layanan",
-    tab: "informasi",
+    // Not "informasi": that section stays empty on purpose, so the gate can open
+    // the page a reader gets when a section has no articles yet.
+    tab: "layanan",
     urutan: 3,
     judul: "Jam layanan",
     ringkas: "Jam buka loket.",

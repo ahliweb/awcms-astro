@@ -67,6 +67,7 @@ const HALAMAN = [
   ["beranda", "/"],
   ["beranda (en)", "/en/"],
   ["daftar tab", "/panduan/"],
+  ["section with no articles", "/informasi/"],
   ["artikel", "/panduan/paspor/"],
   ["artikel (en)", "/en/panduan/paspor/"],
   ["arsip kategori", "/kategori/dokumen/"],
@@ -199,3 +200,75 @@ for (const [nama, preferensi] of [
     await periksa(page);
   });
 }
+
+for (const [path, message] of [
+  ["/informasi/", "Belum ada artikel di bagian ini."],
+  ["/en/informasi/", "There are no articles in this section yet."],
+  ["/sitemap/", "Belum ada artikel di bagian ini."],
+  ["/en/sitemap/", "There are no articles in this section yet."]
+]) {
+  test(`a section with no articles says so, ${path}`, async ({ page }) => {
+    await buka(page, path);
+    await expect(page.locator("main")).toContainText(message);
+    // An empty list is announced as a list with nothing in it.
+    await expect(page.locator("main ul:not(:has(li))")).toHaveCount(0);
+  });
+}
+
+/**
+ * The site is static, so no `<button>` on it can do anything without
+ * JavaScript. One that is still on screen then is a control that stays silent
+ * when clicked, which `AGENTS.md` §Interface forbids.
+ */
+test.describe("JavaScript off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const path of ["/", "/panduan/paspor/", "/cari/", "/newsletter/confirm/"]) {
+    test(`no button is on screen, ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const labels = await page
+        .locator("button:visible")
+        .evaluateAll((all) => all.map((b) => b.getAttribute("aria-label") ?? b.textContent?.trim()));
+      expect(labels).toEqual([]);
+    });
+  }
+});
+
+/**
+ * Module scripts arrive after the first paint. A button that only appears once
+ * its script has run makes the share box grow a row while the reader is
+ * looking at it, and pushes everything below it down.
+ */
+test("the share box keeps its height when its script arrives late", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/_astro/*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+
+  // 375 px: the share list is a grid there, so one more button is one more row.
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/informasi/", { waitUntil: "commit" });
+  await page.waitForFunction(() => document.readyState !== "loading");
+  await page.evaluate(() => document.fonts.ready);
+
+  const box = page.locator(".share-box");
+  const before = Math.round((await box.boundingBox())?.height ?? 0);
+  expect(before).toBeGreaterThan(0);
+
+  release();
+  await page.waitForLoadState("load");
+  await expect(page.locator("[data-share-copy]")).toBeVisible();
+  expect(Math.round((await box.boundingBox())?.height ?? 0)).toBe(before);
+});
+
+test("JavaScript on, the theme and copy-link buttons are on screen", async ({ page }) => {
+  await buka(page, "/panduan/paspor/", { tema: "light" });
+  await expect(page.locator("[data-share-copy]")).toBeVisible();
+
+  await page.locator("[data-theme-toggle]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});

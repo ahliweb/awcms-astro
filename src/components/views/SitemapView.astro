@@ -33,11 +33,15 @@ const breadcrumbItems = [
     {sections.map((section) => (
       <div>
         <h3>{section.title}</h3>
-        <ul class="peta-daftar">
-          {section.links.map((link) => (
-            <li><a href={link.href}>{link.label}</a></li>
-          ))}
-        </ul>
+        {section.links.length === 0 ? (
+          <p>{t(locale, 'tab.empty')}</p>
+        ) : (
+          <ul class="peta-daftar">
+            {section.links.map((link) => (
+              <li><a href={link.href}>{link.label}</a></li>
+            ))}
+          </ul>
+        )}
       </div>
     ))}
   </div>
