@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](ui-ux-design-system.md)
 
-<!-- i18n-source-hash: sha256:8f46734133cbb531eaa75ef960b0c1c7cd5cc17dd9f8e43269b5d4cb14293a43 -->
+<!-- i18n-source-hash: sha256:aa9e79d193baaeb68292d4ac456e43e38feb8b733ace220f52e11c0e670036d7 -->
 
 # awcms-astro — Design System
 
@@ -206,7 +206,7 @@ Gerbang yang sama lalu mencatat apa yang masih salah dan tidak diperbaiki di sin
 ### Aksesibilitas
 
 - Skip link ke `#main-content` adalah elemen pertama di dalam `<body>`; teksnya dari katalog PO sehingga ikut berganti bahasa.
-- Target sentuh minimal 44px.
+- Target sentuh memenuhi lantai WCAG 2.2 AA (2.5.8): paling kecil 24 kali 24 px CSS, atau cukup ruang kosong di sekeliling target yang lebih kecil. Diukur 22 Desember 2026 di Chromium, pada build atas `awcms` tiruan, di 17 halaman selebar 320 sampai 1440 px: tombol terkecil adalah tombol tema, 37 kali 28 px. Target terkecil dari semuanya adalah tautan di footer, setinggi 16 px, yang lolos lewat ruang di sekelilingnya. Navigasi seksi, tombol bagikan, dan tombol preferensi baca berukuran 44 px atau lebih di kedua arah, ukuran kriteria AAA (2.5.5). Itu pilihan untuk kontrol-kontrol itu, bukan aturan untuk semuanya. `bun run test:a11y` memeriksa lantai AA itu lewat aturan `target-size` milik axe.
 - `aria-current` pada navigasi dan pengalih bahasa.
 - Status yang berubah diumumkan lewat `role="status"` + `aria-live="polite"`.
 - Tabel memakai `th` dengan `scope` benar.
@@ -214,7 +214,7 @@ Gerbang yang sama lalu mencatat apa yang masih salah dan tidak diperbaiki di sin
 - Badan konten yang jatuh ke locale default membawa atribut `lang` yang benar, supaya pembaca layar melafalkannya dengan aturan yang tepat.
 - Tidak ada judul yang berada lebih dari satu tingkat di bawah judul sebelumnya. Judul seksi di peta situs, dan judul kartu di indeks seksi, arsip taksonomi, dan halaman 404, adalah `h2` tepat di bawah `h1` halaman; di beranda, judul kartu adalah `h3` di bawah `h2` seksinya. Kelas menentukan tampilan dan tag menentukan tingkat, jadi judul kartu tampak sama di kedua tingkat. `bun run test:a11y` memeriksa urutan itu di setiap jenis halaman yang didaftarnya dan di halaman 404. Di halaman pencarian, judul hasil adalah `h3` setelah `h2` grup facet: tidak ada tingkat yang terlewat, tetapi menurut tingkatnya hasil terbaca sebagai bagian dari grup facet terakhir.
 
-Targetnya **WCAG 2.2 AA** untuk permukaan publik dan untuk setiap permukaan TERAUTENTIKASI bila ia kelak ada (halaman publik sebelumnya 2.1 AA, sampai 19 November 2026, issue #179) — bukan hanya portal marketplace ([ADR-0014](../adr/0014-rendering-campuran-dan-bff-portal.md)), melainkan juga permukaan admin USER yang sebuah situs nyatakan lewat `permukaanAdmin` ([ADR-0034](../adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.md)). Keduanya membawa kontrol, formulir, dan fokus yang berpindah, itulah sebabnya kriteria 2.2 di bawah paling penting di sana. Dua kriteria 2.2 yang paling mungkin menggigit lebih dulu di antarmuka mana pun yang membawa kontrol: **2.4.11 Focus Not Obscured** dan **2.5.8 Target Size (Minimum)** — yang kedua sudah dipenuhi di sini lewat aturan target sentuh 44px di atas, yang pertama **belum diuji di browser**, dan kini ada yang bisa diuji: tombol preferensi baca adalah elemen tetap di inline-start bawah setiap halaman (§Preferensi baca). Apakah ia bisa menutupi kontrol yang sedang fokus belum diperiksa, dan butuh uji browser yang belum dimiliki repo ini (tindak lanjut ADR-0055).
+Targetnya **WCAG 2.2 AA** untuk permukaan publik dan untuk setiap permukaan TERAUTENTIKASI bila ia kelak ada (halaman publik sebelumnya 2.1 AA, sampai 19 November 2026, issue #179) — bukan hanya portal marketplace ([ADR-0014](../adr/0014-rendering-campuran-dan-bff-portal.md)), melainkan juga permukaan admin USER yang sebuah situs nyatakan lewat `permukaanAdmin` ([ADR-0034](../adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.md)). Keduanya membawa kontrol, formulir, dan fokus yang berpindah, itulah sebabnya kriteria 2.2 di bawah paling penting di sana. Dua kriteria 2.2 yang paling mungkin menggigit lebih dulu di antarmuka mana pun yang membawa kontrol: **2.4.11 Focus Not Obscured** dan **2.5.8 Target Size (Minimum)** — yang kedua dipenuhi di sini, seperti terukur di atas, yang pertama **belum diuji di browser**, dan kini ada yang bisa diuji: tombol preferensi baca adalah elemen tetap di inline-start bawah setiap halaman (§Preferensi baca). Apakah ia bisa menutupi kontrol yang sedang fokus belum diperiksa, dan butuh uji browser yang belum dimiliki repo ini (tindak lanjut ADR-0055).
 
 Kontras token warna di repo ini **belum pernah diaudit terukur** (lihat peringatan di §Gap terhadap kosakata AWCMS). Itu satu-satunya butir WCAG di dokumen ini yang tidak bisa dijawab "sudah" — dan ia ditulis begitu alih-alih dibiarkan tampak terjaga.
 
