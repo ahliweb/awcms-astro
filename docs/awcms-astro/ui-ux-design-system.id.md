@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](ui-ux-design-system.md)
 
-<!-- i18n-source-hash: sha256:c91b2eff80a5d1bde1103ff3829c0e9532eb9728693a3c992b4ce8f1a3206225 -->
+<!-- i18n-source-hash: sha256:dedb9ad581860e45ff1a6c26ca178c6e12d6044b97253d5871e92ea1e80a3ba3 -->
 
 # awcms-astro — Design System
 
@@ -115,6 +115,8 @@ flowchart LR
 
 Pilihan pengguna di `localStorage` selalu menang; tanpa itu mengikuti preferensi sistem. `data-theme` dipasang **sebelum paint pertama** untuk mencegah kedip. Tanpa JavaScript, tema mengikuti `prefers-color-scheme` lewat media query di CSS — bukan terkunci di terang.
 
+**Tombolnya menjawab sejak paint pertama.** Berkas yang sama menangani kliknya dengan satu listener di `document`, dipasang di `<head>`. Listener yang dipasang pada `DOMContentLoaded` harus menunggu semua skrip modul, dan pada koneksi lambat itu menyisakan tombol yang tampak tetapi tidak berbuat apa-apa.
+
 **Ia BUKAN skrip inline, dan bedanya menentukan apakah halamannya hidup.** Sejak [ADR-0019](../adr/0019-csp-ketat-dikirim-penyaji.md) penyaji mengirim `script-src 'self'` tanpa `'unsafe-inline'`, jadi `<script is:inline>` berisi kode mati di browser pembaca. Skrip ini tinggal di `public/tema.js` dan dimuat `<script src>` **klasik** — bukan bundel Astro, karena bundel Astro selalu `type="module"` dan modul selalu ditunda, sehingga ia tidak bisa berjalan sebelum paint pertama.
 
 Polanya sama dengan AWCMS, satu perbedaan: AWCMS menambahkan fallback ke preferensi tenant dari basis data. Di sini tidak ada tenant, jadi rantainya berhenti di preferensi sistem.
@@ -199,6 +201,7 @@ Gerbang yang sama lalu mencatat apa yang masih salah dan tidak diperbaiki di sin
 | Tombol salin tautan | **Disembunyikan** — tombol yang diam saat diklik lebih buruk daripada tombol yang tidak ada. `public/tema.js` menandai `<html>` dengan `has-js` sebelum paint pertama dan `global.css` menyembunyikan tombol ini tanpa tanda itu, jadi dengan JavaScript kotak bagikan tidak bertambah tinggi saat skripnya sendiri datang |
 | Tombol tema | **Disembunyikan** karena alasan yang sama, lewat aturan `has-js` yang sama |
 | Tombol preferensi baca | **Disembunyikan** karena alasan yang sama; media query OS `prefers-contrast: more` dan `prefers-reduced-motion: reduce` tetap berlaku lewat CSS |
+| Formulir buletin dan dua halaman tokennya | Formulir dan tombolnya **disembunyikan**, dan satu kalimat menyebut apa yang membutuhkan JavaScript: berlangganan di formulir dan di halaman konfirmasi, berhenti berlangganan di halaman berhenti berlangganan |
 
 ### Aksesibilitas
 
@@ -209,6 +212,7 @@ Gerbang yang sama lalu mencatat apa yang masih salah dan tidak diperbaiki di sin
 - Tabel memakai `th` dengan `scope` benar.
 - `prefers-reduced-motion: reduce` dihormati, dan pembaca juga bisa mematikan (atau menyalakan kembali) gerakan di panel preferensi baca.
 - Badan konten yang jatuh ke locale default membawa atribut `lang` yang benar, supaya pembaca layar melafalkannya dengan aturan yang tepat.
+- Di peta situs, judul seksi adalah `h2`, tepat di bawah `h1` halaman, dengan ukuran `h3`. **Judul kartu belum mengikutinya**: di indeks seksi, halaman 404, dan arsip taksonomi, judul kartu masih `h3` tepat di bawah `h1`.
 
 Targetnya **WCAG 2.2 AA** untuk permukaan publik dan untuk setiap permukaan TERAUTENTIKASI bila ia kelak ada (halaman publik sebelumnya 2.1 AA, sampai 19 November 2026, issue #179) — bukan hanya portal marketplace ([ADR-0014](../adr/0014-rendering-campuran-dan-bff-portal.md)), melainkan juga permukaan admin USER yang sebuah situs nyatakan lewat `permukaanAdmin` ([ADR-0034](../adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.md)). Keduanya membawa kontrol, formulir, dan fokus yang berpindah, itulah sebabnya kriteria 2.2 di bawah paling penting di sana. Dua kriteria 2.2 yang paling mungkin menggigit lebih dulu di antarmuka mana pun yang membawa kontrol: **2.4.11 Focus Not Obscured** dan **2.5.8 Target Size (Minimum)** — yang kedua sudah dipenuhi di sini lewat aturan target sentuh 44px di atas, yang pertama **belum diuji di browser**, dan kini ada yang bisa diuji: tombol preferensi baca adalah elemen tetap di inline-start bawah setiap halaman (§Preferensi baca). Apakah ia bisa menutupi kontrol yang sedang fokus belum diperiksa, dan butuh uji browser yang belum dimiliki repo ini (tindak lanjut ADR-0055).
 

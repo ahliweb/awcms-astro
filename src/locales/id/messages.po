@@ -553,6 +553,9 @@ msgstr "Berhenti berlangganan"
 msgid "buletin.berhenti.diterima"
 msgstr "Bila tautan itu berlaku, Anda tidak akan menerima buletin lagi."
 
+msgid "buletin.berhenti.noscript"
+msgstr "Berhenti berlangganan membutuhkan JavaScript, karena halaman ini statis dan permintaannya dikirim langsung dari peramban Anda."
+
 msgid "privasi.buletin.judul"
 msgstr "Buletin"
 

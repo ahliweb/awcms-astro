@@ -32,7 +32,7 @@ const breadcrumbItems = [
   <div class="peta-grid">
     {sections.map((section) => (
       <div>
-        <h3>{section.title}</h3>
+        <h2 class="peta-judul">{section.title}</h2>
         {section.links.length === 0 ? (
           <p>{t(locale, 'tab.empty')}</p>
         ) : (
@@ -53,6 +53,21 @@ const breadcrumbItems = [
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 2rem;
     margin: 2rem 0;
+  }
+
+  /* A section title sits right under the page title, so it is an `h2`. It keeps
+     the size of the smaller heading it used to be: a column of links does not
+     need the weight of a page section. */
+  .peta-judul {
+    font-size: 1.35rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 640px) {
+    .peta-judul {
+      font-size: 1.15rem;
+      margin-top: 1.25rem;
+    }
   }
 
   .peta-daftar {
