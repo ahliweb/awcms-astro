@@ -1017,3 +1017,9 @@ Repo ini punya knowledge graph di `graphify-out/`. Prosedur lengkap: skill `.cla
 4. **Perbarui graf setelah menambah, menghapus, atau mengubah substansial berkas**, dalam commit yang sama (`graphify update .` untuk kode, `/graphify . --update` untuk dokumen).
 5. **Jangan edit `graphify-out/` dengan tangan** dan jangan memasang `graphify hook install`.
 <!-- END:pengetahuan-ringkas -->
+
+## Code language (US English)
+
+> The owner's internal cross-portfolio standard (DL-165, EKS-27; enforcement DL-185).
+
+- **EKS-27 US English code language (DL-165).** Code, scripts, comments, and any other text inside code (identifiers, logs, technical error messages, CLI output, test names, CI job names) that is newly written or changed MUST be in US English, **even when the instruction is given in another language**. This also covers file and script names, CLI subcommands and flags, environment variable and state file names, and protocol verbs; following the style of an older Indonesian script is not an exception. An agent answers and reports in the language of the user's prompt. Product end-user text follows the product's i18n, and documents outside code, commit messages, PRs, and issues are not governed by this item. An old identifier MUST NOT be renamed in a PR that has another purpose, and a public contract (database schema, API, event, environment variable, CLI flag) changes only through a compatible migration and an ADR/DL of this repo. If this repo has a conflicting local rule on code language, the agent stops and reports it.
