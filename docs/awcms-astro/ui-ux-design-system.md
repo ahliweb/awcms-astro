@@ -36,8 +36,8 @@ Implemented as CSS custom properties on `:root` in `src/styles/global.css`, with
 | `--text-primary` | `#0f172a` | Main text | `--color-text` |
 | `--text-secondary` | `#334155` | Supporting text | — |
 | `--text-muted` | `#64748b` | Secondary text | `--color-text-muted` |
-| `--accent-primary` | `#0284c7` | The main action, links | `--color-primary` |
-| `--accent-hover` | `#0369a1` | The hover state | — |
+| `--accent-primary` | `#0284c7` | Borders and fills in the accent colour, never text (§Accessibility) | `--color-primary` |
+| `--accent-hover` | `#0369a1` | Text in the accent colour: links, and a control under the pointer | — |
 | `--accent-subtle` | `#e0f2fe` | A soft accent background | — |
 | `--emerald-primary` | `#059669` | The success marker | `--color-success` |
 | `--emerald-subtle` | `#dcfce7` | A soft success background | — |
@@ -98,7 +98,7 @@ The following tokens **do not exist** in this repo. Not an oversight — a stati
 | `--z-*` | Dialog, drawer, and toast layers | When there are overlays |
 | `--motion-*`, `--ease-*` | Durations and easings | When there are tokenised transitions |
 
-> **A contrast warning.** AWCMS records that plain colour tokens with white text on them reach only 3.19–3.76∶1 in some combinations — below AA. That is why the family provides `-strong` variants. This repo has **not** run a measured contrast audit over its own tokens. Before a token here is used for a solid fill, that audit must be run, not assumed to pass.
+> **A contrast warning.** AWCMS records that plain colour tokens with white text on them reach only 3.19–3.76∶1 in some combinations — below AA. That is why the family provides `-strong` variants. The accent here is no better: white text on `--accent-primary` reaches 4.10∶1 in the light theme and 2.14∶1 in the dark one. A solid fill that carries text takes `--accent-hover`, with `--bg-primary` for the text: 5.67∶1 in the light theme, 11.65∶1 in the dark one. The reading-preferences button is built that way. Text on a surface is in §Accessibility.
 
 ### Theming
 
@@ -214,7 +214,18 @@ The same gate then recorded what is still wrong and was not fixed here: `BaseLay
 
 The target is **WCAG 2.2 AA** for public surfaces and for any AUTHENTICATED surface if one ever exists (public pages were 2.1 AA until 19 November 2026, issue #179) — not only the marketplace portal ([ADR-0014](../adr/0014-rendering-campuran-dan-bff-portal.md)), but also a USER admin surface a site declares through `permukaanAdmin` ([ADR-0034](../adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.md)). Both bring controls, forms, and moving focus, which is why the 2.2 criteria below matter most there. The two 2.2 criteria most likely to bite first in any interface carrying controls: **2.4.11 Focus Not Obscured** and **2.5.8 Target Size (Minimum)** — the second is met here, as measured above, the first has **not been tested in a browser**, and it now has something to test: the reading-preferences button is a fixed element at the bottom inline-start of every page (§Reading preferences). Whether it can cover a focused control has not been checked, and needs the browser test this repo does not yet have (ADR-0055 follow-up).
 
-The contrast of this repo's colour tokens has **never been audited with measurements** (see the warning in §Gaps against the AWCMS vocabulary). It is the only WCAG item in this document that cannot be answered "done" — and it is written that way rather than left to look guarded.
+**Text contrast (1.4.3) was measured on 23 December 2026**, from the token values, in both themes. Normal text needs 4.5∶1. The surfaces are `--bg-primary`, `--bg-surface`, `--bg-subtle`, `--accent-subtle` and `--emerald-subtle`.
+
+| Text token | Where it reaches 4.5∶1 | Lowest ratio there |
+| --- | --- | --- |
+| `--text-primary`, `--text-secondary` | Every surface | 6.37∶1 |
+| `--accent-hover` | Every surface | 5.17∶1 |
+| `--text-muted` | `--bg-primary` and `--bg-surface`, and `--bg-subtle` in the dark theme only | 4.55∶1 |
+| `--accent-primary`, `--emerald-primary` | The dark theme only, on the three `--bg-*` surfaces | 5.77∶1 |
+
+Until that date seven rules drew text in `--accent-primary`, and the browser gate was green. Some of that text sat under a card's moving sheen, where axe cannot judge contrast. The rest appeared in states the gate never opened, such as a control under the pointer or the open language menu. Now a unit test refuses `--accent-primary` as a text colour, and `bun run test:a11y` reads each of its pages a second time without motion.
+
+**Still below 4.5∶1**, all of it only while a control is focused, under the pointer or just used: white text on an accent or brand fill (the skip link, the highlighted call to action on the home page, the share buttons; 1.98 to 4.23∶1), and in the light theme the "Link copied" message (3.77∶1) and the source column of the fee table (4.34∶1).
 
 ### Reading preferences
 
