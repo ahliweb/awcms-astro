@@ -55,8 +55,48 @@ describe("muatanBeacon", () => {
     );
     assert.equal(
       muatanBeacon({ tenantCode: "t", path: "/", referrer: "https://cari.test/x" }).referrer,
-      "https://cari.test/x"
+      "https://cari.test"
     );
+  });
+
+  // The newsletter links carry a one-time token (`/newsletter/confirm?token=…`)
+  // and the search page carries what the reader typed (`/cari/?q=…`). Neither
+  // is part of "which page was viewed".
+  test("the query and the fragment never leave the page through `path`", () => {
+    for (const path of [
+      "/newsletter/confirm?token=secret",
+      "/newsletter/confirm#token=secret",
+      "/newsletter/confirm?a=1#token=secret"
+    ]) {
+      assert.deepEqual(muatanBeacon({ tenantCode: "t", path }), {
+        tenantCode: "t",
+        path: "/newsletter/confirm"
+      });
+    }
+  });
+
+  test("the referrer is reduced to its origin, so the previous page's query stays behind", () => {
+    // A same-origin navigation sends the FULL previous URL as
+    // `document.referrer`, so the page opened after `/newsletter/confirm`
+    // would otherwise report the token that `path` no longer carries.
+    assert.equal(
+      muatanBeacon({
+        tenantCode: "t",
+        path: "/",
+        referrer: "https://site.test/newsletter/confirm?token=secret"
+      }).referrer,
+      "https://site.test"
+    );
+  });
+
+  test("a referrer without a web origin is dropped, and the visit is still counted", () => {
+    // `awcms` stores no domain for these either (`extractReferrerDomain`).
+    for (const referrer of ["android-app://com.example.app/", "about:blank", "not a url"]) {
+      assert.deepEqual(muatanBeacon({ tenantCode: "t", path: "/", referrer }), {
+        tenantCode: "t",
+        path: "/"
+      });
+    }
   });
 
   test("muatan yang hanya bisa ditolak TIDAK dikirim", () => {

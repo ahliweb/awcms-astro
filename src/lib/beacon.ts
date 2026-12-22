@@ -55,6 +55,16 @@ export type MuatanBeacon = {
   referrer?: string;
 };
 
+/** The origin of a web page address, or `undefined` for anything else. */
+function webOrigin(address: string): string | undefined {
+  try {
+    const { protocol, origin } = new URL(address);
+    return protocol === "http:" || protocol === "https:" ? origin : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * The body of one page-view beacon, or `null` when `awcms` would refuse it.
  *
@@ -64,15 +74,19 @@ export type MuatanBeacon = {
  * costing a round trip per view and recording nothing, and the dashboards would
  * simply read zero.
  *
- * The REFERRER is deliberately optional and deliberately unpoliced here beyond
- * its presence: `awcms` reduces it to a domain before storing it, so the full
- * URL never reaches its database. Sending nothing when there is no referrer is
- * not the same as sending an empty string, which would store as a domain of
- * `""`.
+ * No query and no fragment leaves the page. The newsletter links carry a
+ * one-time token there, the search page carries what the reader typed, and on a
+ * same-origin navigation `document.referrer` repeats the previous page's query,
+ * so `path` is cut at the first `?` or `#` and the referrer to its origin.
+ * `awcms` drops most of this before storing it, but that is its promise, not
+ * this site's. The cost: `utm_*` parameters, which it would keep, go unreported.
+ *
+ * Sending nothing when there is no referrer is not the same as sending an empty
+ * string, which would store as a domain of `""`.
  */
 export function muatanBeacon(input: MuatanBeacon): MuatanBeacon | null {
   const tenantCode = input.tenantCode.trim();
-  const path = input.path.trim();
+  const path = input.path.trim().replace(/[?#].*/s, "");
 
   if (tenantCode.length === 0 || tenantCode.length > PANJANG_KODE_TENANT_MAKS) {
     return null;
@@ -82,7 +96,7 @@ export function muatanBeacon(input: MuatanBeacon): MuatanBeacon | null {
     return null;
   }
 
-  const referrer = input.referrer?.trim();
+  const referrer = webOrigin(input.referrer ?? "");
 
   return { tenantCode, path, ...(referrer ? { referrer } : {}) };
 }
