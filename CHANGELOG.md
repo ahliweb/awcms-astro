@@ -8,6 +8,81 @@ Berkas ini diisi `bun run release` dengan melipat seluruh changeset di [`.change
 
 Sejak [ADR-0040](docs/adr/0040-changeset-menyatakan-bump-semver.md) setiap changeset menyatakan `bump: major | minor | patch`, dan versi berikutnya adalah bump TERBESAR di antara yang menunggu — jadi besar sebuah rilis adalah akibat dari isinya, bukan keputusan terpisah yang diambil saat merilis.
 
+## [0.7.4] — 2026-12-22
+
+> **Build integrasi tidak berjalan pada rilis ini.** `AWCMS_API_URL` kosong,
+> yang normal untuk repo template ini sendiri — jadi `bun run build`,
+> `bun run audit:konten`, dan lapis penyaji/CSP di `bun test` DILEWATI, bukan
+> lulus. Sebuah situs yang dibangun dari template ini mengisi variabel itu dan
+> menjalankan ketiganya.
+
+### Standar validasi dan sanitasi masukan
+
+Adopsi standar lintas-portofolio internal validasi dan sanitasi masukan (DL-190) sebagai salinan lokal `docs/awcms-astro/input-validation-and-sanitization.md` dengan cermin Indonesia (ADR-0039), dan satu butir di `AGENTS.md` (dan cermin `AGENTS.id.md`).
+
+- Tidak ada perubahan kode runtime, rute, dependency, CI, atau basis data. Aturan `set:html` yang lebih ketat di repo ini tetap berlaku.
+- Audit celah baca-saja dicatat di isu terpisah; tidak ada perbaikan kode di PR ini.
+
+### Tinjauan kualitas keluaran wajib untuk tampilan dan teks publik
+
+Repo ini kini mengikuti alur pengembangan v2.1.0, sama dengan `awcms`. Pull request yang mengubah tampilan, teks publik, atau rancangan visual wajib melewati skill `aw-ai-quality-review` dan memuat Delivery record; pull request lain menulis satu baris N/A beserta alasannya ([ADR-0061](docs/adr/0061-development-flow-v2-1-and-a-mandatory-ai-output-quality-review.md)).
+
+- Tidak ada gerbang yang memeriksanya: catatan itu dibaca manusia.
+- Skill ini ikut tersalin ke setiap situs turunan.
+
+### `AGENTS.md` mewajibkan kode berbahasa Inggris AS
+
+Standar lintas-portofolio internal pemilik (DL-165, EKS-27) kini tertulis di kontrak kerja repo ini. Kode, komentar, log, dan nama uji yang baru ditulis atau diubah memakai Inggris AS, juga ketika perintahnya berbahasa Indonesia. Tanpa aturan ini, agen meniru bahasa skrip lama yang masih campuran.
+
+- Identifier lama tidak diganti nama di PR yang tujuannya lain.
+- Teks yang dibaca pengunjung situs tetap mengikuti katalog PO.
+
+### Beacon kunjungan tidak lagi mengirim kueri URL
+
+Situs yang menyatakan beacon mengirim alamat halaman lengkap ke `awcms`, termasuk kuerinya. Di `/newsletter/confirm` dan `/newsletter/unsubscribe` kueri itu berisi token sekali pakai, dan di `/cari/` berisi kata yang diketik pembaca. Halaman yang dibuka sesudahnya mengirim alamat yang sama lagi sebagai perujuk.
+
+- Beacon kini hanya mengirim path halaman dan origin perujuk. `awcms` sudah membuang token sebelum menyimpan, jadi ini menutup pengirimannya, bukan kebocoran yang tersimpan.
+- Parameter `utm_*` ikut tidak terkirim, sehingga kunjungan dari kampanye tidak lagi tercatat terpisah.
+- Situs yang tidak menyatakan beacon tidak terpengaruh.
+
+### Peta pengetahuan membaca ulang dokumen yang berubah sejak 23 November
+
+`graphify-out/` kini memuat 16 dokumen baru, antara lain ADR-0059 sampai ADR-0061 dan standar validasi masukan, serta isi baru dari 22 dokumen yang berubah. Hitungan berkas basi di `audit:graf` turun dari 39 ke 2 (batasnya 40), jadi PR berikutnya tidak lagi tertahan olehnya. Dua yang tersisa: skill integrasi, yang berubah lagi oleh baris serapan ADR-0199 dari `awcms` setelah graf ini dibuat, dan skill `pengetahuan-ringkas`, yang belum pernah masuk indeks graf.
+
+Dokumen baru dibaca penuh oleh model. Untuk dokumen yang berubah, node lama dipertahankan dan perubahannya diambil dari selisih teksnya.
+
+### Gerbang graf tidak lagi menghitung aturan pemindai salinan pihak ketiga
+
+`audit:graf` membatasi 40 berkas yang berubah sejak graf dibangun, dan `main` hampir menyentuhnya. Delapan di antaranya aturan pemindai keamanan salinan pihak ketiga beserta catatan asalnya, yang tidak pernah masuk graf. Kedelapannya kini di luar hitungan, dan batas 40 tidak berubah.
+
+- Aturan yang ditulis repo ini sendiri di `tools/ci/sast/rules/lokal/` tetap dihitung.
+
+### Teks CMS tidak lagi bisa menutup blok JSON-LD
+
+Judul, ringkasan, dan tanya jawab dari `awcms` ditulis ke blok JSON-LD tanpa meng-escape `<`. Teks yang memuat `</script>` menutup blok itu, dan sisanya dibaca peramban sebagai markup halaman. CSP menahan skripnya, tetapi tidak menahan tautan, formulir, atau gambar yang ikut masuk.
+
+- Ketiga blok JSON-LD (halaman, breadcrumb, tanya jawab) kini lewat `serializeJsonLd`, yang meng-escape `<`, `>`, `&`, U+2028, dan U+2029. Isi yang dibaca mesin pencari tidak berubah.
+- `tests/content-blocks.test.mjs` menolak nilai `set:html` di luar badan artikel dan `serializeJsonLd`.
+
+### Orchestrator AI mulai dari tingkat 3 dan naik hanya lewat pemicu yang dicatat
+
+Bagian orchestrator di `AGENTS.md` masih memakai susunan model Oktober, dengan model terkuat sebagai bawaan. Kini ia mengikuti standar lintas-portofolio internal yang berlaku (EKS-23, DL-201, DL-205): orchestrator mulai di tingkat 3 dari lima, dan setiap kenaikan mencatat pemicu serta buktinya.
+
+- Dua berkas subagent di `.claude/agents/` mengikuti templat terbaru standar itu.
+- Model sesi tetap pilihan pemilik.
+
+### Serap ADR 0199 dari awcms
+
+`awcms` menaikkan image Varnish di depannya dari 7.5 ke seri 9.1 LTS. Vonisnya `diperiksa`: aturan cache di sana tidak berubah dan tetap tidak pernah menyimpan `/api`, satu-satunya yang dibaca build ini, dan situs ini tidak disajikan lewat Varnish. Tanpa baris ini `audit:serapan` menolak setiap PR.
+
+### Tombol yang tidak berfungsi disembunyikan, dan seksi kosong memberi tahu pembaca
+
+Tanpa JavaScript, tombol ganti tema dan tombol salin tautan tetap tampil padahal tidak berbuat apa-apa. Seksi yang belum punya artikel menampilkan halaman kosong tanpa penjelasan, dan di peta situs tampil sebagai judul dengan daftar kosong.
+
+- Kedua tombol kini hanya tampil bila JavaScript jalan. Dengan JavaScript tidak ada yang berubah: keduanya ada sejak halaman pertama terlukis, jadi tidak ada yang bergeser.
+- Seksi tanpa artikel menampilkan "Belum ada artikel di bagian ini." (Inggris: "There are no articles in this section yet.") di halaman seksinya dan di peta situs, dari kunci katalog baru `tab.empty`. Situs yang menambah locale sendiri perlu menerjemahkannya.
+- `bun run test:a11y` kini membuka halaman seksi kosong, membuka empat halaman dengan JavaScript mati, dan memeriksa bahwa kotak bagikan tidak bertambah tinggi saat skripnya datang terlambat.
+
 ## [0.7.3] — 2026-12-22
 
 > **Build integrasi tidak berjalan pada rilis ini.** `AWCMS_API_URL` kosong,
