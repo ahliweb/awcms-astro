@@ -296,6 +296,20 @@ async function moveFocus(page, key) {
   });
 }
 
+/** Follows a link into the page and expects its heading in sight, below the masthead. */
+async function followLink(page, hash) {
+  await page.locator(`a[href="${hash}"]`).first().focus();
+  await page.keyboard.press("Enter");
+
+  // The state under test: the browser has followed the link.
+  await page.waitForFunction(() => window.scrollY > 0);
+
+  const heading = await page.locator(hash).locator("h1, h2").first().boundingBox();
+  const masthead = await page.locator(".header-wrapper").boundingBox();
+  const covered = Math.max(0, (masthead?.y ?? 0) + (masthead?.height ?? 0));
+  expect(heading?.y).toBeGreaterThanOrEqual(covered);
+}
+
 for (const [screen, viewport] of [
   ["wide screen", WIDE],
   ["phone", PHONE]
@@ -322,18 +336,24 @@ for (const [screen, viewport] of [
   for (const hash of ["#main-content", "#kanal-layanan", "#sorotan"]) {
     test(`a link into the page shows the heading it leads to, ${screen}, ${hash}`, async ({ page }) => {
       await openStill(page, "/", viewport);
-      await page.locator(`a[href="${hash}"]`).first().focus();
-      await page.keyboard.press("Enter");
-
-      // The state under test: the browser has followed the link.
-      await page.waitForFunction(() => window.scrollY > 0);
-
-      const heading = await page.locator(hash).locator("h1, h2").first().boundingBox();
-      const masthead = await page.locator(".header-wrapper").boundingBox();
-      expect(heading?.y).toBeGreaterThanOrEqual((masthead?.y ?? 0) + (masthead?.height ?? 0));
+      await followLink(page, hash);
     });
   }
 }
+
+test("a long site name makes the masthead taller and still covers no heading", async ({ page }) => {
+  await openStill(page, "/", { width: 768, height: 1024 });
+  const height = async () => (await page.locator(".header-wrapper").boundingBox())?.height ?? 0;
+  const oneRow = await height();
+
+  await page.locator(".brand-name").evaluate((name) => {
+    name.textContent = "Portal Informasi Layanan Publik Kabupaten Contoh Sejahtera Raya";
+  });
+  // The state under test: the name takes two lines, and the section bar a row of its own.
+  expect(await height()).toBeGreaterThan(oneRow * 1.5);
+
+  await followLink(page, "#kanal-layanan");
+});
 
 const scrollToEnd = (page) => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 
