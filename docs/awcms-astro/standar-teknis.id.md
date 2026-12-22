@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](standar-teknis.md)
 
-<!-- i18n-source-hash: sha256:3fc1729fcb6120daf2e2b193b4bbd15f69910b6333457f1c893e74998e07d2e7 -->
+<!-- i18n-source-hash: sha256:eda72397bf117ad3b0095179d9d155af1d6593e6289c2e454abe3e2291cd8d45 -->
 
 # awcms-astro — Standar Teknis
 
@@ -48,6 +48,7 @@ Potret yang ditulis tangan, diambil dengan `bun outdated` dan `bun audit --audit
 | `@types/bun` | `^1.4.5` | `1.4.4` | `1.4.5` | `1.4.5` | dinaikkan 29 November 2026 (dalam rentang, tanpa major); pin runtime Bun saat itu `1.4.4` dan tipenya satu patch di depan; runtime menyusul pada 2 Desember 2026 |
 | `typescript` | `^6.0.3` | `6.0.3` | `6.0.3` | `7.0.2` | **ditahan (major)** — `@astrojs/check@0.9.12`, yang terbaru, masih menyatakan `typescript ^5 \|\| ^6`, sehingga 7.x akan mematikan gerbang `astro check` ([ADR-0037](../adr/0037-pin-typescript-6-adalah-syarat-hidupnya-gerbang-astro-check.md)); Dependabot mengabaikan `>=7` karena alasan yang sama. `6.0.3` adalah 6.x terbaru |
 
+- **Pembaruan, 23 Desember 2026:** `css-select` dipin ke `7.0.0` lewat `overrides`. Itu membawa `domutils` `4.1.2` dan menutup enam advisory yang terbit untuknya pada 22 Desember (dua high, empat moderate; seri 3.x tidak punya perbaikan). `svgo` `4.1.0`, yang terbaru, masih meminta `css-select ^6.0.0`, jadi cabut override ini begitu ada rilis `svgo` yang meminta versi 7. Astro hanya memuat `svgo` bila sebuah situs menyalakan pengoptimal SVG-nya, dan template ini tidak menyalakannya.
 - **Pembaruan, 29 November 2026:** `@astrojs/node` `11.1.13` ke `11.1.14` (terbit 18 November), `@playwright/test` `1.65.0` ke `1.65.1` (persis; terbit 13 November, berumur 16 hari sehingga memenuhi aturan dua minggu [ADR-0056](../adr/0056-accessibility-is-gated-by-axe-in-a-real-browser-with-no-exceptions.md) §8) dan `@types/bun` `1.4.4` ke `1.4.5` (terbit 20 November). `@axe-core/playwright` tetap di `4.14.0`: `4.14.1` terbit 24 November dan ditahan menurut aturan ADR-0056 §8 yang sama sampai berumur dua minggu, yaitu mulai 8 Desember 2026. Ini menggantikan pull request otomatis #217 yang gagal di `Check` karena tabel ini tertinggal dari `package.json`.
 - **Pembaruan, 18 November 2026:** `@astrojs/node` dinaikkan dari `11.1.11` ke `11.1.13` dalam major yang sama, menutup GHSA-r3h5-4585-7x3w (moderate, `<=11.1.11`); ikut membawa `@astrojs/internal-helpers` `0.13.2`. `picomatch` GHSA-fc5q-39xc-vjpf adalah satu-satunya advisory yang masih dikecualikan dari `bun audit`, dimitigasi tambalan lokal (lihat [`standar-performa-dan-keamanan.id.md`](standar-performa-dan-keamanan.id.md)).
 - **Pembaruan, 7 November 2026:** `astro` dan `@astrojs/node` dinaikkan dalam major yang sama ke baris yang bertanda di atas (tanpa major; `typescript` tetap ditahan). Bun `1.4.4` masih yang terbaru dan digest `Dockerfile` tidak berubah.
