@@ -305,6 +305,8 @@ This repo tracks the knowledge graph index produced by [graphify](https://github
 
 The scanner rules copied from a third party are excluded too, along with `tools/ci/sast/rules/SUMBER.md`, the source note the sync script writes next to them. They describe defects in other people's code, the sync overwrites them wholesale, and none was ever a node in this graph. The rules this repo writes itself, in `tools/ci/sast/rules/lokal/`, stay in scope.
 
+One skill is excluded as well: `.claude/skills/pengetahuan-ringkas/`, the instructions for reading this graph. It is on the baseline list that came with the graph tooling, and it describes the tool, not this repo. The staleness count leaves it out too: a file that can never enter the graph would count as added on every run, and the bound of 40 would really be 39. Every other skill stays in scope.
+
 A rebuild run without `.graphifyignore` puts back what was excluded. Its gate catches that.
 
 ### A community's name must be chosen, not inherited

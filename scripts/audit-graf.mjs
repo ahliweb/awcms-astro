@@ -582,7 +582,7 @@ const MAX_STALE_FILES = 40;
  */
 const GENERATED_README = "knowledge/generated/README.md";
 
-/** Path prefixes that are never staleness candidates, regardless of `.graphifyignore`: the graph's own output directory (a rebuild changing its own artefacts must never count as the source drifting away from the graph that describes it), the two directories this workflow's own tooling writes into, `design/` (design proposals, listed in `.graphifyignore`), and the scanner rules copied from a third party (also listed there; the repo's own rules in `tools/ci/sast/rules/lokal/` still count). */
+/** Path prefixes that are never staleness candidates, regardless of `.graphifyignore`: the graph's own output directory (a rebuild changing its own artefacts must never count as the source drifting away from the graph that describes it), the two directories this workflow's own tooling writes into, `design/` (design proposals, listed in `.graphifyignore`), the scanner rules copied from a third party (also listed there; the repo's own rules in `tools/ci/sast/rules/lokal/` still count), and the one skill `.graphifyignore` excludes: the instructions for reading the graph, which can never enter `manifest.json` and would count as one `added` file on every run (every other skill still counts). */
 const STALENESS_OUT_OF_SCOPE_PREFIXES = [
   "graphify-out/",
   ".changesets/",
@@ -591,7 +591,8 @@ const STALENESS_OUT_OF_SCOPE_PREFIXES = [
   "tools/ci/sast/rules/javascript/",
   "tools/ci/sast/rules/typescript/",
   "tools/ci/sast/rules/yaml/",
-  "tools/ci/sast/rules/SUMBER.md"
+  "tools/ci/sast/rules/SUMBER.md",
+  ".claude/skills/pengetahuan-ringkas/"
 ];
 
 /** The file-extension vocabulary `manifest.json` already contains, lower-cased — see `scripts/lib/graf-staleness.mjs`'s docblock for why this, rather than reimplementing graphify's own file classification, decides what is a staleness candidate. */
