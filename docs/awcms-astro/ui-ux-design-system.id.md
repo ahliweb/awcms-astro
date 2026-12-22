@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](ui-ux-design-system.md)
 
-<!-- i18n-source-hash: sha256:dedb9ad581860e45ff1a6c26ca178c6e12d6044b97253d5871e92ea1e80a3ba3 -->
+<!-- i18n-source-hash: sha256:8f46734133cbb531eaa75ef960b0c1c7cd5cc17dd9f8e43269b5d4cb14293a43 -->
 
 # awcms-astro — Design System
 
@@ -212,7 +212,7 @@ Gerbang yang sama lalu mencatat apa yang masih salah dan tidak diperbaiki di sin
 - Tabel memakai `th` dengan `scope` benar.
 - `prefers-reduced-motion: reduce` dihormati, dan pembaca juga bisa mematikan (atau menyalakan kembali) gerakan di panel preferensi baca.
 - Badan konten yang jatuh ke locale default membawa atribut `lang` yang benar, supaya pembaca layar melafalkannya dengan aturan yang tepat.
-- Di peta situs, judul seksi adalah `h2`, tepat di bawah `h1` halaman, dengan ukuran `h3`. **Judul kartu belum mengikutinya**: di indeks seksi, halaman 404, dan arsip taksonomi, judul kartu masih `h3` tepat di bawah `h1`.
+- Tidak ada judul yang berada lebih dari satu tingkat di bawah judul sebelumnya. Judul seksi di peta situs, dan judul kartu di indeks seksi, arsip taksonomi, dan halaman 404, adalah `h2` tepat di bawah `h1` halaman; di beranda, judul kartu adalah `h3` di bawah `h2` seksinya. Kelas menentukan tampilan dan tag menentukan tingkat, jadi judul kartu tampak sama di kedua tingkat. `bun run test:a11y` memeriksa urutan itu di setiap jenis halaman yang didaftarnya dan di halaman 404. Di halaman pencarian, judul hasil adalah `h3` setelah `h2` grup facet: tidak ada tingkat yang terlewat, tetapi menurut tingkatnya hasil terbaca sebagai bagian dari grup facet terakhir.
 
 Targetnya **WCAG 2.2 AA** untuk permukaan publik dan untuk setiap permukaan TERAUTENTIKASI bila ia kelak ada (halaman publik sebelumnya 2.1 AA, sampai 19 November 2026, issue #179) — bukan hanya portal marketplace ([ADR-0014](../adr/0014-rendering-campuran-dan-bff-portal.md)), melainkan juga permukaan admin USER yang sebuah situs nyatakan lewat `permukaanAdmin` ([ADR-0034](../adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.md)). Keduanya membawa kontrol, formulir, dan fokus yang berpindah, itulah sebabnya kriteria 2.2 di bawah paling penting di sana. Dua kriteria 2.2 yang paling mungkin menggigit lebih dulu di antarmuka mana pun yang membawa kontrol: **2.4.11 Focus Not Obscured** dan **2.5.8 Target Size (Minimum)** — yang kedua sudah dipenuhi di sini lewat aturan target sentuh 44px di atas, yang pertama **belum diuji di browser**, dan kini ada yang bisa diuji: tombol preferensi baca adalah elemen tetap di inline-start bawah setiap halaman (§Preferensi baca). Apakah ia bisa menutupi kontrol yang sedang fokus belum diperiksa, dan butuh uji browser yang belum dimiliki repo ini (tindak lanjut ADR-0055).
 
