@@ -5,7 +5,7 @@ description: Sembilan gerbang awcms-astro (check, test, audit:konten, audit:doku
 
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](SKILL.md)
 
-<!-- i18n-source-hash: sha256:d628789c556e64a17b36eee4dc0a147dd9e110ea40a72975008f9516239a17fb -->
+<!-- i18n-source-hash: sha256:b711e437c93c2f1fd3fc95372b6328170b9dd5d0d9edd2f2239ec7384826e072 -->
 
 # awcms-astro — gerbang
 
@@ -55,8 +55,8 @@ dinyatakan axe**, disimpan di sana karena membutuhkan build dan peramban yang
 sama: apa yang tampil saat JavaScript mati (tidak ada `<button>`, dan catatan
 yang menyebut untuk apa halaman itu membutuhkan JavaScript), apa yang dikatakan
 seksi tanpa artikel, apa yang terjadi selagi skrip modul masih dimuat (tinggi
-kotak bagikan tetap, tombol tema menjawab klik), dan urutan judul di peta
-situs. Semuanya lulus atau gagal bersama gerbang ini, jadi `bun run
+kotak bagikan tetap, tombol tema menjawab klik), dan urutan judul di setiap
+jenis halaman. Semuanya lulus atau gagal bersama gerbang ini, jadi `bun run
 test:a11y` yang merah tidak selalu berarti temuan axe: baca dulu nama kasus yang
 gagal. Daftarnya adalah berkas itu sendiri; paragraf ini hanya menyebut jenisnya.
 
