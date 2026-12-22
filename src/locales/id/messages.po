@@ -533,7 +533,7 @@ msgid "buletin.konfirmasi.judul"
 msgstr "Konfirmasi langganan"
 
 msgid "buletin.konfirmasi.deskripsi"
-msgstr "Satu langkah terakhir: tekan tombol di bawah untuk memastikan alamat ini memang milik Anda."
+msgstr "Satu langkah terakhir untuk memastikan alamat ini memang milik Anda."
 
 msgid "buletin.konfirmasi.tombol"
 msgstr "Konfirmasi langganan"
@@ -545,7 +545,7 @@ msgid "buletin.berhenti.judul"
 msgstr "Berhenti berlangganan"
 
 msgid "buletin.berhenti.deskripsi"
-msgstr "Tekan tombol di bawah untuk berhenti menerima buletin. Kami tidak menanyakan apa pun yang lain."
+msgstr "Halaman ini untuk berhenti menerima buletin. Kami tidak menanyakan apa pun yang lain."
 
 msgid "buletin.berhenti.tombol"
 msgstr "Berhenti berlangganan"

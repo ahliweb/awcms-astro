@@ -173,3 +173,25 @@ describe("key yang dibangkitkan konfigurasi", () => {
     assert.deepEqual(gagal, [], "key tab tidak lengkap");
   });
 });
+
+describe("text that points at a control", () => {
+  test("the lead of a newsletter token page names no button, in every locale", () => {
+    // The button on those two pages is hidden with JavaScript off, when the
+    // link arrives without its token, and once the request is accepted. A lead
+    // that says "press the button below" is wrong in all three. The browser
+    // gate opens the default locale's pages; this reads every catalogue.
+    const BUTTON_WORD = { id: /tombol/i, en: /button/i };
+    const failed = [];
+
+    for (const locale of locales) {
+      const word = BUTTON_WORD[locale];
+      assert.ok(word, `add the word for "button" in locale "${locale}" to BUTTON_WORD`);
+
+      for (const key of ["buletin.konfirmasi.deskripsi", "buletin.berhenti.deskripsi"]) {
+        if (word.test(katalog[locale][key] ?? "")) failed.push(`${locale}: ${key}`);
+      }
+    }
+
+    assert.deepEqual(failed, [], "a token page lead points at a button that is not always on screen");
+  });
+});
