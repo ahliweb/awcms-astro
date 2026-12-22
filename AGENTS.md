@@ -440,9 +440,12 @@ exactly what
 - **No raw-HTML path from the CMS.** `src/lib/content-blocks.ts` assembles every
   element from escaped text and fixed tags. Adding an `html`/`raw`/`embed` block
   type voids the whole guarantee.
-- **`set:html` may only receive the output of `renderContentBlocks`.** Never
-  give it a string from any other source.
-- **Input validation and sanitization (internal cross-portfolio standard, DL-190).** Every piece of untrusted input (forms, JSON, query strings, headers, file names, uploads) MUST be validated at the server-side trust boundary with an allow-list schema that rejects unknown keys; client-side validation is convenience only. Values are stored in their original form and encoded for the output context (HTML, attribute, URL, JavaScript, CSS, log, CSV); SQL MUST be parameterized and OS commands shell-free. `set:html`, `innerHTML`, `dangerouslySetInnerHTML`, and unparameterized raw SQL MUST NOT be used with user input without written justification in the PR. Every new field MUST have negative tests. Full rules and the review checklist: `docs/awcms-astro/input-validation-and-sanitization.md` (the local copy of that standard). This repo's stricter rule stays: `set:html` only receives the output of `renderContentBlocks`.
+- **`set:html` may only receive the output of `renderContentBlocks`,
+  `renderPortableText` or `serializeJsonLd`.** Never give it a string from any
+  other source, `JSON.stringify` included: it leaves `<` as it is, so a
+  `</script>` in a title ends the JSON-LD block and the rest is parsed as markup.
+  `tests/content-blocks.test.mjs` refuses any other value.
+- **Input validation and sanitization (internal cross-portfolio standard, DL-190).** Every piece of untrusted input (forms, JSON, query strings, headers, file names, uploads) MUST be validated at the server-side trust boundary with an allow-list schema that rejects unknown keys; client-side validation is convenience only. Values are stored in their original form and encoded for the output context (HTML, attribute, URL, JavaScript, CSS, log, CSV); SQL MUST be parameterized and OS commands shell-free. `set:html`, `innerHTML`, `dangerouslySetInnerHTML`, and unparameterized raw SQL MUST NOT be used with user input without written justification in the PR. Every new field MUST have negative tests. Full rules and the review checklist: `docs/awcms-astro/input-validation-and-sanitization.md` (the local copy of that standard). This repo's stricter rule stays: `set:html` only receives the three outputs named in the item above.
 - **The build token is never prefixed `PUBLIC_`.** Astro inlines only
   prefixed variables into the client output; a token in a static bundle is a
   token published to every reader.

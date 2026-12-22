@@ -74,7 +74,7 @@ The `AGENTS.md` rules that still apply and bind new code:
 - **`src/lib/awcms/*` is the only thing that contacts `awcms`.** Components
   receive data through props; they never fetch their own.
 - **There is no raw HTML path from the CMS.** `set:html` only accepts the output
-  of the controlled block renderer.
+  of the controlled body renderers and of the JSON-LD serializer.
 - **A token is never prefixed `PUBLIC_`.** Variables with that prefix enter the
   client bundle; a token in a client bundle is a token issued to every visitor.
 - **Read env through `src/lib/env.ts`**, not through `import.meta.env` directly.
