@@ -713,10 +713,12 @@ const sorotanVisual = sorotan
   }
 
   /* Tanggal panjang tidak muat pada ukuran angka; ia diturunkan alih-alih
-     dipenggal. */
+     dipenggal. The line stays as high as a figure's (1.7rem × 1.15), so the
+     labels under all three stand on one row. */
   .statistik-nilai--tanggal {
     display: block;
     font-size: 1.15rem;
+    line-height: 1.7;
   }
 
   .statistik-label {

@@ -30,6 +30,8 @@ const locale = getLocaleFromPath(Astro.url.pathname);
 // (WCAG 2.1.1; axe `scrollable-region-focusable`, tertangkap di 360 px dengan
 // teks sangat besar). Tanpa `tabindex`, pembaca papan ketik tak bisa menggulir
 // tabel yang lebih lebar dari layarnya.
+//
+// The amount comes right after the item, so it is on screen before anyone scrolls.
 
 /**
  * Nama kategori: katalog dulu, nilai mentahnya sebagai jaring pengaman.
@@ -66,8 +68,8 @@ function getBadgeClass(jenis: string) {
           <thead>
             <tr>
               <th scope="col">{t(locale, 'biaya.col.item')}</th>
-              <th scope="col">{t(locale, 'biaya.col.kategori')}</th>
               <th scope="col">{t(locale, 'biaya.col.nominal')}</th>
+              <th scope="col">{t(locale, 'biaya.col.kategori')}</th>
               <th scope="col">{t(locale, 'biaya.col.sumber')}</th>
             </tr>
           </thead>
@@ -75,12 +77,12 @@ function getBadgeClass(jenis: string) {
             {biaya.map((b) => (
               <tr>
                 <td class="sel-item" lang={lang}>{b.item}</td>
+                <td class="sel-nominal" lang={lang}>{b.nominal}</td>
                 <td>
                   <span class={getBadgeClass(b.jenis)}>
                     {namaJenis(b.jenis)}
                   </span>
                 </td>
-                <td class="sel-nominal" lang={lang}>{b.nominal}</td>
                 <td class="sel-sumber" lang={lang}>{b.sumber}</td>
               </tr>
             ))}

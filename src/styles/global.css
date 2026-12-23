@@ -1637,17 +1637,13 @@ footer .buletin-tombol:focus-visible {
 }
 
 @media (max-width: 480px) {
+  /* One button to a row. Side by side, a name broke over three lines. */
   .share-list {
-    display: grid;
-    /* Two columns at the default text size, one when larger text (the
-       reading-preferences panel, ADR-0055) no longer fits two. A bare `1fr`
-       cannot shrink below its content and a fixed `repeat(2, …)` cannot drop to
-       one, and either overflowed the 320px inner width at the 360px floor. */
-    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+    flex-direction: column;
   }
 
   .share-btn {
-    justify-content: center;
+    width: 100%;
   }
 }
 

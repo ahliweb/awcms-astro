@@ -225,7 +225,9 @@ The orchestrator decided **A**, and the owner passed gate 9 for it on 18 Novembe
   `minmax(min(15rem, 100%), 1fr)`, `repeat(auto-fit, minmax(min(8rem, 100%), 1fr))`
   (two columns at the default size, one when larger text no longer fits two), and
   a dark fill in `aksesibilitas.css`. Layouts that carry real content from a
-  derived site (tables, long words) were not exercised.
+  derived site (tables, long words) were not exercised. *Since 23 December 2026
+  the share buttons stand one to a row there: once their icons kept their size,
+  two columns broke a name over three lines.*
 
 ## Follow-ups
 

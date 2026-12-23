@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](standar-teknis.md)
 
-<!-- i18n-source-hash: sha256:eda72397bf117ad3b0095179d9d155af1d6593e6289c2e454abe3e2291cd8d45 -->
+<!-- i18n-source-hash: sha256:a8403a9be18d79e561fcb3fa4325fbc614cf08b571d8984fd10e658b9385312d -->
 
 # awcms-astro — Standar Teknis
 
@@ -179,7 +179,7 @@ Wajib di setiap halaman yang boleh diindeks:
 - **Seksi berita** (`urutanSeksi: "terbaru"`) yang berisi artikel menerbitkan feed Atom di `/{tab}/feed.xml`, diumumkan halaman seksi dan halaman artikelnya lewat `<link rel="alternate" type="application/atom+xml">` ber-`title`. Seksi `"manual"` dan seksi berita yang kosong tidak menerbitkan apa pun — alasan keduanya di [ADR-0035](../adr/0035-feed-atom-per-seksi-berita-dan-gerbang-atas-xml.md) §1. Feed **keluar dari sitemap**: sitemap mendaftarkan halaman, dan gerbang sitemap melewati setiap `<loc>` `.xml` tanpa suara.
 - **Setiap berkas `.xml` yang diterbitkan wajib punya gerbangnya.** Yang bukan `sitemap*.xml` diperlakukan sebagai feed Atom dan dituntut sah; yang bukan keduanya adalah pelanggaran. Ini menutup keadaan yang ADR-0033 catat: berkas `.xml` bernama lain tidak dibaca gerbang mana pun, sementara pemindai halaman hanya mengambil `**/*.html`.
 
-Halaman 404 dikecualikan: `noindex, follow`, tanpa canonical dan hreflang, tanpa tombol bagikan.
+Halaman 404 dan dua halaman token buletin dikecualikan: `noindex, follow`, tanpa canonical dan hreflang, tanpa tombol bagikan.
 
 ## Aksesibilitas
 
