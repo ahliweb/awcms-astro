@@ -13,21 +13,14 @@
  * berkas arbitrer: `..`, path ter-encode ganda, dan symlink adalah kelas cacat
  * yang sudah selesai bertahun-tahun lalu di pustaka yang dipakai adapter.
  *
- * Yang dikerjakan berkas ini hanya tiga hal yang tidak dikerjakan adapter:
+ * This file does only what the adapter does not:
  *
- *   1. lima header keamanan — tiga yang dulu ada di
- *      `ops/nginx-header-keamanan.conf`, ditambah Content-Security-Policy dan
- *      Permissions-Policy (ADR-0019). Kelimanya bernilai sama dengan `awcms`;
- *      JUMLAHNYA tidak — `awcms` mengirim `Strict-Transport-Security` di
- *      produksi dan berkas ini tidak mengirimkannya di lingkungan mana pun.
- *      Itu celah yang diketahui, bernomor 1 di
- *      `docs/awcms-astro/standar-performa-dan-keamanan.md`, dan menutupnya
- *      butuh ADR karena ia mengubah postur keamanan. Jangan menambahkannya
- *      tanpa gerbang yang membuktikan ia TIDAK dikirim di luar produksi: HSTS
- *      di localhost mengunci `bun run serve` di browser pengembang selama
- *      setahun, dan tidak ada cara membatalkannya dari sisi situs;
- *   2. `Cache-Control` yang eksplisit untuk HTML dan untuk aset ber-hash;
- *   3. kompresi respons, yang dulu dilakukan `gzip on` di nginx.
+ *   1. the security headers: five everywhere, plus HSTS in production only
+ *      (ADR-0019, ADR-0029; the reasons are beside each constant below);
+ *   2. an explicit `Cache-Control` for HTML and for hashed assets;
+ *   3. response compression, which was `gzip on` in nginx;
+ *   4. the redirect for an address that has moved (`jawabPengalihan`);
+ *   5. the refusal of HTTP methods nobody uses (`refuseMethod`).
  *
  * ## Kenapa `Cache-Control` aset ditulis ulang di sini padahal adapter punya
  *
@@ -483,6 +476,40 @@ export function pasangHeader(req, res) {
 }
 
 /**
+ * The only methods this server answers: it serves files, and nothing here reads
+ * a request body.
+ *
+ * A site that adds pages with a sign-in (ADR-0014, ADR-0034) needs more, for
+ * its forms and its API. Open them here, only below the prefix that site
+ * declared, and extend `tests/penyaji.test.mjs`.
+ */
+export const ALLOWED_METHODS = Object.freeze(["GET", "HEAD"]);
+
+/**
+ * Answers 405 to a method nobody uses, or lets the request through.
+ *
+ * The refusal is not logged. A log line would hold a reader's IP address, and
+ * keeping one needs its own ADR (gap 12 of the standards document).
+ *
+ * @param {import("node:http").IncomingMessage} req
+ * @param {import("node:http").ServerResponse} res
+ * @returns {boolean} `true` when the response has been written.
+ */
+export function refuseMethod(req, res) {
+  if (ALLOWED_METHODS.includes(req.method ?? "")) return false;
+
+  res.statusCode = 405;
+  res.setHeader("Allow", ALLOWED_METHODS.join(", "));
+
+  // `pasangHeader` has already set both for the page at this address.
+  res.setHeader("Cache-Control", "no-store");
+  res.removeHeader("Content-Type");
+  res.end();
+
+  return true;
+}
+
+/**
  * Menjawab 301 bila jalurnya punya target, atau membiarkannya lewat.
  *
  * `301` dan bukan `308`: yang dipertaruhkan adalah ekuitas pencarian, dan `301`
@@ -546,6 +573,9 @@ export function buatServer(handlerAplikasi, opsi = {}) {
 
   return http.createServer((req, res) => {
     pasangHeader(req, res);
+
+    // Before the redirect: a moved address refuses the same methods as a page.
+    if (refuseMethod(req, res)) return;
 
     // SEBELUM kompresi dan sebelum handler aplikasi.
     //
