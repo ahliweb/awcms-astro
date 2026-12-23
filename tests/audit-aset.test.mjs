@@ -248,5 +248,6 @@ describe("repo ini sendiri", () => {
 
     if (kode !== 0) console.log(keluaran);
     expect(kode).toBe(0);
-  });
+    // Well under a second on an idle machine, and more than bun's limit of 5 s on a full one.
+  }, 60_000);
 });
