@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](0055-reading-preferences-are-a-native-same-origin-panel-not-an-overlay-widget.md)
 
-<!-- i18n-source-hash: sha256:fa8cc007261d1f82b44798154a27fe81b2063035869f2ed179438297cd0a9e34 -->
+<!-- i18n-source-hash: sha256:517ddb6eccc3ee07b60af8f706426d6eb147cf810cbaeb1c64c802f38f552cfd -->
 
 # ADR-0055 — Preferensi baca adalah panel native satu-origin, bukan widget overlay
 
@@ -235,7 +235,9 @@ Orchestrator memutuskan **A**, dan pemilik meloloskan gerbang 9 untuknya pada 18
   `repeat(auto-fit, minmax(min(8rem, 100%), 1fr))` (dua kolom pada ukuran bawaan,
   satu bila teks lebih besar tidak muat dua), dan isian gelap di
   `aksesibilitas.css`. Tata letak yang membawa konten nyata dari situs turunan
-  (tabel, kata panjang) tidak dicoba.
+  (tabel, kata panjang) tidak dicoba. *Sejak 23 Desember 2026 tombol berbagi di
+  sana berdiri satu per baris: begitu ikonnya mempertahankan ukurannya, dua kolom
+  memecah sebuah nama menjadi tiga baris.*
 
 ## Tindak lanjut
 

@@ -178,7 +178,7 @@ Mandatory on every indexable page:
 - **A news section** (`urutanSeksi: "terbaru"`) containing articles publishes an Atom feed at `/{tab}/feed.xml`, announced by its section page and article pages through a `<link rel="alternate" type="application/atom+xml">` with a `title`. A `"manual"` section and an empty news section publish nothing — the reasoning for both is in [ADR-0035](../adr/0035-feed-atom-per-seksi-berita-dan-gerbang-atas-xml.md) §1. A feed **leaves the sitemap**: a sitemap lists pages, and the sitemap gate skips every `.xml` `<loc>` without a sound.
 - **Every published `.xml` file must have its gate.** One that is not `sitemap*.xml` is treated as an Atom feed and required to be valid; one that is neither is a violation. This closes the state ADR-0033 recorded: an `.xml` file under another name is read by no gate, while the page scanner only picks up `**/*.html`.
 
-The 404 page is excluded: `noindex, follow`, no canonical and no hreflang, no share buttons.
+The 404 page and the two newsletter token pages are excluded: `noindex, follow`, no canonical and no hreflang, no share buttons.
 
 ## Accessibility
 

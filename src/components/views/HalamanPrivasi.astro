@@ -32,7 +32,7 @@ const judul = t(locale, 'privasi.judul');
 <BaseLayout title={judul} description={t(locale, 'privasi.deskripsi')} canonicalUrl={getSiteUrl(jalur)}>
   <Breadcrumb items={[{ name: judul, url: jalur }]} />
 
-  <article class="privasi">
+  <article class="privasi content-body">
     <h1>{judul}</h1>
 
     <p>{t(locale, 'privasi.intro')}</p>
@@ -84,10 +84,5 @@ const judul = t(locale, 'privasi.judul');
   .privasi h2 {
     margin-top: 1.75rem;
     font-size: 1.1rem;
-  }
-
-  .privasi p,
-  .privasi li {
-    color: var(--text-secondary);
   }
 </style>

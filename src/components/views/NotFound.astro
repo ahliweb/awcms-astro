@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { siteConfig, getLocaleFromPath, localePath, tabTitleKey } from '../../config/site';
+import { siteConfig, getLocaleFromPath, locales, localeHtmlLang, localePath, tabTitleKey } from '../../config/site';
 import { t } from '../../lib/po';
 
 const locale = getLocaleFromPath(Astro.url.pathname);
@@ -19,6 +19,16 @@ const locale = getLocaleFromPath(Astro.url.pathname);
       {t(locale, '404.lead')}
     </p>
   </section>
+
+  {/* One page answers every missing address, so it cannot know which language
+      its reader came from. It says the same in the others. */}
+  {locales.filter((other) => other !== locale).map((other) => (
+    <section class="my-6" lang={localeHtmlLang[other]}>
+      <h2>{t(other, '404.h1')}</h2>
+      <p>{t(other, '404.metaDesc')}</p>
+      <p><a href={localePath(other, '/')}>{t(other, 'breadcrumb.home')}</a></p>
+    </section>
+  ))}
 
   {/* Judul kartu adalah nama tab, isinya keterangan tab — dulu terbalik:
       judulnya nilai HURUF BESAR dari konfigurasi dan keterangannya nama tab

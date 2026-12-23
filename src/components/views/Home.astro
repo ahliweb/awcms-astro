@@ -526,8 +526,7 @@ const sorotanVisual = sorotan
      yang sepakat hari ini adalah tiga salinan yang akan berbeda pada hari
      seseorang menyesuaikan salah satunya. */
   .chip--ajakan,
-  .chip--ajakan-samar,
-  .chip--ajakan-pekat {
+  .chip--ajakan-samar {
     min-height: 44px;
     padding: 0.7rem 1.4rem;
     font-size: 0.98rem;
@@ -565,25 +564,6 @@ const sorotanVisual = sorotan
     color: var(--gelap-teks);
   }
 
-  /* Ajakan pada permukaan TERANG (sorotan). Ia gelap di tema terang dan aksen
-     di tema gelap, jadi ia memakai token bertema — tidak seperti dua di atas,
-     yang selalu berdiri di atas hero. */
-  .chip--ajakan-pekat {
-    align-self: flex-start;
-    background: var(--text-primary);
-    border-color: transparent;
-    color: var(--bg-surface);
-    --kilau-warna: rgba(255, 255, 255, 0.16);
-    --kilau-puncak: rgba(255, 255, 255, 0.38);
-  }
-
-  .chip--ajakan-pekat:hover,
-  .chip--ajakan-pekat:focus-visible {
-    background: var(--accent-hover);
-    border-color: transparent;
-    color: var(--bg-primary);
-  }
-
   /* Tiga janji situs, di bawah tombol hero. `list-style: none` + baris mendatar,
      tetapi tetap `<ul>`: pembaca layar mengumumkannya sebagai daftar tiga butir,
      yang persis apa adanya. */
@@ -598,27 +578,12 @@ const sorotanVisual = sorotan
     color: var(--gelap-teks-redup);
   }
 
-  /* Pemisah di ANTARA butir, tidak di ujung — dan `aria-hidden` tidak
-     dibutuhkan karena ia `content` sebuah pseudo-element, yang tidak masuk
-     pohon aksesibilitas di peramban mana pun yang diuji repo ini. */
-  .hero-jaminan li + li::before {
-    content: '·';
-    margin-right: 1.5rem;
-    opacity: 0.4;
-  }
-
-  /* Di layar sempit ketiganya menjadi baris sendiri-sendiri dan pemisahnya
-     DILEPAS. Dibiarkan, titik pemisah itu jatuh di AWAL baris berikutnya —
-     sebuah tanda baca yang menggantung di depan kalimat yang tidak
-     dipisahkannya dari apa pun. */
+  /* The gap alone keeps them apart. A dot between them stood at the start of
+     the next row wherever they wrapped, which is almost every width. */
   @media (max-width: 720px) {
     .hero-jaminan {
       flex-direction: column;
       gap: 0.4rem;
-    }
-
-    .hero-jaminan li + li::before {
-      content: none;
     }
   }
 
@@ -748,10 +713,12 @@ const sorotanVisual = sorotan
   }
 
   /* Tanggal panjang tidak muat pada ukuran angka; ia diturunkan alih-alih
-     dipenggal. */
+     dipenggal. The line stays as high as a figure's (1.7rem × 1.15), so the
+     labels under all three stand on one row. */
   .statistik-nilai--tanggal {
     display: block;
     font-size: 1.15rem;
+    line-height: 1.7;
   }
 
   .statistik-label {

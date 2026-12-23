@@ -33,10 +33,10 @@ const faqSchema = faq.length > 0 ? {
 
 {faq.length > 0 && (
   <section class="my-6" aria-labelledby="faq-heading">
-    <h3 id="faq-heading" class="judul-ikon">
+    <h2 id="faq-heading" class="judul-ikon">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
       {t(locale, 'faq.title')}
-    </h3>
+    </h2>
     <div class="accordion" lang={lang}>
       {faq.map((item) => (
         <details class="accordion-item">

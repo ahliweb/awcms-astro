@@ -848,6 +848,16 @@ test.describe("JavaScript off", () => {
     });
   }
 
+  // axe cannot run here, and with JavaScript on the note does not exist. It
+  // stands on the background of the text above it, whose contrast axe reads.
+  test("the note under the newsletter is as readable as the text above it", async ({ page }) => {
+    await page.goto("/");
+    const [note, text] = await page.evaluate(() =>
+      [".buletin-catatan", ".buletin-teks"].map((selector) => getComputedStyle(document.querySelector(selector)).color)
+    );
+    expect(note).toBe(text);
+  });
+
   // The theme button is gone here, so the device decides. The page turned dark
   // on a dark device, and its note boxes stayed light.
   for (const kind of ["disclaimer-box", "warning-box"]) {
@@ -869,6 +879,26 @@ test.describe("JavaScript off", () => {
       expect(onDevice).toEqual(inDarkTheme);
     });
   }
+
+  // The black of X is as good as invisible on a dark page.
+  test("a dark device gets the light X button under the pointer", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    await page.goto("/panduan/paspor/");
+    const button = page.locator(".share-x");
+    await button.hover();
+
+    const [onDevice, inDarkTheme] = await button.evaluate(async (link) => {
+      const colors = async () => {
+        await Promise.all(link.getAnimations().map((animation) => animation.finished));
+        const { backgroundColor, borderColor, color } = getComputedStyle(link);
+        return { backgroundColor, borderColor, color };
+      };
+      const onDevice = await colors();
+      document.documentElement.setAttribute("data-theme", "dark");
+      return [onDevice, await colors()];
+    });
+    expect(onDevice).toEqual(inDarkTheme);
+  });
 
   // Both pages are one component. Its note once said "subscribing" on the page
   // a reader opens to stop the newsletter.
@@ -1013,6 +1043,9 @@ for (const [path, sentence] of [
     await form.locator("[data-buletin-input]").fill("reader@example.com");
     await form.locator("[data-buletin-tombol]").click();
     await expect(form.locator("[data-buletin-status]")).toHaveText(sentence);
+
+    // The answer is empty until here, and axe reads no text that is not there.
+    await periksa(page);
   });
 }
 
@@ -1032,6 +1065,221 @@ for (const path of TOKEN_PAGES) {
     await expect(section).not.toContainText(BUTTON_WORD, { useInnerText: true });
   });
 }
+
+/**
+ * What one look at every page showed and no gate had seen: a button in the font
+ * of the browser, an icon squeezed by the text beside it, a list whose markers
+ * hang outside the text, extra space above the title of a box. A phone has the
+ * least room for all of them, and two widths do not break a row in the same place.
+ */
+const outOfPlace = (page) =>
+  page.evaluate(() => {
+    const shown = (selector) => [...document.querySelectorAll(selector)].filter((element) => element.checkVisibility());
+    const say = (fault, elements) =>
+      elements.map((element) => `${fault}: ${element.textContent.trim().replace(/\s+/g, " ").slice(0, 40)}`);
+    const style = (element) => getComputedStyle(element);
+
+    return [
+      ...say(
+        "another font",
+        shown("button, input").filter((control) => style(control).fontFamily !== style(document.body).fontFamily)
+      ),
+      ...say(
+        "squeezed icon",
+        shown("svg[width]")
+          .filter((icon) => icon.getBoundingClientRect().width < Number(icon.getAttribute("width")) - 0.5)
+          .map((icon) => icon.parentElement)
+      ),
+      ...say(
+        "markers outside the text",
+        shown("ul, ol").filter(
+          (list) => style(list).listStyleType !== "none" && parseFloat(style(list).paddingInlineStart) < 16
+        )
+      ),
+      ...say(
+        "extra space above",
+        shown(".panel > :first-child").filter((first) => parseFloat(style(first).marginTop) > 0)
+      )
+    ];
+  });
+
+for (const [name, path] of HALAMAN) {
+  test(`everything is in its place on a phone, ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await buka(page, path);
+    expect(await outOfPlace(page)).toEqual([]);
+    await page.setViewportSize({ width: 375, height: 800 });
+    expect(await outOfPlace(page)).toEqual([]);
+  });
+}
+
+for (const path of ["/panduan/", "/sitemap/"]) {
+  test(`the breadcrumb stands clear of what follows it, ${path}`, async ({ page }) => {
+    await buka(page, path);
+    const gap = await page.locator("nav:has(> .remah-daftar)").evaluate((breadcrumb) => {
+      let next = breadcrumb.nextElementSibling;
+      while (!next.checkVisibility()) next = next.nextElementSibling;
+      return next.getBoundingClientRect().top - breadcrumb.getBoundingClientRect().bottom;
+    });
+    expect(gap).toBeGreaterThanOrEqual(8);
+  });
+}
+
+// One section index and one archive: each has its own copy of the page links.
+for (const path of ["/panduan/", "/kategori/dokumen/"]) {
+  test(`previous and next stand on one row on a phone, ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await buka(page, path);
+    const [previous, next] = await page
+      .locator(".paginasi-tautan")
+      .evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().top)));
+    expect(next).toBe(previous);
+  });
+}
+
+/** How many lines each of these texts takes. */
+const linesOf = (texts) =>
+  texts.evaluateAll((elements) =>
+    elements.map((element) => {
+      const words = document.createRange();
+      words.selectNodeContents(element);
+      return words.getClientRects().length;
+    })
+  );
+
+test("a share button keeps its name on one line on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await buka(page, "/panduan/paspor/");
+  expect(await linesOf(page.locator(".share-btn span"))).toEqual([1, 1, 1, 1, 1]);
+});
+
+test("the figures on the home page have their labels on one row", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await buka(page, "/");
+  const rows = await page
+    .locator(".statistik-label")
+    .evaluateAll((labels) => labels.map((label) => Math.round(label.getBoundingClientRect().top)));
+  expect(rows).toEqual(Array(3).fill(rows[0]));
+});
+
+for (const width of [1024, 1440]) {
+  test(`a promise on the home page banner starts where its row starts, ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await buka(page, "/");
+    const indents = await page.locator(".hero-jaminan li").evaluateAll((items) =>
+      items.map((item) => {
+        const words = document.createRange();
+        words.selectNodeContents(item);
+        return Math.round(words.getBoundingClientRect().left - item.getBoundingClientRect().left);
+      })
+    );
+    expect(indents).toEqual([0, 0, 0]);
+  });
+}
+
+test.describe("an article on a narrow phone", () => {
+  test.use({ viewport: { width: 320, height: 800 } });
+
+  test.beforeEach(async ({ page }) => {
+    await buka(page, "/panduan/paspor/");
+  });
+
+  // Filed under the last heading of the text, "Costs" would read as a part of
+  // whatever that heading was about.
+  test("the parts after the text are not filed under its last heading", async ({ page }) => {
+    for (const name of [
+      "Syarat dan dokumen",
+      "Langkah-langkah",
+      "Rincian biaya",
+      "Pertanyaan yang sering diajukan",
+      "Lainnya di seksi ini"
+    ]) {
+      await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
+    }
+  });
+
+  test("a quotation does not look like one more paragraph", async ({ page }) => {
+    const [quotation, paragraph] = await page.evaluate(() =>
+      [".content-body blockquote p", ".content-body > p"].map(
+        (selector) => document.querySelector(selector).getBoundingClientRect().left
+      )
+    );
+    expect(quotation).toBeGreaterThan(paragraph);
+  });
+
+  test("an amount of money stays on one line", async ({ page }) => {
+    expect(await linesOf(page.locator(".sel-nominal"))).toEqual([1, 1]);
+  });
+
+  // Cut off at the edge of the table, "Rp 1.250.000" reads "Rp 1.250".
+  test("an amount of money is in view before anyone scrolls the table", async ({ page }) => {
+    const cutOff = await page.locator(".sel-nominal").evaluateAll((cells) =>
+      cells
+        .filter((cell) => {
+          const amount = document.createRange();
+          amount.selectNodeContents(cell);
+          return amount.getBoundingClientRect().right > cell.closest("[role=region]").getBoundingClientRect().right;
+        })
+        .map((cell) => cell.textContent)
+    );
+    expect(cutOff).toEqual([]);
+  });
+
+  // A site names its own kinds of fee. Only two of them have a colour.
+  test("every kind of fee has a badge with an edge", async ({ page }) => {
+    const bare = await page.locator(".data-table .badge").evaluateAll((badges) =>
+      badges
+        .filter((badge) => {
+          const { backgroundColor, borderTopWidth } = getComputedStyle(badge);
+          return backgroundColor === "rgba(0, 0, 0, 0)" && parseFloat(borderTopWidth) === 0;
+        })
+        .map((badge) => badge.textContent.trim())
+    );
+    expect(bare).toEqual([]);
+  });
+
+  test("a question keeps its distance from the sign beside it", async ({ page }) => {
+    const gaps = await page.locator(".accordion-header").evaluateAll((headers) =>
+      headers.map(({ children: [question, sign] }) => {
+        const words = document.createRange();
+        words.selectNodeContents(question);
+        return sign.getBoundingClientRect().left - words.getBoundingClientRect().right;
+      })
+    );
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(8);
+  });
+});
+
+/**
+ * A reader comes here from an email to press one button. The address of the page
+ * is personal, so there is nothing to share.
+ */
+for (const path of TOKEN_PAGES) {
+  test(`a personal link offers one clear button and nothing to share, ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await buka(page, `${path}?token=abc`);
+    const button = page.locator("[data-token-tombol]");
+    await expect(button).toBeVisible();
+    expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator(".share-box")).toHaveCount(0);
+
+    // The same column as on every other page: not one container inside another.
+    const [title, siteName] = await page.evaluate(() =>
+      ["main h1", ".brand-logo"].map((selector) => document.querySelector(selector).getBoundingClientRect().left)
+    );
+    expect(title).toBe(siteName);
+  });
+}
+
+/** One page answers every missing address, so it cannot know the language of the reader. */
+test("the page for a missing address speaks every language of the site", async ({ page }) => {
+  await buka(page, NOT_FOUND);
+  expect(await languagesOf(page, ["Halaman tidak ditemukan", "Page not found"])).toEqual({
+    "Halaman tidak ditemukan": "id-ID",
+    "Page not found": "en-US"
+  });
+  await expect(page.locator('main a[href="/en/"]')).toBeVisible();
+});
 
 /**
  * Module scripts arrive after the first paint. A button that only appears once
