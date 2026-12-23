@@ -64,6 +64,9 @@ const SEMUA = {
   motion: true
 };
 
+/** No page has this address, so the server answers with the 404 page. */
+const NOT_FOUND = "/no-such-page/";
+
 const HALAMAN = [
   ["beranda", "/"],
   ["beranda (en)", "/en/"],
@@ -75,8 +78,15 @@ const HALAMAN = [
   ["arsip tag", "/tag/gratis/"],
   ["pencarian kosong", "/cari/"],
   ["pencarian dengan hasil", "/cari/?q=paspor"],
+  ["search with results (en)", "/en/cari/?q=paspor"],
   ["privasi", "/privasi/"],
-  ["peta situs", "/sitemap/"]
+  ["peta situs", "/sitemap/"],
+  ["second page of a section", "/layanan/halaman/2/"],
+  ["second page of a category", "/kategori/dokumen/halaman/2/"],
+  ["newsletter confirmation", "/newsletter/confirm/?token=abc"],
+  ["newsletter confirmation without its token", "/newsletter/confirm/"],
+  ["newsletter unsubscribe", "/newsletter/unsubscribe/?token=abc"],
+  ["not found", NOT_FOUND]
 ];
 
 async function periksa(page) {
@@ -108,14 +118,16 @@ async function buka(page, jalur, { tema = "light", preferensi = null } = {}) {
   );
 
   const respons = await page.goto(jalur);
-  expect(respons?.status(), `${jalur} harus menjawab 200`).toBe(200);
+  const status = jalur === NOT_FOUND ? 404 : 200;
+  expect(respons?.status(), `${jalur} harus menjawab ${status}`).toBe(status);
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", tema);
   await expect(page.locator("html")).toHaveAttribute("data-a11y-ready", /.*/);
 
-  if (jalur.startsWith("/cari/?q=")) {
+  if (jalur.includes("/cari/?q=")) {
     await expect(page.locator("[data-cari-hasil] > *").first()).toBeVisible();
   }
+  if (jalur.includes("?token=")) await expect(page.locator("[data-token-tombol]")).toBeVisible();
 
   // Fonts and every FINITE animation settle before contrast is measured. axe
   // reads the colour the element has at this instant, so a fade-in caught half
@@ -474,16 +486,9 @@ for (const [path, message] of [
  * page and a skipped level on another: under a section title on the home page,
  * and straight under the page title on a section index.
  */
-const NOT_FOUND = "/no-such-page/";
-
-for (const path of [...HALAMAN.map(([, jalur]) => jalur), "/en/sitemap/", NOT_FOUND]) {
+for (const path of [...HALAMAN.map(([, jalur]) => jalur), "/en/sitemap/"]) {
   test(`no heading sits more than one level below the one before it, ${path}`, async ({ page }) => {
-    if (path === NOT_FOUND) {
-      const response = await page.goto(path);
-      expect(response?.status(), `${path} must answer 404`).toBe(404);
-    } else {
-      await buka(page, path);
-    }
+    await buka(page, path);
 
     const levels = await page.evaluate(() =>
       [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")]
@@ -740,6 +745,35 @@ test.describe("JavaScript off", () => {
     });
   }
 });
+
+/**
+ * What a reader gets after pressing the button. The stand-in answers GET only,
+ * so the answers are given here, in the shape `awcms` sends. It puts no CORS
+ * header on its 400 and 429, so on a site with its own domain those two arrive
+ * as the last case; a site that shares the origin of `awcms` shows all four.
+ */
+for (const path of TOKEN_PAGES) {
+  for (const [outcome, answer, buttonStays] of [
+    ["accepted", { json: { success: true, data: { message: "Neutral." }, meta: {} } }, false],
+    ["a mangled link", { status: 400, json: { success: false } }, true],
+    ["too many tries", { status: 429, json: { success: false } }, true],
+    ["no answer", null, true]
+  ]) {
+    test(`the page says how the request ended, ${outcome}, ${path}`, async ({ page }) => {
+      await page.route("**/api/v1/newsletter/*", (route) => (answer ? route.fulfill(answer) : route.abort()));
+      await buka(page, `${path}?token=abc`);
+      const button = page.locator("[data-token-tombol]");
+      const status = page.locator("[data-token-status]");
+      await button.click();
+
+      // The state under test: an answer, not the "sending" before it.
+      await expect(status).not.toHaveText("Mengirim…");
+      await expect(status).not.toBeEmpty();
+      await expect(button).toBeVisible({ visible: buttonStays });
+      await periksa(page);
+    });
+  }
+}
 
 /**
  * The same lead is wrong with JavaScript on too, when the link arrives without
