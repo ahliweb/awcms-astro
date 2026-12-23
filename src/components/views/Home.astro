@@ -578,9 +578,9 @@ const sorotanVisual = sorotan
 
   .chip--ajakan-pekat:hover,
   .chip--ajakan-pekat:focus-visible {
-    background: var(--accent-primary);
+    background: var(--accent-hover);
     border-color: transparent;
-    color: #ffffff;
+    color: var(--bg-primary);
   }
 
   /* Tiga janji situs, di bawah tombol hero. `list-style: none` + baris mendatar,
@@ -623,8 +623,11 @@ const sorotanVisual = sorotan
 
   /* ── Panel kanan hero ──────────────────────────────────────────────────── */
 
+  /* A dark veil, never a light one: the panel stands on the brightest part of
+     the glow, and the grey dates and green section names in it need 4.5:1 there
+     too, also under the pointer. */
   .hero-panel {
-    background: rgba(255, 255, 255, 0.045);
+    background: rgba(9, 13, 22, 0.5);
     border: 1px solid var(--gelap-garis);
     border-radius: var(--radius-lg);
     padding: 0.5rem;

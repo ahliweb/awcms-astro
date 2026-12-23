@@ -52,10 +52,11 @@ there because they need the same build and the same browser: what is on screen
 with JavaScript off (no `<button>`, and a note that names what the page needs
 JavaScript for), what a section with no articles says, what happens while module
 scripts are still loading (the share box keeps its height, the theme button
-answers a click), and the heading order of every kind of page. They pass or fail with
-the gate, so a red `bun run test:a11y` is not always an axe finding: read the
-name of the failing case first. The file is the list; this paragraph only names
-the kinds.
+answers a click), the heading order of every kind of page, what the masthead may
+never cover, and whether text stays readable while a control is used and on the
+home page banner, where axe cannot judge it. They pass or fail with the gate, so
+a red `bun run test:a11y` is not always an axe finding: read the name of the
+failing case first. The file is the list; this paragraph only names the kinds.
 
 ## What is NOT caught — named here so it is not taken for guarded
 
