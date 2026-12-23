@@ -888,6 +888,16 @@ test.describe("JavaScript off", () => {
     });
   }
 
+  for (const [path, sitemap] of [
+    ["/cari/", "/sitemap/"],
+    ["/en/cari/", "/en/sitemap/"]
+  ]) {
+    test(`the search page leads to every article, ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator(".cari-noscript a")).toHaveAttribute("href", sitemap);
+    });
+  }
+
   // The lead once said "press the button below" on a page whose button is
   // hidden here.
   for (const path of TOKEN_PAGES) {
