@@ -686,7 +686,8 @@ html:not(.has-js) .share-copy-item { display: none; }
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  /* Target sentuh 44px (AGENTS.md §Antarmuka) tanpa menambah tinggi baris. */
+  /* 44px by choice, and the row stays as tall: the floor is 24px
+     (ui-ux-design-system.md §Accessibility). */
   min-height: 44px;
   padding: 0.5rem 0.9rem;
   border-radius: var(--radius-md);
