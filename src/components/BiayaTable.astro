@@ -18,9 +18,11 @@ interface BiayaItem {
 interface Props {
   biaya: BiayaItem[];
   dasarHukum?: string[];
+  /** Language of these texts, when it is not the language of the page. */
+  lang?: string;
 }
 
-const { biaya = [], dasarHukum = [] } = Astro.props;
+const { biaya = [], dasarHukum = [], lang } = Astro.props;
 const locale = getLocaleFromPath(Astro.url.pathname);
 
 // Pembungkus tabel diberi `role="region"`, nama, dan `tabindex="0"` di markup di
@@ -72,14 +74,14 @@ function getBadgeClass(jenis: string) {
           <tbody>
             {biaya.map((b) => (
               <tr>
-                <td class="sel-item">{b.item}</td>
+                <td class="sel-item" lang={lang}>{b.item}</td>
                 <td>
                   <span class={getBadgeClass(b.jenis)}>
                     {namaJenis(b.jenis)}
                   </span>
                 </td>
-                <td class="sel-nominal">{b.nominal}</td>
-                <td class="sel-sumber">{b.sumber}</td>
+                <td class="sel-nominal" lang={lang}>{b.nominal}</td>
+                <td class="sel-sumber" lang={lang}>{b.sumber}</td>
               </tr>
             ))}
           </tbody>
@@ -90,7 +92,7 @@ function getBadgeClass(jenis: string) {
     {dasarHukum.length > 0 && (
       <div class="kotak-dasar-hukum">
         <strong class="kotak-dasar-hukum-judul">{t(locale, 'biaya.dasarHukum')}</strong>
-        <ul class="daftar-dasar-hukum">
+        <ul class="daftar-dasar-hukum" lang={lang}>
           {dasarHukum.map((dh) => (
             <li>{dh}</li>
           ))}

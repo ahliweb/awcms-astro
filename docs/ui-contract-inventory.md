@@ -124,7 +124,7 @@ No screen of §3 is a USER-admin or BFF screen, and no row claims otherwise. The
 | `AwcmsApiError` for `401`, `403` on posts, `5xx`, a non-JSON body, a refused connection (`UNREACHABLE`), `AWCMS_API_URL` unset (`CONFIG_MISSING`) | **empty**; only `TIMEOUT` and `CONFIG_INVALID` are driven | `src/lib/awcms/client.ts` (G-02) |
 | `403`/`404` fallback of menus, widgets and terms | **thin**: terms is asserted by source text only (`tests/arsip-taksonomi.test.mjs`, "403 e 404 saja yang jatuh ke fallback"), menus and widgets have no behavioural test; identity is behavioural | G-03 |
 | Search runtime states (error, `429`, `reason`) in a browser | **empty** | G-04 |
-| axe for token pages, 404, paginated pages, `/en/cari/` | **empty**, not in the page list of `e2e/a11y.axe.mjs` | G-08 |
+| axe for token pages, 404, paginated pages, `/en/cari/` | covered since 2026-12-23 (#279), in the page list of `e2e/a11y.axe.mjs` | G-08 |
 | Negative tenant test for the reader calls | not applicable here | tenant is `awcms`'s decision from `Origin` (not tested in this repo) |
 
 ## 8. Drift and gaps
@@ -158,7 +158,7 @@ Backlog candidates, each S or M and non-overlapping; none is opened as an issue 
 | Behavioural `403`/`404` fallback tests for menus, widgets, terms | S | G-03 | nothing |
 | Search-states test in the existing Playwright setup, with distinct `429` text and `reason` handling | M | G-04 | a UX decision on the `429` and `reason` copy |
 | ~~Apply `seoTitle`~~ (done, #195) and decide `itemsTruncated` | S each | G-05, G-06 | a decision for `itemsTruncated` only |
-| axe page list extended | S | G-08 | stand-in routes for the missing pages |
+| ~~axe page list extended~~ (done, #279) | S | G-08 | nothing |
 | Contract-versus-OpenAPI check | M | G-01 | Decided: pinned fixture package from `awcms` (option C′, `awcms` ADR-0167, issue awcms#1379), backlog [#194](https://github.com/ahliweb/awcms-astro/issues/194); waits for gate 9 and the package; do not copy upstream code here |
 | Fix D-01 to D-03 | S | D-01..03 | after PR #188 lands, to avoid editing the same lines |
 
@@ -176,6 +176,10 @@ Backlog candidates, each S or M and non-overlapping; none is opened as an issue 
 - `awcms` ADR-0156 (flow v2: per-screen data inventory and generated mock), `awcms` ADR-0065 (frozen consumer contract)
 
 ## Changelog
+
+### 2026-12-23 - v1.1.2
+
+- G-08 closed by #279: axe reads the 404 page, both token pages, a second page of a list and `/en/cari/`. It found one defect, text at 45% opacity on every paginated list, fixed there. Other findings of v1.0.0 unchanged.
 
 ### 2026-11-20 - v1.1.1
 

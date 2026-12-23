@@ -149,3 +149,16 @@ describe("heading order of the footer (1.3.1)", () => {
     expect(rule(layout, ".footer-judul")).toContain("margin-top: 0");
   });
 });
+
+describe("3.1.2 an article without a translation names its language", () => {
+  test("every element that prints an article's title or summary can carry `lang`", () => {
+    const printed = /<\w+([^<>]*)>\{[\w.]*\bdata\.(?:title|description)\}/g;
+    const elements = [...new Bun.Glob("src/{components,layouts}/**/*.astro").scanSync()].flatMap((path) =>
+      [...read(path).matchAll(printed)].map(([element, attributes]) => ({ place: `${path}: ${element}`, attributes }))
+    );
+
+    // Without any element this would pass and check nothing.
+    expect(elements.length).toBeGreaterThan(5);
+    expect(elements.filter(({ attributes }) => !attributes.includes("lang={")).map(({ place }) => place)).toEqual([]);
+  });
+});

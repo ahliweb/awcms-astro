@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](ui-contract-inventory.md)
 
-<!-- i18n-source-hash: sha256:f3e7f595d3d310ebb090770701dd06df5f03e454ecaa6affa75065f48541ea56 -->
+<!-- i18n-source-hash: sha256:c31f1476b584168bc15a5e3dc04d53d529abb4f0c63659f501b5a631d5c4091c -->
 
 # Inventaris UI, data, dan kontrak konsumen situs SSG
 
@@ -126,7 +126,7 @@ Tidak ada layar di §3 yang merupakan layar admin USER atau BFF, dan tidak ada b
 | `AwcmsApiError` untuk `401`, `403` pada posts, `5xx`, badan non-JSON, koneksi ditolak (`UNREACHABLE`), `AWCMS_API_URL` tidak disetel (`CONFIG_MISSING`) | **kosong**; hanya `TIMEOUT` dan `CONFIG_INVALID` yang dijalankan | `src/lib/awcms/client.ts` (G-02) |
 | Fallback `403`/`404` untuk menu, widget, dan terms | **tipis**: terms hanya ditegaskan lewat teks sumber (`tests/arsip-taksonomi.test.mjs`, "403 dan 404 saja yang jatuh ke fallback"), menu dan widget tak punya tes perilaku; identitas berupa tes perilaku | G-03 |
 | State runtime pencarian (galat, `429`, `reason`) di peramban | **kosong** | G-04 |
-| axe untuk halaman token, 404, halaman berpaginasi, `/en/cari/` | **kosong**, tidak ada di daftar halaman `e2e/a11y.axe.mjs` | G-08 |
+| axe untuk halaman token, 404, halaman berpaginasi, `/en/cari/` | tercakup sejak 2026-12-23 (#279), ada di daftar halaman `e2e/a11y.axe.mjs` | G-08 |
 | Tes tenant negatif untuk panggilan pembaca | tidak berlaku di sini | tenant adalah keputusan `awcms` dari permintaan (tidak diuji di repo ini) |
 
 ## 8. Drift dan celah
@@ -160,7 +160,7 @@ Kandidat backlog, masing-masing S atau M dan tidak tumpang tindih; tidak ada yan
 | Tes perilaku fallback `403`/`404` untuk menu, widget, terms | S | G-03 | tidak ada |
 | Tes state pencarian di setelan Playwright yang ada, dengan teks `429` tersendiri dan penanganan `reason` | M | G-04 | keputusan UX untuk teks `429` dan `reason` |
 | ~~Terapkan `seoTitle`~~ (selesai, #195) dan putuskan `itemsTruncated` | S masing-masing | G-05, G-06 | keputusan hanya untuk `itemsTruncated` |
-| Daftar halaman axe diperluas | S | G-08 | rute tiruan untuk halaman yang kurang |
+| ~~Daftar halaman axe diperluas~~ (selesai, #279) | S | G-08 | tidak ada |
 | Pemeriksaan kontrak terhadap OpenAPI | M | G-01 | Diputuskan: paket fixture terpatok dari `awcms` (opsi C′, ADR-0167 `awcms`, issue awcms#1379), backlog [#194](https://github.com/ahliweb/awcms-astro/issues/194); menunggu gerbang 9 dan paketnya; jangan menyalin kode hulu ke sini |
 | Perbaiki D-01 sampai D-03 | S | D-01..03 | setelah PR #188 mendarat, agar tidak menyunting baris yang sama |
 
@@ -178,6 +178,10 @@ Kandidat backlog, masing-masing S atau M dan tidak tumpang tindih; tidak ada yan
 - `awcms` ADR-0156 (alur v2: inventaris data per layar dan mock yang dihasilkan), `awcms` ADR-0065 (kontrak konsumen yang dibekukan)
 
 ## Changelog
+
+### 2026-12-23 - v1.1.2
+
+- G-08 ditutup oleh #279: axe membaca halaman 404, kedua halaman token, halaman kedua sebuah daftar, dan `/en/cari/`. Ia menemukan satu cacat, teks ber-opasitas 45% di setiap daftar berpaginasi, dan itu diperbaiki di sana. Temuan lain di v1.0.0 tidak berubah.
 
 ### 2026-11-20 - v1.1.1
 

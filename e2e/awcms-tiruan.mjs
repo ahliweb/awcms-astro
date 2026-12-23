@@ -197,7 +197,18 @@ const POSTS = [
     ringkas: "Jam buka loket.",
     terms: ["t-tag-1"],
     isi: isiRicher
-  })
+  }),
+  // Only the Indonesian row: the English site shows this text and says so.
+  artikel({
+    id: "p4",
+    slug: "libur-loket",
+    tab: "panduan",
+    urutan: 4,
+    judul: "Libur loket",
+    ringkas: "Hari loket tutup.",
+    terms: ["t-tag-1"],
+    isi: isiRicher
+  })[0]
 ];
 
 const MENU = [

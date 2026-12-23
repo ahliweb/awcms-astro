@@ -8,7 +8,7 @@ import FaqAccordion from '../components/FaqAccordion.astro';
 import DisclaimerNote from '../components/DisclaimerNote.astro';
 import TranslationNotice from '../components/TranslationNotice.astro';
 import Ilustrasi from '../components/Ilustrasi.astro';
-import { getLocaleFromPath, getSiteUrl, localePath, siteConfig, tabTitleKey, urutanSeksiTab } from '../config/site';
+import { articleLang, defaultLocale, getLocaleFromPath, getSiteUrl, localePath, siteConfig, tabTitleKey, urutanSeksiTab } from '../config/site';
 import { seksiPunyaFeed } from '../lib/feed';
 import { jalurFeed } from '../lib/feed-seksi';
 import { tanggalPanjang, tanggalMesin, pernahDiubahSetelahTerbit } from '../lib/tanggal';
@@ -56,6 +56,7 @@ interface Props {
 const { entry, slug, isFallback = false, gambar, kartuShare, termIds = [], authorByline } = Astro.props;
 const data = entry.data;
 const locale = getLocaleFromPath(Astro.url.pathname);
+const lang = articleLang(isFallback);
 
 const articleVisual = getArticleVisual({ gambar }, data.kategori, slug);
 // Kartu artikel diteruskan utuh; `BaseLayout` yang jatuh ke kartu situs saat
@@ -75,7 +76,7 @@ const pageTitle = judulHalamanArtikel(data, tabName);
 
 const breadcrumbItems = [
   { name: tabName, url: localePath(locale, `/${data.kategori}/`) },
-  { name: data.title, url: localePath(locale, `/${data.kategori}/${slug}/`) }
+  { name: data.title, url: localePath(locale, `/${data.kategori}/${slug}/`), lang }
 ];
 
 const publishedDate = new Date(data.publishedDate);
@@ -119,7 +120,8 @@ const klasifikasi = JENIS_ARSIP.map((jenis) => ({
 })).filter((baris) => baris.daftar.length > 0);
 
 const schema = articleSchema({
-  locale,
+  // The language of the text, which is what `inLanguage` states.
+  locale: isFallback ? defaultLocale : locale,
   canonicalUrl,
   title: data.title,
   description: data.description,
@@ -187,8 +189,8 @@ const feed = seksiPunyaFeed(urutanSeksiTab(data.kategori), 1)
         />
       </div>
 
-      <h1 class="artikel-title">{data.title}</h1>
-      <p class="artikel-lead">{data.description}</p>
+      <h1 class="artikel-title" lang={lang}>{data.title}</h1>
+      <p class="artikel-lead" lang={lang}>{data.description}</p>
 
       {/* Setiap baris metadata tampil hanya bila nilainya ada. Baris tinjau
           ulang dulu tanpa syarat, sehingga artikel tanpa `reviewDueDate`
@@ -210,21 +212,21 @@ const feed = seksiPunyaFeed(urutanSeksiTab(data.kategori), 1)
         <div>📅 {t(locale, 'artikel.diterbitkan')} <strong><time datetime={tanggalMesin(publishedDate)}>{publishedDateStr}</time></strong></div>
         {modifiedDateStr && <div>✏️ {t(locale, 'artikel.updated')} <strong><time datetime={tanggalMesin(modifiedDate)}>{modifiedDateStr}</time></strong></div>}
         {reviewDueDateStr && <div>🔍 {t(locale, 'artikel.review')} <strong>{reviewDueDateStr}</strong></div>}
-        {data.estimasiWaktu && <div>⏱️ {t(locale, 'artikel.estimasi')} <strong>{data.estimasiWaktu}</strong></div>}
+        {data.estimasiWaktu && <div>⏱️ {t(locale, 'artikel.estimasi')} <strong lang={lang}>{data.estimasiWaktu}</strong></div>}
       </div>
     </header>
 
-    <div class="content-body artikel-isi">
+    <div class="content-body artikel-isi" lang={lang}>
       <slot />
     </div>
 
-    <SyaratList syarat={data.syaratDokumen} />
+    <SyaratList syarat={data.syaratDokumen} lang={lang} />
 
-    <ProcedureSteps steps={data.langkah} />
+    <ProcedureSteps steps={data.langkah} lang={lang} />
 
-    <BiayaTable biaya={data.biaya} dasarHukum={data.dasarHukum} />
+    <BiayaTable biaya={data.biaya} dasarHukum={data.dasarHukum} lang={lang} />
 
-    <FaqAccordion faq={data.faq} />
+    <FaqAccordion faq={data.faq} lang={lang} />
 
     {klasifikasi.length > 0 && (
       <div class="klasifikasi">
@@ -251,7 +253,7 @@ const feed = seksiPunyaFeed(urutanSeksiTab(data.kategori), 1)
         <ul class="lainnya-daftar">
           {lainnya.map((artikel) => (
             <li>
-              <a href={localePath(locale, `/${data.kategori}/${artikel.slug}/`)}>
+              <a href={localePath(locale, `/${data.kategori}/${artikel.slug}/`)} lang={articleLang(artikel.isFallback)}>
                 {artikel.entry.data.title}
               </a>
             </li>
