@@ -122,9 +122,7 @@ const locale = getLocaleFromPath(Astro.url.pathname);
         tombol.disabled = false;
 
         if (hasil.keadaan === 'diterima') {
-          // Kalimat SERVER bila ada — ia yang netral menurut rancangannya.
-          // Cadangannya sengaja sama tidak informatifnya.
-          status.textContent = hasil.pesan.length > 0 ? hasil.pesan : pesan('diterima');
+          status.textContent = pesan('diterima');
           form.reset();
           return;
         }

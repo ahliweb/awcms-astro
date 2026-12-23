@@ -64,6 +64,9 @@ const SEMUA = {
   motion: true
 };
 
+/** No page has this address, so the server answers with the 404 page. */
+const NOT_FOUND = "/no-such-page/";
+
 const HALAMAN = [
   ["beranda", "/"],
   ["beranda (en)", "/en/"],
@@ -71,12 +74,20 @@ const HALAMAN = [
   ["section with no articles", "/informasi/"],
   ["artikel", "/panduan/paspor/"],
   ["artikel (en)", "/en/panduan/paspor/"],
+  ["article without a translation", "/en/panduan/libur-loket/"],
   ["arsip kategori", "/kategori/dokumen/"],
   ["arsip tag", "/tag/gratis/"],
   ["pencarian kosong", "/cari/"],
   ["pencarian dengan hasil", "/cari/?q=paspor"],
+  ["search with results (en)", "/en/cari/?q=paspor"],
   ["privasi", "/privasi/"],
-  ["peta situs", "/sitemap/"]
+  ["peta situs", "/sitemap/"],
+  ["second page of a section", "/layanan/halaman/2/"],
+  ["second page of a category", "/kategori/dokumen/halaman/2/"],
+  ["newsletter confirmation", "/newsletter/confirm/?token=abc"],
+  ["newsletter confirmation without its token", "/newsletter/confirm/"],
+  ["newsletter unsubscribe", "/newsletter/unsubscribe/?token=abc"],
+  ["not found", NOT_FOUND]
 ];
 
 async function periksa(page) {
@@ -108,14 +119,16 @@ async function buka(page, jalur, { tema = "light", preferensi = null } = {}) {
   );
 
   const respons = await page.goto(jalur);
-  expect(respons?.status(), `${jalur} harus menjawab 200`).toBe(200);
+  const status = jalur === NOT_FOUND ? 404 : 200;
+  expect(respons?.status(), `${jalur} harus menjawab ${status}`).toBe(status);
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", tema);
   await expect(page.locator("html")).toHaveAttribute("data-a11y-ready", /.*/);
 
-  if (jalur.startsWith("/cari/?q=")) {
+  if (jalur.includes("/cari/?q=")) {
     await expect(page.locator("[data-cari-hasil] > *").first()).toBeVisible();
   }
+  if (jalur.includes("?token=")) await expect(page.locator("[data-token-tombol]")).toBeVisible();
 
   // Fonts and every FINITE animation settle before contrast is measured. axe
   // reads the colour the element has at this instant, so a fade-in caught half
@@ -465,6 +478,20 @@ for (const [path, message] of [
   });
 }
 
+/** A sitemap that names a section without a way to it leaves the reader to the header. */
+for (const [path, sections] of [
+  ["/sitemap/", [["Panduan", "/panduan/"], ["Layanan", "/layanan/"], ["Informasi", "/informasi/"]]],
+  ["/en/sitemap/", [["Guides", "/en/panduan/"], ["Services", "/en/layanan/"], ["Notices", "/en/informasi/"]]]
+]) {
+  test(`every section on the sitemap leads to its page, ${path}`, async ({ page }) => {
+    await buka(page, path);
+    const links = await page
+      .locator("main h2 a")
+      .evaluateAll((all) => all.map((link) => [link.textContent.trim(), link.getAttribute("href")]));
+    expect(links).toEqual(sections);
+  });
+}
+
 /**
  * A screen reader lists a page by its headings, and a level that is missing
  * reads as a part of the page that was left out. axe has a rule for this, but
@@ -474,16 +501,9 @@ for (const [path, message] of [
  * page and a skipped level on another: under a section title on the home page,
  * and straight under the page title on a section index.
  */
-const NOT_FOUND = "/no-such-page/";
-
-for (const path of [...HALAMAN.map(([, jalur]) => jalur), "/en/sitemap/", NOT_FOUND]) {
+for (const path of [...HALAMAN.map(([, jalur]) => jalur), "/en/sitemap/"]) {
   test(`no heading sits more than one level below the one before it, ${path}`, async ({ page }) => {
-    if (path === NOT_FOUND) {
-      const response = await page.goto(path);
-      expect(response?.status(), `${path} must answer 404`).toBe(404);
-    } else {
-      await buka(page, path);
-    }
+    await buka(page, path);
 
     const levels = await page.evaluate(() =>
       [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")]
@@ -500,6 +520,18 @@ for (const path of [...HALAMAN.map(([, jalur]) => jalur), "/en/sitemap/", NOT_FO
       .filter(([previous, level]) => level > previous + 1)
       .map(([previous, level]) => `h${previous} then h${level}`);
     expect(skipped).toEqual([]);
+  });
+}
+
+/** `awcms` sends a content type as a machine word, `blog_post`, without a label. */
+for (const [path, titles, choices] of [
+  ["/cari/?q=paspor", ["Jenis konten", "Kanal"], ["Artikel", "Umum"]],
+  ["/en/cari/?q=paspor", ["Content type", "Channel"], ["Article", "Umum"]]
+]) {
+  test(`every search filter has a name a reader knows, ${path}`, async ({ page }) => {
+    await buka(page, path);
+    await expect(page.locator("[data-cari-facet] h2")).toHaveText(titles);
+    await expect(page.locator("[data-chip-label]")).toHaveText(choices);
   });
 }
 
@@ -534,6 +566,132 @@ test("the results heading leaves with the last result", async ({ page }) => {
   await page.locator(".cari-tombol").click();
   await expect(page.locator("[data-cari-status]")).toHaveText("Tidak ada artikel yang cocok.");
   await expect(heading).toHaveCount(0);
+});
+
+const SEARCH_CALLS = "**/api/v1/site-search/query*";
+const SEARCH_FAILED = "Pencarian tidak bisa dijalankan saat ini. Coba lagi sebentar lagi.";
+
+/**
+ * Whatever stands under the message reads as the answer to the words in the
+ * box. After a failed search that would be the answer to other words, and each
+ * filter above it would search for those other words again.
+ */
+test("a failed search leaves nothing of the search before it", async ({ page }) => {
+  await buka(page, "/cari/?q=paspor");
+  const filters = page.locator("[data-cari-facet] > *");
+  await expect(filters.first()).toBeVisible();
+
+  await page.route(SEARCH_CALLS, (route) => route.abort());
+  await page.locator("[data-cari-input]").fill("akta");
+  await page.locator(".cari-tombol").click();
+
+  await expect(page.locator("[data-cari-status]")).toHaveText(SEARCH_FAILED);
+  await expect(page.locator("[data-cari-hasil] > *")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Hasil", exact: true })).toHaveCount(0);
+  await expect(filters).toHaveCount(0);
+});
+
+/**
+ * The results already on screen still answer the words in the box. The message
+ * says to try again, and only this button asks for the next page.
+ */
+test("a failed next page keeps the results before it and can be asked for again", async ({ page }) => {
+  let online = false;
+  await page.route(SEARCH_CALLS, async (route) => {
+    const next = new URL(route.request().url()).searchParams.has("cursor");
+    if (next && !online) return route.abort();
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.nextCursor = next ? null : "next-page";
+    return route.fulfill({ response, json });
+  });
+  await buka(page, "/cari/?q=paspor");
+  const results = page.locator("[data-cari-hasil] > *");
+  const more = page.locator("[data-cari-lanjut]");
+  await expect(results).toHaveCount(2);
+
+  await more.click();
+  await expect(page.locator("[data-cari-status]")).toHaveText(SEARCH_FAILED);
+  await expect(results).toHaveCount(2);
+  await expect(more).toBeVisible();
+
+  online = true;
+  await more.click();
+  await expect(results).toHaveCount(4);
+  await expect(more).toBeHidden();
+});
+
+/**
+ * The answer before stays on screen while a new search runs. "Load more" asks
+ * for more of the NEW words by then, and adds them under the old results.
+ */
+test("the answer before cannot grow while a new search is running", async ({ page }) => {
+  await page.route(SEARCH_CALLS, async (route) => {
+    if (new URL(route.request().url()).searchParams.get("q") !== "paspor") return; // Never answered.
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.nextCursor = "next-page";
+    return route.fulfill({ response, json });
+  });
+  await buka(page, "/cari/?q=paspor");
+  const more = page.locator("[data-cari-lanjut]");
+  await expect(more).toBeVisible();
+
+  await page.locator("[data-cari-input]").fill("akta");
+  await page.locator(".cari-tombol").click();
+  await expect(page.locator("[data-cari-status]")).toHaveText("Mencari…");
+  await expect(more).toBeHidden();
+});
+
+/** On a slow connection an answer can come after the reader has cleared the box. */
+test("an answer that comes after the box was emptied stays off the page", async ({ page }) => {
+  await buka(page, "/cari/");
+  let release = () => {};
+  const held = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route(SEARCH_CALLS, async (route) => {
+    await held;
+    await route.continue();
+  });
+
+  const words = page.locator("[data-cari-input]");
+  const search = page.locator(".cari-tombol");
+  const status = page.locator("[data-cari-status]");
+  await words.fill("paspor");
+  await search.click();
+  await expect(status).toHaveText("Mencari…");
+  await words.fill("");
+  await search.click();
+  await expect(status).toHaveText("Ketik kata kunci untuk mulai mencari.");
+
+  const answer = page.waitForResponse(SEARCH_CALLS);
+  release();
+  await (await answer).finished();
+  // The state under test: the page has had its turn to read the late answer.
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+
+  await expect(status).toHaveText("Ketik kata kunci untuk mulai mencari.");
+  await expect(page.locator("[data-cari-hasil] > *")).toHaveCount(0);
+  await expect(page.locator("[data-cari-facet] > *")).toHaveCount(0);
+});
+
+/**
+ * `awcms` names a content type with a machine word, and a module added there
+ * later brings a word this site has no label for. Such a value is left out, and
+ * a group of only such values was a title with nothing under it.
+ */
+test("a filter group with nothing to choose from is not shown", async ({ page }) => {
+  await page.route(SEARCH_CALLS, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.facets.resourceTypes = [{ value: "a_type_without_a_label", count: 2 }];
+    return route.fulfill({ response, json });
+  });
+  await buka(page, "/cari/?q=paspor");
+
+  // The state under test: the group beside it, whose value has a label, is there.
+  await expect(page.locator("[data-cari-facet] h2")).toHaveText(["Kanal"]);
 });
 
 /**
@@ -590,7 +748,8 @@ async function followLink(page, hash) {
   const heading = await page.locator(hash).locator("h1, h2").first().boundingBox();
   const masthead = await page.locator(".header-wrapper").boundingBox();
   const covered = Math.max(0, (masthead?.y ?? 0) + (masthead?.height ?? 0));
-  expect(heading?.y).toBeGreaterThanOrEqual(covered);
+  // A browser scrolls by whole pixels, so a fraction of one can stay over the edge.
+  expect(Math.ceil(heading?.y)).toBeGreaterThanOrEqual(covered);
 }
 
 for (const [screen, viewport] of [
@@ -749,6 +908,16 @@ test.describe("JavaScript off", () => {
     });
   }
 
+  for (const [path, sitemap] of [
+    ["/cari/", "/sitemap/"],
+    ["/en/cari/", "/en/sitemap/"]
+  ]) {
+    test(`the search page leads to every article, ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator(".cari-noscript a")).toHaveAttribute("href", sitemap);
+    });
+  }
+
   // The lead once said "press the button below" on a page whose button is
   // hidden here.
   for (const path of TOKEN_PAGES) {
@@ -760,6 +929,112 @@ test.describe("JavaScript off", () => {
     });
   }
 });
+
+/** The language a screen reader uses for each of these texts, wherever the page shows it. */
+const languagesOf = (page, texts) =>
+  page.evaluate((wanted) => {
+    const found = new Map(wanted.map((text) => [text, new Set()]));
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const { data, parentElement } = walker.currentNode;
+      found.get(data.trim())?.add(parentElement.closest("[lang]").lang);
+    }
+    return Object.fromEntries([...found].map(([text, languages]) => [text, [...languages].join()]));
+  }, texts);
+
+const inLanguage = (texts, language) => Object.fromEntries(texts.map((text) => [text, language]));
+
+/**
+ * An article without a translation is Indonesian text on an English page. It has
+ * to say so in the markup, or a screen reader reads it aloud with English sounds
+ * (WCAG 3.1.2). axe cannot tell: it never reads what language a text is in.
+ */
+for (const [path, texts] of [
+  [
+    "/en/panduan/libur-loket/",
+    [
+      "Libur loket",
+      "Hari loket tutup.",
+      "1-3 hari kerja",
+      "Pengantar proses.",
+      "KTP asli",
+      "Siapkan berkas",
+      "Biaya administrasi",
+      "Rp 10.000",
+      "Peraturan daerah",
+      "Undang-Undang Contoh Nomor 1 Tahun 2020",
+      "Apakah ada biaya?",
+      "Biaya administrasi tidak dipungut."
+    ]
+  ],
+  ["/en/panduan/paspor/", ["Libur loket"]],
+  ["/en/panduan/halaman/2/", ["Libur loket", "Hari loket tutup."]],
+  ["/en/tag/gratis/halaman/3/", ["Libur loket", "Hari loket tutup."]],
+  ["/en/", ["Libur loket"]],
+  ["/en/sitemap/", ["Libur loket"]]
+]) {
+  test(`text without a translation names its language, ${path}`, async ({ page }) => {
+    await buka(page, path);
+    expect(await languagesOf(page, texts)).toEqual(inLanguage(texts, "id-ID"));
+  });
+}
+
+test("the labels around an untranslated article stay in the language of the page", async ({ page }) => {
+  await buka(page, "/en/panduan/libur-loket/");
+  const labels = ["Not translated yet.", "Requirements and documents", "Steps", "Costs", "Frequently asked questions"];
+  expect(await languagesOf(page, labels)).toEqual(inLanguage(labels, "en-US"));
+
+  const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const nodes = blocks.map((block) => JSON.parse(block)).flatMap((block) => block["@graph"] ?? block);
+  expect(nodes.find((node) => node.headline === "Libur loket")?.inLanguage).toBe("id-ID");
+});
+
+/**
+ * What a reader gets after pressing the button. The stand-in answers GET only,
+ * so the answers are given here, in the shape `awcms` sends. It puts no CORS
+ * header on its 400 and 429, so on a site with its own domain those two arrive
+ * as the last case; a site that shares the origin of `awcms` shows all four.
+ */
+for (const path of TOKEN_PAGES) {
+  for (const [outcome, answer, buttonStays] of [
+    ["accepted", { json: { success: true, data: { message: "Neutral." }, meta: {} } }, false],
+    ["a mangled link", { status: 400, json: { success: false } }, true],
+    ["too many tries", { status: 429, json: { success: false } }, true],
+    ["no answer", null, true]
+  ]) {
+    test(`the page says how the request ended, ${outcome}, ${path}`, async ({ page }) => {
+      await page.route("**/api/v1/newsletter/*", (route) => (answer ? route.fulfill(answer) : route.abort()));
+      await buka(page, `${path}?token=abc`);
+      const button = page.locator("[data-token-tombol]");
+      const status = page.locator("[data-token-status]");
+      await button.click();
+
+      // The state under test: an answer, not the "sending" before it.
+      await expect(status).not.toHaveText("Mengirim…");
+      await expect(status).not.toBeEmpty();
+      // `awcms` words its answer in English only; the page has its own words.
+      await expect(status).not.toHaveText("Neutral.");
+      await expect(button).toBeVisible({ visible: buttonStays });
+      await periksa(page);
+    });
+  }
+}
+
+for (const [path, sentence] of [
+  ["/", "Bila alamat itu bisa didaftarkan, surel konfirmasi sedang dikirim."],
+  ["/en/", "If that address can be subscribed, a confirmation email is on its way."]
+]) {
+  test(`the newsletter form answers in the language of the page, ${path}`, async ({ page }) => {
+    await page.route("**/api/v1/newsletter/subscribe", (route) =>
+      route.fulfill({ json: { success: true, data: { message: "Neutral." }, meta: {} } })
+    );
+    await buka(page, path);
+    const form = page.locator("[data-buletin]");
+    await form.locator("[data-buletin-input]").fill("reader@example.com");
+    await form.locator("[data-buletin-tombol]").click();
+    await expect(form.locator("[data-buletin-status]")).toHaveText(sentence);
+  });
+}
 
 /**
  * The same lead is wrong with JavaScript on too, when the link arrives without

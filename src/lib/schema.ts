@@ -80,7 +80,7 @@ export function siteSchema(
       '@id': PUBLISHER_ID,
       name: penerbit,
       url: getSiteUrl('/'),
-      description: t(locale, 'footer.about.body'),
+      description: t(locale, 'home.description'),
       ...(logo
         ? {
             logo: {

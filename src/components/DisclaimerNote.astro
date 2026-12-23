@@ -33,7 +33,7 @@ const locale = getLocaleFromPath(Astro.url.pathname);
 
 {variant === 'general' && (
   <aside class="disclaimer-box" aria-label={t(locale, 'disclaimer.general.aria')}>
-    <strong>⚠️ {t(locale, 'disclaimer.general.label')}</strong> {t(locale, 'disclaimer.general.body')}
+    <strong>{t(locale, 'disclaimer.general.label')}</strong> {t(locale, 'disclaimer.general.body')}
   </aside>
 )}
 

@@ -22,6 +22,8 @@ const env = {
   SITE_URL: urlSitus,
   SITE_NAME: "Situs Uji",
   SITE_NEWSLETTER: "true",
+  // One article a page: three articles are then enough for a second page.
+  SITE_POSTS_PER_PAGE: "1",
   AWCMS_API_URL: asal,
   AWCMS_API_TOKEN: TOKEN_UJI,
   NODE_ENV: "production"

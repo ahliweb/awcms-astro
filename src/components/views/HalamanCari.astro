@@ -29,7 +29,6 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../Breadcrumb.astro';
-import DisclaimerNote from '../DisclaimerNote.astro';
 import {
   SEGMEN_CARI,
   asalPencarianSitus,
@@ -138,7 +137,9 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
       </form>
 
       <noscript>
-        <p class="cari-noscript">{t(locale, 'cari.noscript')}</p>
+        <p class="cari-noscript">
+          {t(locale, 'cari.noscript')} <a href={localePath(locale, '/sitemap/')}>{t(locale, 'cari.semuaArtikel')}</a>
+        </p>
       </noscript>
 
       {/* `role="status"` + `aria-live="polite"`: hasil tiba tanpa halaman
@@ -200,10 +201,10 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
        menjelaskannya, bukan kotak yang memanggil ke mana-mana — dan bukan
        halaman yang hilang, karena tautan di kepala situs sudah menunjuk ke
        sini. */
-    <p class="cari-noscript">{t(locale, 'cari.takAktif')}</p>
+    <p class="cari-noscript">
+      {t(locale, 'cari.takAktif')} <a href={localePath(locale, '/sitemap/')}>{t(locale, 'cari.semuaArtikel')}</a>
+    </p>
   )}
-
-  <DisclaimerNote variant="general" />
 </BaseLayout>
 
 <script>
@@ -378,20 +379,32 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
           daftar.append(chipFrag);
         }
 
-        wadahFacet.append(frag);
+        // Every value may be one this site has no label for. The group would
+        // then be a title with nothing under it.
+        if (daftar.childElementCount > 0) wadahFacet.append(frag);
       }
     }
 
+    /** Takes the last answer off the page: results, filters, and the way to its next page. */
+    function clearAnswer(): void {
+      renderHasil([], false);
+      bersihkan(wadahFacet);
+      tombolLanjut.hidden = true;
+    }
+
     async function cari(tambah: boolean): Promise<void> {
+      // Counted before an empty box returns: an answer still on its way belongs
+      // to words that are no longer in the box.
+      const nomor = (putaran += 1);
       if (!filter.kueri) {
-        renderHasil([], false);
-        bersihkan(wadahFacet);
-        tombolLanjut.hidden = true;
+        clearAnswer();
         status.textContent = teks('teksMulai');
         return;
       }
 
-      const nomor = (putaran += 1);
+      // The answer before stays readable while this one is on its way, but it can
+      // no longer grow: "load more" would ask for more of the new words.
+      if (!tambah) tombolLanjut.hidden = true;
       status.textContent = teks('teksMencari');
 
       let data: HasilPencarian;
@@ -409,8 +422,10 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
         data = amplop.data as HasilPencarian;
       } catch {
         if (nomor !== putaran) return;
+        // Only a next page may fail with results on screen: they still answer
+        // the words in the box, and its button is how a reader tries again.
+        if (!tambah) clearAnswer();
         status.textContent = teks('teksGalat');
-        tombolLanjut.hidden = true;
         return;
       }
 

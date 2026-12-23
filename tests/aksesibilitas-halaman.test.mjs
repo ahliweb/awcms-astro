@@ -149,3 +149,29 @@ describe("heading order of the footer (1.3.1)", () => {
     expect(rule(layout, ".footer-judul")).toContain("margin-top: 0");
   });
 });
+
+describe("1.1.1 no emoji as an icon", () => {
+  test("a screen reader reads the name of an emoji aloud before the label it decorates", () => {
+    const emoji = /\p{Emoji_Presentation}|\uFE0F/u;
+    const found = [...new Bun.Glob("src/{components,layouts}/**/*.astro").scanSync()].flatMap((path) =>
+      read(path)
+        .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "")
+        .split("\n")
+        .flatMap((line) => (emoji.test(line) ? [`${path}: ${line.trim().slice(0, 60)}`] : []))
+    );
+    expect(found).toEqual([]);
+  });
+});
+
+describe("3.1.2 an article without a translation names its language", () => {
+  test("every element that prints an article's title or summary can carry `lang`", () => {
+    const printed = /<\w+([^<>]*)>\{[\w.]*\bdata\.(?:title|description)\}/g;
+    const elements = [...new Bun.Glob("src/{components,layouts}/**/*.astro").scanSync()].flatMap((path) =>
+      [...read(path).matchAll(printed)].map(([element, attributes]) => ({ place: `${path}: ${element}`, attributes }))
+    );
+
+    // Without any element this would pass and check nothing.
+    expect(elements.length).toBeGreaterThan(5);
+    expect(elements.filter(({ attributes }) => !attributes.includes("lang={")).map(({ place }) => place)).toEqual([]);
+  });
+});

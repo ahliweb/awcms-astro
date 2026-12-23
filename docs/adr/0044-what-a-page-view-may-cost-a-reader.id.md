@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](0044-what-a-page-view-may-cost-a-reader.md)
 
-<!-- i18n-source-hash: sha256:8d52f109d17699e15fd4d279454c89a6c0520831e60dce8f75abc30b8f43286f -->
+<!-- i18n-source-hash: sha256:9bcb40b44967691e0b7f19e10ff4df18db3ebff451a2d5cc42a82b84559dfc5c -->
 
 # ADR-0044 — Berapa harga satu kunjungan halaman bagi pembacanya
 
@@ -174,6 +174,21 @@ mengecualikan sambil membuat gerbangnya terbaca lebih ketat daripada kenyataanny
 **3. Daftar permukaan naik dari sembilan menjadi sepuluh.**
 `/api/v1/analytics/collect` dibekukan di kontrak konsumen `awcms` seperti yang
 lain.
+
+## Amandemen — 23 Desember 2026: dua kunjungan bisa berbagi satu alamat
+
+Opsi B menyatakan bahwa tidak ada permintaan yang bisa dikaitkan dengan
+permintaan lain. Itu berlaku bagi situs ini, yang tidak mengirim pengenal dan
+tidak menyimpannya di perangkat pembaca. Itu tidak berlaku bagi baris yang
+ditulis `awcms`: tabel di atas mencatat hash bersalt dari alamat IP dan dari user
+agent, dan dua kunjungan dari sambungan dan peramban yang sama menghasilkan dua
+hash yang sama.
+
+Keputusannya tetap. Halaman privasi mengulang kalimat yang lebih kuat itu, dan
+tidak pernah menyebut alamat IP, padahal keputusan 4 memintanya. Halaman itu
+sekarang mengatakan bahwa setiap kunjungan terhitung sebagai kunjungan baru,
+bahwa CMS juga menerima alamat IP dan jenis peramban, dan bahwa CMS dapat
+menyimpannya bersama catatan kunjungan.
 
 ## Bila pemilik lebih memilih Opsi A
 

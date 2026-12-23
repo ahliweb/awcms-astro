@@ -68,7 +68,7 @@ reason** in the pull request, so that nobody has to guess whether it was skipped
 
 | Command | Proves | Leaves to you |
 | --- | --- | --- |
-| `bun run test:a11y` | No violation axe can detect on the pages listed in `e2e/a11y.axe.mjs`, in both themes and every reading preference. The behaviour cases in that file pass too: JavaScript off, heading order, a section with no articles, a control used while scripts still load, a token link without its code | Focus order and whether a label makes sense. Axe does not read the 404 page or the newsletter token pages, and the stand-in cannot serve three token states: accepted, invalid, too many tries |
+| `bun run test:a11y` | No violation axe can detect on the pages listed in `e2e/a11y.axe.mjs`, in both themes and every reading preference. The behaviour cases in that file pass too: JavaScript off, heading order, a section with no articles, a control used while scripts still load, a token link without its code and with each answer it can get | Focus order and whether a label makes sense. The answers to a token link are given by the test, so they show the page, not what `awcms` really sends |
 | `bun test tests/lebar-360.test.mjs` | No fixed width in the CSS breaks a 360 px screen | The rendered page |
 | `bun test tests/katalog-po.test.mjs` | Every key exists in every catalogue | Whether the translation is right |
 | `bun run audit:konten` | In a build: image ratio and format, dead links, assets that metadata promises, key names on screen | Whether the text is true |

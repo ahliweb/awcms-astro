@@ -120,3 +120,15 @@ must not read as though it asks.
 - **A form in the article body.** It would interrupt what somebody is reading
   and would need one layout decision per page type. The footer is on every page
   and interrupts nothing.
+
+## Amendment (2026-12-23: the neutral sentence is said in the language of the page)
+
+§4 renders the sentence `awcms` sends. That sentence is English on every page,
+so a reader of an Indonesian page got an English answer. The catalogue already
+held the same three sentences in every language, for an answer without one.
+
+The pages now always show their own sentence, and `src/lib/newsletter.ts` no
+longer passes on the one it receives. What §4 protects has not changed: one
+sentence for every outcome, so nobody learns from it whether an address or a
+token exists. A catalogue sentence that says more than `awcms` does would undo
+that. No gate reads its meaning, so a reviewer has to.

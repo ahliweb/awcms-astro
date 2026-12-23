@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](0049-a-reader-may-subscribe-and-the-first-write-from-a-strangers-browser.md)
 
-<!-- i18n-source-hash: sha256:8a8971a16bf8ba38694c02caa44f4313ae623e215eeb069a8d6591b2b21d9888 -->
+<!-- i18n-source-hash: sha256:b6f0c2b3e370dc51545fa5b04aba899c794dc8cfa3c875a760ccaa6aeee3c47c -->
 
 # ADR-0049 — Pembaca boleh berlangganan, dan itu TULISAN pertama dari peramban orang asing
 
@@ -134,3 +134,17 @@ tidak boleh terbaca seakan meminta.
 - **Formulir di dalam badan artikel.** Ia akan menyela apa yang sedang dibaca
   seseorang dan menuntut satu keputusan tata letak per jenis halaman. Footer ada
   di setiap halaman dan tidak menyela apa pun.
+
+## Amandemen (2026-12-23: kalimat netral dikatakan dalam bahasa halamannya)
+
+§4 merender kalimat yang dikirim `awcms`. Kalimat itu berbahasa Inggris di setiap
+halaman, jadi pembaca halaman berbahasa Indonesia mendapat jawaban berbahasa
+Inggris. Katalog sudah memuat ketiga kalimat yang sama dalam setiap bahasa, untuk
+jawaban yang tidak membawa kalimat.
+
+Halamannya sekarang selalu menampilkan kalimatnya sendiri, dan
+`src/lib/newsletter.ts` tidak lagi meneruskan kalimat yang diterimanya. Yang
+dilindungi §4 tidak berubah: satu kalimat untuk semua hasil, sehingga tidak ada
+yang tahu darinya apakah sebuah alamat atau token ada. Kalimat katalog yang
+mengatakan lebih banyak daripada `awcms` akan membatalkannya. Tidak ada gerbang
+yang membaca maknanya, jadi peninjau yang harus memeriksanya.

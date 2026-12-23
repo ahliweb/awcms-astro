@@ -34,15 +34,14 @@
  * tidak pernah diberikan seorang manusia. Persetujuan yang dicatat tanpa
  * tindakan manusia bukan persetujuan.
  *
- * ## Jawabannya netral, dan tetap netral di sini
+ * ## The answer is neutral, and stays neutral here
  *
- * `awcms` menjawab kalimat yang sama untuk token yang sah, yang sudah terpakai,
- * dan yang tidak pernah ada. Halaman ini merendernya apa adanya. Membedakannya
- * akan memberi tahu siapa pun yang memegang token tebakan bahwa tebakannya
- * pernah nyata.
+ * `awcms` answers the same sentence for a valid token, a spent one and one that
+ * never existed. This page says one sentence for all three, in its own language.
+ * Telling them apart would tell anyone holding a guessed token that it was once
+ * real.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import DisclaimerNote from '../DisclaimerNote.astro';
 import { asalPencarianSitus, getLocaleFromPath, newsletterAktif } from '../../config/site';
 import { JALUR_BERHENTI, JALUR_KONFIRMASI, PARAM_TOKEN } from '../../lib/newsletter';
 import { t } from '../../lib/po';
@@ -112,8 +111,6 @@ const deskripsi = t(locale, `buletin.${jenis}.deskripsi`);
          terkirim sebelum sebuah situs mematikannya. */
       <p class="token-catatan">{t(locale, 'buletin.takAktif')}</p>
     )}
-
-    <DisclaimerNote variant="general" />
   </section>
 </BaseLayout>
 
@@ -163,7 +160,7 @@ const deskripsi = t(locale, `buletin.${jenis}.deskripsi`);
             // menghasilkan kalimat yang sama, jadi tombolnya tidak boleh
             // mengundang percobaan kedua yang akan mengatakan hal yang sama.
             tombol.hidden = true;
-            status.textContent = hasil.pesan.length > 0 ? hasil.pesan : pesan('diterima');
+            status.textContent = pesan('diterima');
             return;
           }
 

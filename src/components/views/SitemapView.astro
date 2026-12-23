@@ -1,20 +1,25 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../Breadcrumb.astro';
-import { siteConfig, getLocaleFromPath, localePath } from '../../config/site';
+import { articleLang, siteConfig, getLocaleFromPath, localePath, tabTitleKey } from '../../config/site';
 import { getArticles } from '../../lib/content';
 import { t } from '../../lib/po';
 
 const locale = getLocaleFromPath(Astro.url.pathname);
 
-const sections = [] as { title: string; links: { href: string; label: string }[] }[];
+const sections = [] as { title: string; href: string; links: { href: string; label: string; lang?: string }[] }[];
 
 for (const tab of siteConfig.tabs) {
   const links = (await getArticles(tab.slug, locale)).map((item) => ({
     href: localePath(locale, `/${tab.slug}/${item.slug}/`),
     label: item.entry.data.title,
+    lang: articleLang(item.isFallback),
   }));
-  sections.push({ title: t(locale, `home.tab.${tab.slug}.title`), links });
+  sections.push({
+    title: t(locale, tabTitleKey(tab.slug), tab.label),
+    href: localePath(locale, `/${tab.slug}/`),
+    links,
+  });
 }
 
 const breadcrumbItems = [
@@ -32,13 +37,13 @@ const breadcrumbItems = [
   <div class="peta-grid">
     {sections.map((section) => (
       <div>
-        <h2 class="peta-judul">{section.title}</h2>
+        <h2 class="peta-judul"><a href={section.href}>{section.title}</a></h2>
         {section.links.length === 0 ? (
           <p>{t(locale, 'tab.empty')}</p>
         ) : (
           <ul class="peta-daftar">
             {section.links.map((link) => (
-              <li><a href={link.href}>{link.label}</a></li>
+              <li><a href={link.href} lang={link.lang}>{link.label}</a></li>
             ))}
           </ul>
         )}

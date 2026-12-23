@@ -23,5 +23,5 @@ const locale = getLocaleFromPath(Astro.url.pathname);
 <aside class="disclaimer-box" aria-label={t(locale, 'translation.notice.aria')}>
   <strong>{t(locale, 'translation.notice.label')}</strong>
   {t(locale, 'translation.notice.body')}
-  <span lang={localeMeta[defaultLocale].htmlLang}> ({localeMeta[defaultLocale].nama})</span>
+  <span lang={localeMeta[defaultLocale].htmlLang}>({localeMeta[defaultLocale].nama})</span>.
 </aside>

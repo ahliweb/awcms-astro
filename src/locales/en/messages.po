@@ -29,7 +29,7 @@ msgid "lang.switch.label"
 msgstr "Choose a language"
 
 msgid "header.tagline"
-msgstr "Public information you can rely on"
+msgstr "Public guides and information"
 
 msgid "home.title"
 msgstr "Home"
@@ -44,7 +44,7 @@ msgid "home.lead"
 msgstr "Guides, services, and notices in one place — written for ordinary readers, not for specialists."
 
 msgid "home.description"
-msgstr "A public information site built on the awcms-astro template."
+msgstr "Guides, services, and notices for ordinary readers."
 
 msgid "home.cta"
 msgstr "Read this section"
@@ -77,19 +77,16 @@ msgid "home.statistik.artikel"
 msgstr "Articles published"
 
 msgid "home.statistik.diperbarui"
-msgstr "Last reviewed"
+msgstr "Last updated"
 
 msgid "home.sectionTitle"
 msgstr "Sections"
 
 msgid "home.sectionLead"
-msgstr "Each section holds articles that are reviewed on a schedule."
+msgstr "Choose a section to see all its articles."
 
 msgid "home.arsip"
 msgstr "See every article"
-
-msgid "home.articleCount"
-msgstr "articles"
 
 msgid "home.sorotan.badge"
 msgstr "Highlight"
@@ -119,7 +116,7 @@ msgid "home.principles.3.label"
 msgstr "No reader tracking"
 
 msgid "home.principles.3.body"
-msgstr "No third-party scripts, no pixels, no data-collecting forms."
+msgstr "No third-party scripts and no tracking pixels."
 
 msgid "home.tab.panduan.title"
 msgstr "Guides"
@@ -245,7 +242,7 @@ msgid "translation.notice.label"
 msgstr "Not translated yet."
 
 msgid "translation.notice.body"
-msgstr "This language is not available yet; the source-language version is shown."
+msgstr "You are reading the original"
 
 msgid "translation.notice.aria"
 msgstr "Translation notice"
@@ -278,7 +275,7 @@ msgid "share.imageAlt"
 msgstr "Page share card"
 
 msgid "disclaimer.general.label"
-msgstr "Note"
+msgstr "Note:"
 
 msgid "disclaimer.general.aria"
 msgstr "Note"
@@ -287,7 +284,7 @@ msgid "disclaimer.general.body"
 msgstr "This page is written for general readers and is not official advice."
 
 msgid "disclaimer.footer.label"
-msgstr "Disclaimer"
+msgstr "Disclaimer:"
 
 msgid "disclaimer.footer.p1"
 msgstr "This site is independent and is not the official channel of any institution."
@@ -326,7 +323,7 @@ msgid "footer.social.title"
 msgstr "Follow us"
 
 msgid "paginasi.aria"
-msgstr "Archive page navigation"
+msgstr "Pages of this list"
 
 msgid "paginasi.halaman"
 msgstr "Page"
@@ -353,7 +350,7 @@ msgid "arsip.tag.deskripsi"
 msgstr "Every article tagged %s."
 
 msgid "arsip.jumlah"
-msgstr "%s articles"
+msgstr "Articles: %s"
 
 msgid "arsip.category.judul"
 msgstr "Categories"
@@ -368,7 +365,7 @@ msgid "sitemap.pageTitle"
 msgstr "Sitemap"
 
 msgid "sitemap.metaDesc"
-msgstr "Every page on this site."
+msgstr "Every section and article on this site."
 
 msgid "404.h1"
 msgstr "Page not found"
@@ -401,7 +398,10 @@ msgid "cari.lanjut"
 msgstr "Load more"
 
 msgid "cari.noscript"
-msgstr "Search needs JavaScript. Turn it on to use the box, or browse by category and tag instead."
+msgstr "Search needs JavaScript."
+
+msgid "cari.semuaArtikel"
+msgstr "See every article in the sitemap"
 
 msgid "cari.takAktif"
 msgstr "Search is not switched on for this site."
@@ -416,7 +416,7 @@ msgid "cari.status.kosong"
 msgstr "No article matches."
 
 msgid "cari.status.hasil"
-msgstr "%s results shown."
+msgstr "Results shown: %s."
 
 msgid "cari.status.galat"
 msgstr "Search could not run just now. Try again in a moment."
@@ -452,13 +452,13 @@ msgid "privasi.deskripsi"
 msgstr "What this site collects, and what it does not."
 
 msgid "privasi.intro"
-msgstr "This page states what this site actually does, not what is usually written. It is rewritten every time the site is built, so it cannot age more slowly than the code."
+msgstr "This page explains what this site records when you read it, and what it does not."
 
 msgid "privasi.cookie.judul"
 msgstr "Cookies"
 
 msgid "privasi.cookie.isi"
-msgstr "This site sets no cookie to recognise you, and stores no identifier on your device. Your light or dark theme choice is kept in your own browser and is never sent anywhere."
+msgstr "This site sets no cookie to recognise you, and stores no identifier on your device. Your theme and your accessibility settings are kept in your own browser and are never sent anywhere."
 
 msgid "privasi.kunjungan.judul"
 msgstr "Page-view counts"
@@ -470,13 +470,13 @@ msgid "privasi.kunjungan.aktif"
 msgstr "This site counts page views. When a page finishes loading, your browser sends one message carrying the address of the page you opened and, if there is one, the address of the site that linked to it."
 
 msgid "privasi.kunjungan.aktif.butir1"
-msgstr "That message is sent WITHOUT credentials, so no cookie is stored on your device."
+msgstr "No cookie is stored on your device, so every visit counts as a new one."
 
 msgid "privasi.kunjungan.aktif.butir2"
-msgstr "So there is no way to tie two visits to the same person. Every visit is counted as a first visit."
+msgstr "As with every request on the internet, the CMS behind this site also receives your IP address and browser type, and it may store them with the record of the visit."
 
 msgid "privasi.kunjungan.aktif.butir3"
-msgstr "No name, email address, or identifier of your own is sent with it."
+msgstr "Your name and email address are not sent."
 
 msgid "privasi.pencarian.judul"
 msgstr "Search"
@@ -518,7 +518,7 @@ msgid "buletin.terlaluSering"
 msgstr "Too many attempts from this network. Try again in a few minutes."
 
 msgid "buletin.gagal"
-msgstr "The request did not get through. Check your connection and try again."
+msgstr "That did not work. Check your connection, or try again in a few minutes."
 
 msgid "buletin.noscript"
 msgstr "Subscribing needs JavaScript: this page is static, and the sign-up is sent straight from your browser."
@@ -566,13 +566,13 @@ msgid "privasi.buletin.isi"
 msgstr "If you subscribe to the newsletter, your email address is stored in the CMS that publishes this site. It is the only personal data this site ever asks you for, and you type it yourself."
 
 msgid "privasi.buletin.butir1"
-msgstr "A subscription takes effect only after you follow the confirmation link in the email — before that, nothing is recorded as consent."
+msgstr "A subscription takes effect only after you open the confirmation link in the email and press the button. Before that, nothing is recorded as consent."
 
 msgid "privasi.buletin.butir2"
-msgstr "Every issue carries an unsubscribe link that works in one click, with no sign-in and no questions asked."
+msgstr "To leave, open the link in any issue and press the button. No sign-in is needed."
 
 msgid "privasi.buletin.butir3"
-msgstr "Your address is not used for anything else, and is not shared with any third party."
+msgstr "Your address is used only to send you this newsletter. The sending may go through the email service this site uses."
 
 msgid "a11y.button"
 msgstr "Accessibility settings"
