@@ -155,7 +155,7 @@ describe("1.1.1 no emoji as an icon", () => {
     const emoji = /\p{Emoji_Presentation}|\uFE0F/u;
     const found = [...new Bun.Glob("src/{components,layouts}/**/*.astro").scanSync()].flatMap((path) =>
       read(path)
-        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "")
         .split("\n")
         .flatMap((line) => (emoji.test(line) ? [`${path}: ${line.trim().slice(0, 60)}`] : []))
     );

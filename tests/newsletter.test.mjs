@@ -103,15 +103,14 @@ describe("the request awcms actually declared", () => {
 });
 
 describe("the neutral answer, which a consumer must not undo", () => {
-  test("the server's sentence is rendered verbatim", async () => {
+  test("the server's sentence is not passed on: it is English on every page", async () => {
+    // The page says the same neutral sentence from its own catalogue, in the
+    // reader's language (ADR-0049, amendment of 23 December 2026).
     const ambil = ambilTiruan(() =>
-      Response.json({ success: true, data: { message: "Periksa surel Anda." } })
+      Response.json({ success: true, data: { message: "A confirmation email is on its way." } })
     );
 
-    expect(await langgananKirim(ASAL, "a@contoh.test", ambil)).toEqual({
-      keadaan: "diterima",
-      pesan: "Periksa surel Anda."
-    });
+    expect(await langgananKirim(ASAL, "a@contoh.test", ambil)).toEqual({ keadaan: "diterima" });
   });
 
   test("a NEW address and an ALREADY-ACTIVE one are indistinguishable here", async () => {
@@ -138,10 +137,7 @@ describe("the neutral answer, which a consumer must not undo", () => {
   test("a response with no message still reads as accepted, and says nothing extra", async () => {
     const ambil = ambilTiruan(() => Response.json({ success: true, data: {} }));
 
-    expect(await langgananKirim(ASAL, "a@contoh.test", ambil)).toEqual({
-      keadaan: "diterima",
-      pesan: ""
-    });
+    expect(await langgananKirim(ASAL, "a@contoh.test", ambil)).toEqual({ keadaan: "diterima" });
   });
 });
 
