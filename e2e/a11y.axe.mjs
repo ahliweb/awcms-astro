@@ -888,6 +888,16 @@ test.describe("JavaScript off", () => {
     });
   }
 
+  for (const [path, sitemap] of [
+    ["/cari/", "/sitemap/"],
+    ["/en/cari/", "/en/sitemap/"]
+  ]) {
+    test(`the search page leads to every article, ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator(".cari-noscript a")).toHaveAttribute("href", sitemap);
+    });
+  }
+
   // The lead once said "press the button below" on a page whose button is
   // hidden here.
   for (const path of TOKEN_PAGES) {
@@ -982,10 +992,28 @@ for (const path of TOKEN_PAGES) {
       // The state under test: an answer, not the "sending" before it.
       await expect(status).not.toHaveText("Mengirim…");
       await expect(status).not.toBeEmpty();
+      // `awcms` words its answer in English only; the page has its own words.
+      await expect(status).not.toHaveText("Neutral.");
       await expect(button).toBeVisible({ visible: buttonStays });
       await periksa(page);
     });
   }
+}
+
+for (const [path, sentence] of [
+  ["/", "Bila alamat itu bisa didaftarkan, surel konfirmasi sedang dikirim."],
+  ["/en/", "If that address can be subscribed, a confirmation email is on its way."]
+]) {
+  test(`the newsletter form answers in the language of the page, ${path}`, async ({ page }) => {
+    await page.route("**/api/v1/newsletter/subscribe", (route) =>
+      route.fulfill({ json: { success: true, data: { message: "Neutral." }, meta: {} } })
+    );
+    await buka(page, path);
+    const form = page.locator("[data-buletin]");
+    await form.locator("[data-buletin-input]").fill("reader@example.com");
+    await form.locator("[data-buletin-tombol]").click();
+    await expect(form.locator("[data-buletin-status]")).toHaveText(sentence);
+  });
 }
 
 /**

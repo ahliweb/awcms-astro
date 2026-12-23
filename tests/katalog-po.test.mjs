@@ -174,6 +174,13 @@ describe("key yang dibangkitkan konfigurasi", () => {
   });
 });
 
+describe("English text with a number in it", () => {
+  test("never puts the number before a plural, which is wrong for one", () => {
+    const wrong = Object.entries(katalog.en).filter(([, text]) => /%s \w+s\b/.test(text));
+    assert.deepEqual(wrong, []);
+  });
+});
+
 /**
  * The tabs come from `src/config/site.ts`, so a site can add one the catalogue
  * has never heard of. `t()` then answers with the KEY, and the build is green.

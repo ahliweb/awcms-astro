@@ -29,7 +29,6 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../Breadcrumb.astro';
-import DisclaimerNote from '../DisclaimerNote.astro';
 import {
   SEGMEN_CARI,
   asalPencarianSitus,
@@ -138,7 +137,9 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
       </form>
 
       <noscript>
-        <p class="cari-noscript">{t(locale, 'cari.noscript')}</p>
+        <p class="cari-noscript">
+          {t(locale, 'cari.noscript')} <a href={localePath(locale, '/sitemap/')}>{t(locale, 'cari.semuaArtikel')}</a>
+        </p>
       </noscript>
 
       {/* `role="status"` + `aria-live="polite"`: hasil tiba tanpa halaman
@@ -200,10 +201,10 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
        menjelaskannya, bukan kotak yang memanggil ke mana-mana — dan bukan
        halaman yang hilang, karena tautan di kepala situs sudah menunjuk ke
        sini. */
-    <p class="cari-noscript">{t(locale, 'cari.takAktif')}</p>
+    <p class="cari-noscript">
+      {t(locale, 'cari.takAktif')} <a href={localePath(locale, '/sitemap/')}>{t(locale, 'cari.semuaArtikel')}</a>
+    </p>
   )}
-
-  <DisclaimerNote variant="general" />
 </BaseLayout>
 
 <script>

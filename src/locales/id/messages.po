@@ -29,7 +29,7 @@ msgid "lang.switch.label"
 msgstr "Pilih bahasa"
 
 msgid "header.tagline"
-msgstr "Informasi publik yang bisa dipercaya"
+msgstr "Panduan dan informasi publik"
 
 msgid "home.title"
 msgstr "Beranda"
@@ -41,10 +41,10 @@ msgid "home.badge"
 msgstr "Situs informasi"
 
 msgid "home.lead"
-msgstr "Panduan, layanan, dan informasi resmi dalam satu tempat — ditulis untuk pembaca umum, bukan untuk ahli."
+msgstr "Panduan, layanan, dan informasi dalam satu tempat — ditulis untuk pembaca umum, bukan untuk ahli."
 
 msgid "home.description"
-msgstr "Situs informasi publik yang dibangun di atas template awcms-astro."
+msgstr "Panduan, layanan, dan informasi untuk pembaca umum."
 
 msgid "home.cta"
 msgstr "Baca kanal"
@@ -77,19 +77,16 @@ msgid "home.statistik.artikel"
 msgstr "Artikel diterbitkan"
 
 msgid "home.statistik.diperbarui"
-msgstr "Terakhir ditinjau"
+msgstr "Terakhir diperbarui"
 
 msgid "home.sectionTitle"
 msgstr "Kanal informasi"
 
 msgid "home.sectionLead"
-msgstr "Setiap kanal berisi artikel yang ditinjau berkala."
+msgstr "Pilih kanal untuk melihat semua artikelnya."
 
 msgid "home.arsip"
 msgstr "Lihat semua artikel"
-
-msgid "home.articleCount"
-msgstr "artikel"
 
 msgid "home.sorotan.badge"
 msgstr "Sorotan"
@@ -119,7 +116,7 @@ msgid "home.principles.3.label"
 msgstr "Tanpa pelacakan pembaca"
 
 msgid "home.principles.3.body"
-msgstr "Tanpa skrip pihak ketiga, tanpa piksel, tanpa form pengumpul data."
+msgstr "Tanpa skrip pihak ketiga dan tanpa piksel pelacak."
 
 msgid "home.tab.panduan.title"
 msgstr "Panduan"
@@ -245,7 +242,7 @@ msgid "translation.notice.label"
 msgstr "Belum diterjemahkan."
 
 msgid "translation.notice.body"
-msgstr "Versi bahasa ini belum tersedia; yang ditampilkan adalah versi bahasa sumber."
+msgstr "Anda membaca versi aslinya"
 
 msgid "translation.notice.aria"
 msgstr "Penanda terjemahan"
@@ -278,7 +275,7 @@ msgid "share.imageAlt"
 msgstr "Kartu berbagi halaman"
 
 msgid "disclaimer.general.label"
-msgstr "Catatan"
+msgstr "Catatan:"
 
 msgid "disclaimer.general.aria"
 msgstr "Catatan"
@@ -287,7 +284,7 @@ msgid "disclaimer.general.body"
 msgstr "Informasi di halaman ini disusun untuk pembaca umum dan bukan nasihat resmi."
 
 msgid "disclaimer.footer.label"
-msgstr "Penafian"
+msgstr "Penafian:"
 
 msgid "disclaimer.footer.p1"
 msgstr "Situs ini berdiri independen dan bukan kanal resmi instansi mana pun."
@@ -311,7 +308,7 @@ msgid "footer.sitemap"
 msgstr "Peta situs"
 
 msgid "footer.copyright"
-msgstr "Seluruh hak cipta."
+msgstr "Hak cipta dilindungi undang-undang."
 
 msgid "footer.contact.title"
 msgstr "Kontak"
@@ -326,7 +323,7 @@ msgid "footer.social.title"
 msgstr "Ikuti kami"
 
 msgid "paginasi.aria"
-msgstr "Navigasi halaman arsip"
+msgstr "Halaman daftar ini"
 
 msgid "paginasi.halaman"
 msgstr "Halaman"
@@ -401,7 +398,10 @@ msgid "cari.lanjut"
 msgstr "Muat lebih banyak"
 
 msgid "cari.noscript"
-msgstr "Pencarian membutuhkan JavaScript. Aktifkan JavaScript untuk memakainya, atau telusuri lewat kategori dan tag."
+msgstr "Pencarian membutuhkan JavaScript."
+
+msgid "cari.semuaArtikel"
+msgstr "Lihat semua artikel di peta situs"
 
 msgid "cari.takAktif"
 msgstr "Pencarian belum aktif di situs ini."
@@ -452,13 +452,13 @@ msgid "privasi.deskripsi"
 msgstr "Apa yang situs ini kumpulkan, dan apa yang tidak."
 
 msgid "privasi.intro"
-msgstr "Halaman ini menyatakan apa yang benar-benar dilakukan situs ini, bukan apa yang lazim ditulis. Isinya ditulis ulang setiap kali situs dibangun, sehingga ia tidak bisa menua lebih lambat daripada kodenya."
+msgstr "Halaman ini menjelaskan apa yang dicatat situs ini saat Anda membacanya, dan apa yang tidak."
 
 msgid "privasi.cookie.judul"
 msgstr "Cookie"
 
 msgid "privasi.cookie.isi"
-msgstr "Situs ini tidak memasang cookie apa pun untuk mengenali Anda, dan tidak menyimpan pengenal apa pun di perangkat Anda. Pilihan tema terang atau gelap disimpan di peramban Anda sendiri dan tidak pernah dikirim ke mana pun."
+msgstr "Situs ini tidak memasang cookie apa pun untuk mengenali Anda, dan tidak menyimpan pengenal apa pun di perangkat Anda. Pilihan tema dan pengaturan aksesibilitas disimpan di peramban Anda sendiri dan tidak pernah dikirim ke mana pun."
 
 msgid "privasi.kunjungan.judul"
 msgstr "Hitungan kunjungan"
@@ -470,13 +470,13 @@ msgid "privasi.kunjungan.aktif"
 msgstr "Situs ini menghitung kunjungan halaman. Saat sebuah halaman selesai dimuat, peramban Anda mengirim satu pesan berisi alamat halaman yang dibuka dan, bila ada, alamat situs yang menautkannya."
 
 msgid "privasi.kunjungan.aktif.butir1"
-msgstr "Pesan itu dikirim TANPA kredensial, sehingga tidak ada cookie yang tersimpan di perangkat Anda."
+msgstr "Tidak ada cookie yang disimpan di perangkat Anda, jadi setiap kunjungan terhitung sebagai kunjungan baru."
 
 msgid "privasi.kunjungan.aktif.butir2"
-msgstr "Karena itu tidak ada cara mengaitkan dua kunjungan dengan orang yang sama. Setiap kunjungan terhitung sebagai kunjungan pertama."
+msgstr "Seperti pada setiap permintaan di internet, alamat IP dan jenis peramban Anda ikut diterima CMS situs ini, dan CMS dapat menyimpannya bersama catatan kunjungan."
 
 msgid "privasi.kunjungan.aktif.butir3"
-msgstr "Tidak ada nama, alamat surel, maupun pengenal yang Anda pilih sendiri yang ikut dikirim."
+msgstr "Nama dan alamat surel Anda tidak ikut dikirim."
 
 msgid "privasi.pencarian.judul"
 msgstr "Pencarian"
@@ -518,7 +518,7 @@ msgid "buletin.terlaluSering"
 msgstr "Terlalu banyak percobaan dari jaringan ini. Coba lagi beberapa menit lagi."
 
 msgid "buletin.gagal"
-msgstr "Kiriman tidak sampai. Periksa koneksi Anda lalu coba lagi."
+msgstr "Belum berhasil. Periksa koneksi Anda, atau coba lagi beberapa menit lagi."
 
 msgid "buletin.noscript"
 msgstr "Berlangganan membutuhkan JavaScript, karena halaman ini statis dan pendaftarannya dikirim langsung dari peramban Anda."
@@ -566,13 +566,13 @@ msgid "privasi.buletin.isi"
 msgstr "Bila Anda mendaftar buletin, alamat surel Anda disimpan di CMS yang menerbitkan situs ini. Itu satu-satunya data pribadi yang pernah diminta situs ini dari Anda, dan Anda yang mengetikkannya sendiri."
 
 msgid "privasi.buletin.butir1"
-msgstr "Pendaftaran baru berlaku setelah Anda menekan tautan konfirmasi di surel — sebelum itu, tidak ada yang tercatat sebagai persetujuan."
+msgstr "Pendaftaran baru berlaku setelah Anda membuka tautan konfirmasi di surel dan menekan tombolnya. Sebelum itu, tidak ada yang tercatat sebagai persetujuan."
 
 msgid "privasi.buletin.butir2"
-msgstr "Setiap kiriman memuat tautan berhenti berlangganan yang bekerja dengan satu klik, tanpa masuk akun dan tanpa pertanyaan apa pun."
+msgstr "Untuk berhenti, buka tautannya di kiriman mana pun, lalu tekan tombolnya. Anda tidak perlu masuk akun."
 
 msgid "privasi.buletin.butir3"
-msgstr "Alamat Anda tidak dipakai untuk hal lain, dan tidak dibagikan ke pihak ketiga mana pun."
+msgstr "Alamat Anda hanya dipakai untuk mengirim buletin ini. Pengirimannya dapat melalui penyedia layanan surel yang dipakai situs ini."
 
 msgid "a11y.button"
 msgstr "Pengaturan aksesibilitas"
@@ -584,7 +584,7 @@ msgid "a11y.eyebrow"
 msgstr "Ramah baca"
 
 msgid "a11y.title"
-msgstr "Pengaturan Aksesibilitas"
+msgstr "Pengaturan aksesibilitas"
 
 msgid "a11y.description"
 msgstr "Sesuaikan tampilan agar nyaman dibaca."

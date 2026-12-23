@@ -168,6 +168,19 @@ stricter than it is.
 **3. The surface list goes from nine to ten.** `/api/v1/analytics/collect` is
 frozen in `awcms`'s consumer contract like the rest.
 
+## Amendment — 23 December 2026: two views can share an address
+
+Option B says that no request can be tied to any other. That holds for this
+site, which sends no identifier and stores none on the reader's device. It does
+not hold for the rows `awcms` writes: the table above lists a salted hash of the
+IP address and of the user agent, and two views from the same connection and
+browser give the same two hashes.
+
+The decision stands. The privacy page had repeated the stronger sentence, and it
+never named the IP address, although decision 4 asks for it. The page now says
+that every visit counts as a new one, that the CMS also receives the IP address
+and browser type, and that it may store them with the record of the visit.
+
 ## If the owner prefers Option A instead
 
 It is a defensible choice and this document is not written to foreclose it, so
