@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](ui-ux-design-system.md)
 
-<!-- i18n-source-hash: sha256:20a4c17646e7cc29f7c6e0e3b4852aad8860c87558b02c5e2b405940089923f0 -->
+<!-- i18n-source-hash: sha256:ca012338db726365bd81bd8f5bf0a1c9d22df606b946442c76801107bd331d01 -->
 
 # awcms-astro — Design System
 
@@ -100,7 +100,7 @@ Token berikut **belum ada** di repo ini. Bukan kelalaian — situs informasi sta
 | `--z-*` | Lapis dialog, drawer, toast | Saat ada overlay |
 | `--motion-*`, `--ease-*` | Durasi dan easing | Saat ada transisi bertoken |
 
-> **Peringatan kontras.** AWCMS mencatat bahwa token warna polos dengan teks putih di atasnya hanya mencapai 3,19–3,76∶1 pada sebagian kombinasi — di bawah AA. Karena itu keluarga menyediakan varian `-strong`. Aksen di sini tidak lebih baik: teks putih di atas `--accent-primary` mencapai 4,10∶1 di tema terang dan 2,14∶1 di tema gelap. Fill solid yang memuat teks memakai `--accent-hover`, dengan `--bg-primary` untuk teksnya: 5,67∶1 di tema terang, 11,65∶1 di tema gelap. Tombol preferensi baca dibuat begitu. Teks di atas permukaan ada di §Aksesibilitas.
+> **Peringatan kontras.** AWCMS mencatat bahwa token warna polos dengan teks putih di atasnya hanya mencapai 3,19–3,76∶1 pada sebagian kombinasi — di bawah AA. Karena itu keluarga menyediakan varian `-strong`. Aksen di sini tidak lebih baik: teks putih di atas `--accent-primary` mencapai 4,10∶1 di tema terang dan 2,14∶1 di tema gelap. Fill solid yang memuat teks memakai `--accent-hover`, dengan `--bg-primary` untuk teksnya: 5,67∶1 di tema terang, 11,65∶1 di tema gelap. Tombol preferensi baca, tautan lompat, ajakan artikel sorotan, dan tombol salin tautan dibuat begitu. Tombol berbagi memakai warna merek kanalnya, dengan teks yang terbaca di atasnya (`--share-text`): gelap di hijau WhatsApp (9,00∶1) dan biru Telegram (6,45∶1), putih di biru Facebook (4,82∶1) dan di hitam X. Teks di atas permukaan ada di §Aksesibilitas.
 
 ### Theming
 
@@ -232,7 +232,11 @@ Targetnya **WCAG 2.2 AA** untuk permukaan publik dan untuk setiap permukaan TERA
 
 Sampai tanggal itu tujuh aturan menulis teks dengan `--accent-primary`, dan gerbang peramban tetap hijau. Sebagian teksnya berada di bawah kilau kartu yang bergerak, tempat axe tidak bisa menilai kontras. Sisanya muncul di keadaan yang tidak pernah dibuka gerbang, misalnya kontrol di bawah kursor atau menu bahasa yang terbuka. Sekarang sebuah uji unit menolak `--accent-primary` sebagai warna teks, dan `bun run test:a11y` membaca setiap halamannya sekali lagi tanpa gerakan.
 
-**Masih di bawah 4,5∶1.** Selagi kontrolnya difokus, di bawah kursor, atau baru dipakai: teks putih di atas fill aksen atau warna merek (tautan lompat, ajakan artikel sorotan di beranda, tombol berbagi; 1,98 sampai 4,23∶1), dan di tema terang pesan "Tautan disalin" (3,77∶1) serta kolom sumber di tabel biaya (4,34∶1). Tanpa disentuh: tanggal artikel pertama di panel "Terbaru" di beranda, 4,39∶1 di ujungnya pada jendela selebar 1024px, di atas rona biru di belakang panel. Semua teks di banner itu tidak bisa diputuskan axe karena hiasan di belakangnya, jadi yang ini dibaca dari piksel tangkapan layar.
+**Teks juga dibaca selagi halaman dipakai**, karena kontrol berubah warna saat difokus keyboard dan saat di bawah kursor. Di kedua tema, `bun run test:a11y` melakukan keduanya pada setiap jenis kontrol di beranda, indeks kanal, artikel, dan hasil pencarian, serta di menu bahasa dan panel preferensi baca yang terbuka. Ia juga membaca satu baris tabel biaya di bawah kursor, dan pesan setelah tautan disalin.
+
+**Teks di banner beranda dibaca dari piksel.** Teks itu berada di atas gradien, kisi, dan rona cahaya, dan axe menyebut teks seperti itu tidak bisa diputuskan, yang bukan pelanggaran. Gerbang menghilangkan hurufnya lalu membandingkan warna teks dengan piksel paling tidak menguntungkan di belakangnya, pada empat lebar jendela, tanpa disentuh dan selagi dipakai. Panel "Terbaru" berada di bagian rona yang paling terang, jadi ia mendapat lapisan gelap: di bawah lapisan terang yang dipakai sampai 23 Desember 2026, sebuah tanggal bisa turun sampai 2,88∶1. Sebuah uji unit menghitung kontras terendahnya dari CSS, berapa pun lebar layar, jumlah artikel, atau panjang nama kanalnya.
+
+Di luar banner, axe juga tidak bisa memutuskan panah yang berdiri sendiri dan angka satu karakter, dan tidak ada bagian lain gerbang yang membacanya.
 
 ### Preferensi baca
 

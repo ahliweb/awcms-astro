@@ -98,7 +98,7 @@ The following tokens **do not exist** in this repo. Not an oversight — a stati
 | `--z-*` | Dialog, drawer, and toast layers | When there are overlays |
 | `--motion-*`, `--ease-*` | Durations and easings | When there are tokenised transitions |
 
-> **A contrast warning.** AWCMS records that plain colour tokens with white text on them reach only 3.19–3.76∶1 in some combinations — below AA. That is why the family provides `-strong` variants. The accent here is no better: white text on `--accent-primary` reaches 4.10∶1 in the light theme and 2.14∶1 in the dark one. A solid fill that carries text takes `--accent-hover`, with `--bg-primary` for the text: 5.67∶1 in the light theme, 11.65∶1 in the dark one. The reading-preferences button is built that way. Text on a surface is in §Accessibility.
+> **A contrast warning.** AWCMS records that plain colour tokens with white text on them reach only 3.19–3.76∶1 in some combinations — below AA. That is why the family provides `-strong` variants. The accent here is no better: white text on `--accent-primary` reaches 4.10∶1 in the light theme and 2.14∶1 in the dark one. A solid fill that carries text takes `--accent-hover`, with `--bg-primary` for the text: 5.67∶1 in the light theme, 11.65∶1 in the dark one. The reading-preferences button, the skip link, the highlighted call to action and the copy-link button are built that way. A sharing button takes the brand colour of its channel, and the text that can be read on it (`--share-text`): dark on the WhatsApp green (9.00∶1) and the Telegram blue (6.45∶1), white on the Facebook blue (4.82∶1) and on the black of X. Text on a surface is in §Accessibility.
 
 ### Theming
 
@@ -230,7 +230,11 @@ The target is **WCAG 2.2 AA** for public surfaces and for any AUTHENTICATED surf
 
 Until that date seven rules drew text in `--accent-primary`, and the browser gate was green. Some of that text sat under a card's moving sheen, where axe cannot judge contrast. The rest appeared in states the gate never opened, such as a control under the pointer or the open language menu. Now a unit test refuses `--accent-primary` as a text colour, and `bun run test:a11y` reads each of its pages a second time without motion.
 
-**Still below 4.5∶1.** While a control is focused, under the pointer or just used: white text on an accent or brand fill (the skip link, the highlighted call to action on the home page, the share buttons; 1.98 to 4.23∶1), and in the light theme the "Link copied" message (3.77∶1) and the source column of the fee table (4.34∶1). At rest: the date of the first article in the home page's "latest" panel, 4.39∶1 at its end in a 1024px window, over the blue glow behind the panel. axe leaves all text on that banner undecided because of the decoration behind it, so this one was read from the pixels of a screenshot.
+**Text is also read while the page is used**, because a control changes colour with keyboard focus and under the pointer. In both themes, `bun run test:a11y` does both to every kind of control on the home page, a section index, an article and the search results, and in the open language menu and reading-preferences panel. It also reads a row of the fee table under the pointer, and the message after a link is copied.
+
+**Text on the home page banner is read from pixels.** It stands on a gradient, a grid and a glow, and axe calls such text undecided, which is not a violation. The gate takes the letters away and compares the colour of the text with the least favourable pixel they stood on, at four window widths, at rest and in use. The "latest" panel stands on the brightest part of the glow, so it has a dark veil: under the light veil it had until 23 December 2026, a date could fall to 2.88∶1. A unit test works out the lowest contrast from the CSS, whatever the width, the number of articles or the length of a section name.
+
+Outside the banner, axe also leaves a lone arrow and a one-character number undecided, and nothing else in the gate reads those.
 
 ### Reading preferences
 
