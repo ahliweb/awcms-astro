@@ -421,7 +421,7 @@ msgstr "%s hasil ditampilkan."
 msgid "cari.status.galat"
 msgstr "Pencarian tidak bisa dijalankan saat ini. Coba lagi sebentar lagi."
 
-msgid "cari.hasil.judul"
+msgid "cari.results.heading"
 msgstr "Hasil"
 
 msgid "cari.facet.type"
