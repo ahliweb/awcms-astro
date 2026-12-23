@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](ui-ux-design-system.md)
 
-<!-- i18n-source-hash: sha256:20a4c17646e7cc29f7c6e0e3b4852aad8860c87558b02c5e2b405940089923f0 -->
+<!-- i18n-source-hash: sha256:5f943e14d835ad974bd783277593bae0e84a36e06b21d76b2caac74e1a0e56ab -->
 
 # awcms-astro — Design System
 
@@ -100,7 +100,7 @@ Token berikut **belum ada** di repo ini. Bukan kelalaian — situs informasi sta
 | `--z-*` | Lapis dialog, drawer, toast | Saat ada overlay |
 | `--motion-*`, `--ease-*` | Durasi dan easing | Saat ada transisi bertoken |
 
-> **Peringatan kontras.** AWCMS mencatat bahwa token warna polos dengan teks putih di atasnya hanya mencapai 3,19–3,76∶1 pada sebagian kombinasi — di bawah AA. Karena itu keluarga menyediakan varian `-strong`. Aksen di sini tidak lebih baik: teks putih di atas `--accent-primary` mencapai 4,10∶1 di tema terang dan 2,14∶1 di tema gelap. Fill solid yang memuat teks memakai `--accent-hover`, dengan `--bg-primary` untuk teksnya: 5,67∶1 di tema terang, 11,65∶1 di tema gelap. Tombol preferensi baca dibuat begitu. Teks di atas permukaan ada di §Aksesibilitas.
+> **Peringatan kontras.** AWCMS mencatat bahwa token warna polos dengan teks putih di atasnya hanya mencapai 3,19–3,76∶1 pada sebagian kombinasi — di bawah AA. Karena itu keluarga menyediakan varian `-strong`. Aksen di sini tidak lebih baik: teks putih di atas `--accent-primary` mencapai 4,10∶1 di tema terang dan 2,14∶1 di tema gelap. Fill solid yang memuat teks memakai `--accent-hover`, dengan `--bg-primary` untuk teksnya: 5,67∶1 di tema terang, 11,65∶1 di tema gelap. Tombol preferensi baca, tautan lompat, ajakan artikel sorotan, dan tombol salin tautan dibuat begitu. Tombol berbagi memakai warna merek kanalnya, dengan teks yang terbaca di atasnya (`--share-text`): gelap di hijau WhatsApp (9,00∶1) dan biru Telegram (6,45∶1), putih di biru Facebook (4,82∶1) dan di hitam X. Teks di atas permukaan ada di §Aksesibilitas.
 
 ### Theming
 
@@ -217,7 +217,7 @@ Gerbang yang sama lalu mencatat apa yang masih salah dan tidak diperbaiki di sin
 - Tabel memakai `th` dengan `scope` benar.
 - `prefers-reduced-motion: reduce` dihormati, dan pembaca juga bisa mematikan (atau menyalakan kembali) gerakan di panel preferensi baca.
 - Badan konten yang jatuh ke locale default membawa atribut `lang` yang benar, supaya pembaca layar melafalkannya dengan aturan yang tepat.
-- Tidak ada judul yang berada lebih dari satu tingkat di bawah judul sebelumnya. Judul seksi di peta situs, dan judul kartu di indeks seksi, arsip taksonomi, dan halaman 404, adalah `h2` tepat di bawah `h1` halaman; di beranda, judul kartu adalah `h3` di bawah `h2` seksinya. Kelas menentukan tampilan dan tag menentukan tingkat, jadi judul kartu tampak sama di kedua tingkat. `bun run test:a11y` memeriksa urutan itu di setiap jenis halaman yang didaftarnya dan di halaman 404. Di halaman pencarian, judul hasil adalah `h3` setelah `h2` grup facet: tidak ada tingkat yang terlewat, tetapi menurut tingkatnya hasil terbaca sebagai bagian dari grup facet terakhir.
+- Tidak ada judul yang berada lebih dari satu tingkat di bawah judul sebelumnya. Judul seksi di peta situs, dan judul kartu di indeks seksi, arsip taksonomi, dan halaman 404, adalah `h2` tepat di bawah `h1` halaman; di beranda, judul kartu adalah `h3` di bawah `h2` seksinya. Kelas menentukan tampilan dan tag menentukan tingkat, jadi judul kartu tampak sama di kedua tingkat. `bun run test:a11y` memeriksa urutan itu di setiap jenis halaman yang didaftarnya dan di halaman 404. Di halaman pencarian setiap kelompok filter punya `h2`, jadi hasilnya punya `h2` sendiri ("Hasil"), yang hanya tampil selama ada hasil. Tanpa judul itu tidak ada tingkat yang terlewat, tetapi hasilnya tetap terbaca sebagai bagian dari kelompok filter terakhir.
 
 Targetnya **WCAG 2.2 AA** untuk permukaan publik dan untuk setiap permukaan TERAUTENTIKASI bila ia kelak ada (halaman publik sebelumnya 2.1 AA, sampai 19 November 2026, issue #179) — bukan hanya portal marketplace ([ADR-0014](../adr/0014-rendering-campuran-dan-bff-portal.md)), melainkan juga permukaan admin USER yang sebuah situs nyatakan lewat `permukaanAdmin` ([ADR-0034](../adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.md)). Keduanya membawa kontrol, formulir, dan fokus yang berpindah, itulah sebabnya kriteria 2.2 di bawah paling penting di sana. Dua kriteria 2.2 yang paling mungkin menggigit lebih dulu di antarmuka mana pun yang membawa kontrol adalah **2.4.11 Focus Not Obscured** dan **2.5.8 Target Size (Minimum)**. Keduanya dipenuhi di halaman publik. Yang kedua terukur di atas. Yang pertama diuji di peramban: `bun run test:a11y` menelusuri empat jenis halaman dengan keyboard, maju dan mundur, di layar lebar dan di ponsel, dan gagal bila sebuah kontrol yang sedang fokus tertutup seluruhnya. Dua hal yang bisa menutupnya: masthead (§Bingkai halaman) dan tombol preferensi baca, yang tetap di inline-start bawah setiap halaman (§Preferensi baca). Kriterianya membolehkan sebuah kontrol tertutup sebagian, dan di dekat tombol itu hal tersebut masih bisa terjadi.
 
@@ -232,7 +232,11 @@ Targetnya **WCAG 2.2 AA** untuk permukaan publik dan untuk setiap permukaan TERA
 
 Sampai tanggal itu tujuh aturan menulis teks dengan `--accent-primary`, dan gerbang peramban tetap hijau. Sebagian teksnya berada di bawah kilau kartu yang bergerak, tempat axe tidak bisa menilai kontras. Sisanya muncul di keadaan yang tidak pernah dibuka gerbang, misalnya kontrol di bawah kursor atau menu bahasa yang terbuka. Sekarang sebuah uji unit menolak `--accent-primary` sebagai warna teks, dan `bun run test:a11y` membaca setiap halamannya sekali lagi tanpa gerakan.
 
-**Masih di bawah 4,5∶1.** Selagi kontrolnya difokus, di bawah kursor, atau baru dipakai: teks putih di atas fill aksen atau warna merek (tautan lompat, ajakan artikel sorotan di beranda, tombol berbagi; 1,98 sampai 4,23∶1), dan di tema terang pesan "Tautan disalin" (3,77∶1) serta kolom sumber di tabel biaya (4,34∶1). Tanpa disentuh: tanggal artikel pertama di panel "Terbaru" di beranda, 4,39∶1 di ujungnya pada jendela selebar 1024px, di atas rona biru di belakang panel. Semua teks di banner itu tidak bisa diputuskan axe karena hiasan di belakangnya, jadi yang ini dibaca dari piksel tangkapan layar.
+**Teks juga dibaca selagi halaman dipakai**, karena kontrol berubah warna saat difokus keyboard dan saat di bawah kursor. Di kedua tema, `bun run test:a11y` melakukan keduanya pada setiap jenis kontrol di beranda, indeks kanal, artikel, dan hasil pencarian, serta di menu bahasa dan panel preferensi baca yang terbuka. Ia juga membaca satu baris tabel biaya di bawah kursor, dan pesan setelah tautan disalin.
+
+**Teks di banner beranda dibaca dari piksel.** Teks itu berada di atas gradien, kisi, dan rona cahaya, dan axe menyebut teks seperti itu tidak bisa diputuskan, yang bukan pelanggaran. Gerbang menghilangkan hurufnya lalu membandingkan warna teks dengan piksel paling tidak menguntungkan di belakangnya, pada empat lebar jendela, tanpa disentuh dan selagi dipakai. Panel "Terbaru" berada di bagian rona yang paling terang, jadi ia mendapat lapisan gelap: di bawah lapisan terang yang dipakai sampai 23 Desember 2026, sebuah tanggal bisa turun sampai 2,88∶1. Sebuah uji unit menghitung kontras terendahnya dari CSS, berapa pun lebar layar, jumlah artikel, atau panjang nama kanalnya.
+
+Di luar banner, axe juga tidak bisa memutuskan panah yang berdiri sendiri dan angka satu karakter, dan tidak ada bagian lain gerbang yang membacanya.
 
 ### Preferensi baca
 

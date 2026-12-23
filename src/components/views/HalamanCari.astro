@@ -148,6 +148,9 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
 
       <div class="cari-facet" data-cari-facet></div>
 
+      {/* Without a heading of their own the results read as part of the last
+          filter group, whose title is an `h2` as well. */}
+      <h2 class="results-heading" data-results-heading hidden>{t(locale, 'cari.results.heading')}</h2>
       <div class="cari-hasil" data-cari-hasil></div>
 
       <div class="cari-lanjut">
@@ -231,6 +234,7 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
     const status = wadah.querySelector<HTMLElement>('[data-cari-status]')!;
     const wadahFacet = wadah.querySelector<HTMLElement>('[data-cari-facet]')!;
     const wadahHasil = wadah.querySelector<HTMLElement>('[data-cari-hasil]')!;
+    const resultsHeading = wadah.querySelector<HTMLElement>('[data-results-heading]')!;
     const tombolLanjut = wadah.querySelector<HTMLButtonElement>('[data-cari-lanjut]')!;
 
     const tplHasil = wadah.querySelector<HTMLTemplateElement>('[data-tpl-hasil]')!;
@@ -317,6 +321,8 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
 
         wadahHasil.append(frag);
       }
+
+      resultsHeading.hidden = wadahHasil.childElementCount === 0;
     }
 
     function renderFacet(facets: HasilPencarian['facets']): void {
@@ -378,7 +384,7 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
 
     async function cari(tambah: boolean): Promise<void> {
       if (!filter.kueri) {
-        bersihkan(wadahHasil);
+        renderHasil([], false);
         bersihkan(wadahFacet);
         tombolLanjut.hidden = true;
         status.textContent = teks('teksMulai');
@@ -531,6 +537,11 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+
+  .results-heading {
+    font-size: 1.25rem;
+    margin: 1.5rem 0 0.25rem;
   }
 
   .cari-chip-jumlah {
