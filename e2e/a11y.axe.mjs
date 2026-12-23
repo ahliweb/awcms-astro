@@ -711,6 +711,26 @@ test.describe("JavaScript off", () => {
     });
   }
 
+  // The black of X is as good as invisible on a dark page.
+  test("a dark device gets the light X button under the pointer", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    await page.goto("/panduan/paspor/");
+    const button = page.locator(".share-x");
+    await button.hover();
+
+    const [onDevice, inDarkTheme] = await button.evaluate(async (link) => {
+      const colors = async () => {
+        await Promise.all(link.getAnimations().map((animation) => animation.finished));
+        const { backgroundColor, borderColor, color } = getComputedStyle(link);
+        return { backgroundColor, borderColor, color };
+      };
+      const onDevice = await colors();
+      document.documentElement.setAttribute("data-theme", "dark");
+      return [onDevice, await colors()];
+    });
+    expect(onDevice).toEqual(inDarkTheme);
+  });
+
   // Both pages are one component. Its note once said "subscribing" on the page
   // a reader opens to stop the newsletter.
   for (const [path, note] of [
