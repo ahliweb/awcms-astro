@@ -489,7 +489,6 @@ p {
 @media (max-width: 720px) {
   .tab-nav-container {
     order: 1;
-    flex-basis: 100%;
   }
 }
 
@@ -556,16 +555,9 @@ p {
  * yang dibutuhkannya.
  */
 .cari-tautan {
-  gap: 0.5rem;
   min-height: 2.5rem;
-  padding: 0 0.85rem;
-  border-radius: var(--radius-md);
-  background: var(--bg-subtle);
-  color: var(--text-muted);
-  font-weight: 500;
 }
 
-.cari-tautan:hover,
 .cari-tautan:focus-visible {
   color: var(--accent-hover);
 }
@@ -1569,7 +1561,7 @@ footer .buletin-tombol:focus-visible {
  * takes the site's own accent pair. */
 .share-whatsapp { --share-color: #25d366; --share-text: #0f172a; }
 .share-facebook { --share-color: #0866ff; --share-text: #ffffff; }
-.share-x { --share-color: #000000; --share-text: #ffffff; }
+.share-x { --share-color: var(--text-primary); --share-text: var(--bg-primary); }
 .share-telegram { --share-color: #26a5e4; --share-text: #0f172a; }
 
 .share-btn:hover,
@@ -1577,14 +1569,6 @@ footer .buletin-tombol:focus-visible {
   background: var(--share-color, var(--accent-hover));
   border-color: var(--share-color, var(--accent-hover));
   color: var(--share-text, var(--bg-primary));
-}
-
-/* Ikon X berlatar hitam pekat; pada tema gelap kontrasnya hilang. */
-:root[data-theme='dark'] .share-x:hover,
-:root[data-theme='dark'] .share-x:focus-visible {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: #000000;
 }
 
 .share-status {
