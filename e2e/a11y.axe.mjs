@@ -208,6 +208,206 @@ for (const theme of ["light", "dark"]) {
   });
 }
 
+/** What axe finds too low in contrast inside `selector`, as it looks right now. */
+async function tooLow(page, selector) {
+  const { violations } = await new AxeBuilder({ page }).include(selector).withRules(["color-contrast"]).analyze();
+  return violations.flatMap((violation) => violation.nodes).map((node) => node.any[0]?.data?.contrastRatio);
+}
+
+/**
+ * Marks one control of every kind inside `scope`: same tag, classes, text colour
+ * and ground at rest. The colours it takes in use follow from those.
+ */
+const markKinds = (page, scope) =>
+  page.locator(scope).evaluate((root) => {
+    const ground = (element) => {
+      for (let e = element; e; e = e.parentElement) {
+        const color = getComputedStyle(e).backgroundColor;
+        if (color !== "rgba(0, 0, 0, 0)") return color;
+      }
+      return "none";
+    };
+    const kinds = new Map();
+    for (const control of root.querySelectorAll("a[href], button, summary, input, select, textarea, [tabindex='0']")) {
+      if (!control.checkVisibility({ visibilityProperty: true })) continue;
+      const classes = [...control.classList].filter((name) => !name.startsWith("astro-"));
+      const name = [control.tagName.toLowerCase(), ...classes].join(".");
+      const key = [name, getComputedStyle(control).color, ground(control)].join("|");
+      if (kinds.has(key)) continue;
+      control.setAttribute("data-kind", String(kinds.size));
+      kinds.set(key, {
+        selector: `[data-kind="${kinds.size}"]`,
+        name,
+        // The skip link is above the page until it has focus: no pointer reaches it.
+        reachable: control.getBoundingClientRect().bottom + window.scrollY > 0
+      });
+    }
+    return [...kinds.values()];
+  });
+
+/** Calls `look` with every kind of control in `scope`, focused first and then under the pointer. */
+async function useEveryKind(page, scope, look) {
+  for (const { selector, name, reachable } of await markKinds(page, scope)) {
+    const control = page.locator(selector);
+    // A key press first: that is what makes the browser show keyboard focus.
+    await page.keyboard.press("Shift");
+    await control.focus();
+    expect(await control.evaluate((element) => element.matches(":focus-visible")), name).toBe(true);
+    await look(selector, `${name} with focus`);
+    await control.blur();
+
+    if (!reachable) continue;
+    await control.hover();
+    await look(selector, `${name} under the pointer`);
+    await page.mouse.move(0, 0);
+  }
+}
+
+/**
+ * Controls change colour with keyboard focus and under the pointer, and the
+ * cases above read a page that nobody is using. The header and the footer are
+ * the same on every page, so only the home page checks them.
+ */
+for (const theme of ["light", "dark"]) {
+  test.describe(`text stays readable while the page is used, ${theme}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+    });
+
+    for (const [name, path, scope, opener] of [
+      ["home page", "/", "body"],
+      ["language menu", "/", ".lang-switcher-menu", ".lang-switcher summary"],
+      ["reading preferences", "/", "[data-a11y-panel]", "[data-a11y-button]"],
+      ["section index", "/panduan/", "main"],
+      ["article", "/panduan/paspor/", "main"],
+      ["search results", "/cari/?q=paspor", "main"]
+    ]) {
+      test(`every kind of control, ${name}`, async ({ page }) => {
+        await buka(page, path, { tema: theme });
+        if (opener) await page.locator(opener).click();
+
+        const offenders = [];
+        await useEveryKind(page, scope, async (selector, state) => {
+          for (const ratio of await tooLow(page, selector)) offenders.push(`${state}: ${ratio}`);
+        });
+        expect(offenders).toEqual([]);
+      });
+    }
+
+    test("a row of the fee table under the pointer", async ({ page }) => {
+      await buka(page, "/panduan/paspor/", { tema: theme });
+      const row = page.locator(".data-table tbody tr").first();
+      const ground = () => row.evaluate((element) => getComputedStyle(element).backgroundColor);
+
+      const atRest = await ground();
+      await row.hover();
+      // The state under test: the row has taken its hover ground.
+      await expect.poll(ground).not.toBe(atRest);
+      expect(await tooLow(page, ".data-table tbody tr:first-child")).toEqual([]);
+    });
+
+    test("the message after the link is copied", async ({ page, context, baseURL }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
+      await buka(page, "/panduan/paspor/", { tema: theme });
+      await page.locator("[data-share-copy]").click();
+
+      const message = page.locator("[data-share-status]");
+      await expect(message).not.toBeEmpty();
+      expect(await tooLow(page, "[data-share-status]")).toEqual([]);
+      // It goes away by itself. Gone already means that nothing was measured.
+      await expect(message).not.toBeEmpty();
+    });
+  });
+}
+
+/**
+ * The same question for text that axe leaves undecided: letters on a gradient
+ * or on a decorative layer. It takes the letters away, reads the pixels they
+ * stood on, and compares the least favourable one with the colour of the text.
+ */
+async function tooLowOnPixels(page, selector) {
+  const area = page.locator(selector);
+  const texts = await area.evaluate((root) => {
+    const origin = root.getBoundingClientRect();
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const found = [];
+    while (walker.nextNode()) {
+      const text = walker.currentNode;
+      const element = text.parentElement;
+      if (!text.data.trim() || !element.checkVisibility({ visibilityProperty: true })) continue;
+      const { color, fontSize, fontWeight } = getComputedStyle(element);
+      const size = parseFloat(fontSize);
+      const large = size >= 24 || (size >= 18.66 && Number(fontWeight) >= 700);
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      found.push({
+        text: text.data.trim(),
+        color: color.match(/[\d.]+/g).slice(0, 3).map(Number),
+        needed: large ? 3 : 4.5,
+        boxes: [...range.getClientRects()].map((box) => [box.x - origin.x, box.y - origin.y, box.width, box.height])
+      });
+    }
+    return found;
+  });
+
+  await page.evaluate((selector) => {
+    const letters = new CSSStyleSheet();
+    letters.replaceSync(`${selector}, ${selector} * { color: transparent !important; }`);
+    document.adoptedStyleSheets = [letters];
+  }, selector);
+  const picture = (await area.screenshot()).toString("base64");
+  await page.evaluate(() => void (document.adoptedStyleSheets = []));
+
+  return page.evaluate(
+    async ({ picture, texts }) => {
+      const bytes = Uint8Array.from(atob(picture), (character) => character.charCodeAt(0));
+      const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+      const pen = new OffscreenCanvas(image.width, image.height).getContext("2d");
+      pen.drawImage(image, 0, 0);
+
+      // WCAG 2.2, relative luminance and contrast ratio.
+      const luminance = (color) => {
+        const [r, g, b] = color.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const contrast = (a, b) => {
+        const [high, low] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+        return (high + 0.05) / (low + 0.05);
+      };
+
+      return texts.flatMap(({ text, color, needed, boxes }) => {
+        let lowest = Infinity;
+        for (const [x, y, width, height] of boxes) {
+          if (width < 2 || height < 2) continue;
+          const { data } = pen.getImageData(Math.round(x), Math.round(y), Math.ceil(width), Math.ceil(height));
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i + 3] === 255) lowest = Math.min(lowest, contrast(color, [data[i], data[i + 1], data[i + 2]]));
+          }
+        }
+        return lowest < needed ? [`"${text}" ${lowest.toFixed(2)}`] : [];
+      });
+    },
+    { picture, texts }
+  );
+}
+
+test.describe("text on the home page banner stays readable over the glow", () => {
+  for (const width of [360, 768, 1024, 1440]) {
+    test(`at rest and in use, ${width} px`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      // Tall enough for the whole banner, so nothing that floats over the page is in the picture.
+      await page.setViewportSize({ width, height: 2000 });
+      await buka(page, "/");
+
+      const offenders = await tooLowOnPixels(page, ".hero-banner-grid");
+      await useEveryKind(page, ".hero-banner-grid", async (selector, state) => {
+        for (const text of await tooLowOnPixels(page, selector)) offenders.push(`${state}: ${text}`);
+      });
+      expect(offenders).toEqual([]);
+    });
+  }
+});
+
 test.describe("semua mode aktif, lebar 360 px", () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
