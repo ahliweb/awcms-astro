@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](02-kontrak-bff.md)
 
-<!-- i18n-source-hash: sha256:0977c3ed7eb67ef963053bb75aa744b6d1fc5d9580bdd3906035bae4f3490fbb -->
+<!-- i18n-source-hash: sha256:03b08f61e4a65b27fc668aae16e9c283be957d98fd873269b8370eb6a47f780b -->
 
 # 02 — Kontrak BFF `/_portal-api/**`
 
@@ -112,6 +112,10 @@ memasang satu set header untuk SELURUH respons, sementara tabel di atas menuntut
 `private, no-store` khusus permukaan portal. Aturan per-permukaan itu belum ada,
 dan ia bukan pekerjaan yang bisa ditumpangkan diam-diam — cache yang melayani
 pengunjung anonim tidak boleh menyentuh respons terautentikasi.
+
+Penyaji juga menjawab 405 untuk setiap metode selain GET dan HEAD. Karena itu
+metode endpoint `POST` dan `PATCH` di §4 perlu dibuka di situ, hanya di bawah
+`/_portal-api/`.
 
 ## 7. Penanganan error
 

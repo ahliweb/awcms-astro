@@ -64,8 +64,8 @@ import { NAMA_BERKAS_FEED } from "../src/lib/feed.ts";
  * hanya memeriksa header (mis. gerbang `Vary`) menggantung sampai batas 5 detik.
  * Sejak `compression` 1.8.2 itu terjadi pada sebagian besar run, bukan sesekali.
  */
-async function lewatServer(handler, jalur, init = {}) {
-  const server = buatServer(handler);
+async function lewatServer(handler, jalur, init = {}, opsi = {}) {
+  const server = buatServer(handler, opsi);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address();
 
@@ -339,6 +339,67 @@ describe("header pada respons sungguhan", () => {
 });
 
 /**
+ * HTTP methods (ASVS v4.0.3-14.5.1, gap 12 of the standards document).
+ *
+ * Until 24 December 2026 every method below was answered 200 with the page.
+ * Nothing here reads a request body, so nothing could be changed that way, and
+ * nothing turned red either.
+ */
+describe("only GET and HEAD are answered", () => {
+  const UNUSED_METHODS = ["POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE", "PROPFIND"];
+
+  test("any other method gets 405, the list of methods that work, and no page", async () => {
+    for (const method of UNUSED_METHODS) {
+      let calls = 0;
+      const res = await lewatServer(
+        (req, response) => {
+          calls += 1;
+          handlerTiruan(req, response);
+        },
+        "/panduan/",
+        { method }
+      );
+
+      assert.equal(res.status, 405, method);
+      assert.equal(res.headers.get("allow"), "GET, HEAD", method);
+      assert.equal(await res.text(), "", method);
+      assert.equal(calls, 0, `${method} still reached the page`);
+    }
+  });
+
+  test("a refusal keeps the security headers and is never cached", async () => {
+    // The feed's address, because `pasangHeader` has already promised a type there.
+    const res = await lewatServer(handlerTiruan, `/berita/${NAMA_BERKAS_FEED}`, {
+      method: "POST",
+      body: "x"
+    });
+
+    assert.equal(res.status, 405);
+    for (const [name, value] of Object.entries(HEADER_KEAMANAN)) {
+      assert.equal(res.headers.get(name), value, name);
+    }
+    assert.equal(res.headers.get("cache-control"), "no-store");
+    assert.equal(res.headers.get("content-type"), null);
+  });
+
+  test("a page that has moved refuses them too, and still redirects a reader", async () => {
+    const opsi = { peta: { "/lama/": "/baru/" } };
+    const send = (method) =>
+      lewatServer(handlerTiruan, "/lama/", { method, redirect: "manual" }, opsi);
+
+    const refused = await send("POST");
+    assert.equal(refused.status, 405);
+    assert.equal(refused.headers.get("location"), null);
+
+    for (const method of ["GET", "HEAD"]) {
+      const moved = await send(method);
+      assert.equal(moved.status, 301, method);
+      assert.equal(moved.headers.get("location"), "/baru/", method);
+    }
+  });
+});
+
+/**
  * The forbidden-`Vary` gate (ADR-0041, importing `awcms` ADR-0098 decision 2).
  *
  * Its defect class is the one no gate in this repo could see before: every
@@ -543,6 +604,16 @@ describe.skipIf(!adaArtefak)("artefak produksi menyajikan hasil build", () => {
     // Keluar dari root tidak boleh menyajikan apa pun dari mesin.
     const keluar = await fetch(`http://127.0.0.1:${port}/_astro/../../package.json`);
     assert.ok(keluar.status === 404 || keluar.status === 403, `status ${keluar.status}`);
+  });
+
+  test("a method nobody uses is refused on a page, an asset and a missing address", async () => {
+    jalan ??= await nyalakan();
+
+    for (const path of ["/", "/tema.js", "/tidak-ada-sama-sekali/"]) {
+      const res = await fetch(`http://127.0.0.1:${jalan.port}${path}`, { method: "POST", body: "x" });
+      assert.equal(res.status, 405, path);
+      assert.equal(res.headers.get("allow"), "GET, HEAD", path);
+    }
   });
 
   test("HSTS menyala di ARTEFAK saat NODE_ENV=production, dan hanya di sana", async () => {

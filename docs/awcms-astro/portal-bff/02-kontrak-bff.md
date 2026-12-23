@@ -113,6 +113,10 @@ no-store` specifically for the portal surfaces. That per-surface rule does not
 exist yet, and it is not work that can be smuggled in alongside something else — a
 cache serving anonymous visitors may not touch an authenticated response.
 
+The server also answers 405 to every method except GET and HEAD. The `POST` and
+`PATCH` endpoints in §4 therefore need their methods opened there, only below
+`/_portal-api/`.
+
 ## 7. Error handling
 
 - The `awcms` envelope (`{ success, data }` / `{ success: false, error }`) is

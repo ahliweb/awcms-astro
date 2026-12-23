@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)
 
-<!-- i18n-source-hash: sha256:2eef3b2bd6b5512bcdfb35cc9f3a5dc12cb63b793866a39022b32af7e1e7e0dc -->
+<!-- i18n-source-hash: sha256:1111866402b2b2a657622011fe7a59eccc93445edeca7f2b3e42ddd00e4c585c -->
 
 # ADR-0062 — Halaman publik menargetkan ASVS level 1, dan halaman yang meminta orang masuk menargetkan level 2
 
@@ -62,3 +62,7 @@ Letaknya di [§Alur data dan batas kepercayaan](../awcms-astro/standar-performa-
 - **Dibiarkan belum diputuskan.** Tidak dipilih: halaman pertama yang meminta orang masuk akan dibangun tanpa target.
 - **Pindah ke edisi 5.0 sekarang.** Tidak diputuskan di sini: menaikkan edisi adalah keputusan untuk kedua repo (`awcms` ADR-0068).
 - **Menggambar diagramnya di ADR ini.** Ditolak, dengan alasan di §4.
+
+## Amandemen (2026-12-24: metode yang tidak dipakai ditolak)
+
+Server sekarang menjawab 405 untuk setiap metode selain GET dan HEAD, jadi separuh persyaratan kedua di §3 terpenuhi. Log yang juga dimintanya tetap belum ada, dengan alasan yang disebut di sana, dan celah 12 tetap terbuka.
