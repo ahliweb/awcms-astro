@@ -207,7 +207,9 @@ const schema = collectionSchema(
      kedua tombol tetap sama di setiap halaman, sehingga penunjuk pembaca tidak
      berpindah tempat saat ia sampai di ujung. */
   .paginasi-mati {
-    opacity: 0.45;
+    /* Text, not a faded button: at 45% opacity it was under 4.5:1 in both themes. */
+    border-color: transparent;
+    color: var(--text-muted);
   }
 
   .paginasi-posisi {

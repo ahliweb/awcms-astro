@@ -228,7 +228,9 @@ function labelSeksi(tab: string): string {
   }
 
   .paginasi-mati {
-    opacity: 0.45;
+    /* Text, not a faded button: at 45% opacity it was under 4.5:1 in both themes. */
+    border-color: transparent;
+    color: var(--text-muted);
   }
 
   .paginasi-posisi {
