@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](ui-ux-design-system.md)
 
-<!-- i18n-source-hash: sha256:85c6a42018f348811517c1d462ca38e6edc28855d4c53f54f9a7a83c91f016eb -->
+<!-- i18n-source-hash: sha256:20a4c17646e7cc29f7c6e0e3b4852aad8860c87558b02c5e2b405940089923f0 -->
 
 # awcms-astro — Design System
 
@@ -38,8 +38,8 @@ Diimplementasikan sebagai CSS custom properties di `:root` pada `src/styles/glob
 | `--text-primary` | `#0f172a` | Teks utama | `--color-text` |
 | `--text-secondary` | `#334155` | Teks pendukung | — |
 | `--text-muted` | `#64748b` | Teks sekunder | `--color-text-muted` |
-| `--accent-primary` | `#0284c7` | Aksi utama, tautan | `--color-primary` |
-| `--accent-hover` | `#0369a1` | Keadaan hover | — |
+| `--accent-primary` | `#0284c7` | Garis dan fill berwarna aksen, tidak pernah teks (§Aksesibilitas) | `--color-primary` |
+| `--accent-hover` | `#0369a1` | Teks berwarna aksen: tautan, dan kontrol di bawah kursor | — |
 | `--accent-subtle` | `#e0f2fe` | Latar lembut aksen | — |
 | `--emerald-primary` | `#059669` | Penanda keberhasilan | `--color-success` |
 | `--emerald-subtle` | `#dcfce7` | Latar lembut sukses | — |
@@ -100,7 +100,7 @@ Token berikut **belum ada** di repo ini. Bukan kelalaian — situs informasi sta
 | `--z-*` | Lapis dialog, drawer, toast | Saat ada overlay |
 | `--motion-*`, `--ease-*` | Durasi dan easing | Saat ada transisi bertoken |
 
-> **Peringatan kontras.** AWCMS mencatat bahwa token warna polos dengan teks putih di atasnya hanya mencapai 3,19–3,76∶1 pada sebagian kombinasi — di bawah AA. Karena itu keluarga menyediakan varian `-strong`. Repo ini **belum** melakukan audit kontras terukur atas tokennya sendiri. Sebelum token di sini dipakai untuk fill solid, audit itu wajib dijalankan, bukan diasumsikan lolos.
+> **Peringatan kontras.** AWCMS mencatat bahwa token warna polos dengan teks putih di atasnya hanya mencapai 3,19–3,76∶1 pada sebagian kombinasi — di bawah AA. Karena itu keluarga menyediakan varian `-strong`. Aksen di sini tidak lebih baik: teks putih di atas `--accent-primary` mencapai 4,10∶1 di tema terang dan 2,14∶1 di tema gelap. Fill solid yang memuat teks memakai `--accent-hover`, dengan `--bg-primary` untuk teksnya: 5,67∶1 di tema terang, 11,65∶1 di tema gelap. Tombol preferensi baca dibuat begitu. Teks di atas permukaan ada di §Aksesibilitas.
 
 ### Theming
 
@@ -221,7 +221,18 @@ Gerbang yang sama lalu mencatat apa yang masih salah dan tidak diperbaiki di sin
 
 Targetnya **WCAG 2.2 AA** untuk permukaan publik dan untuk setiap permukaan TERAUTENTIKASI bila ia kelak ada (halaman publik sebelumnya 2.1 AA, sampai 19 November 2026, issue #179) — bukan hanya portal marketplace ([ADR-0014](../adr/0014-rendering-campuran-dan-bff-portal.md)), melainkan juga permukaan admin USER yang sebuah situs nyatakan lewat `permukaanAdmin` ([ADR-0034](../adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.md)). Keduanya membawa kontrol, formulir, dan fokus yang berpindah, itulah sebabnya kriteria 2.2 di bawah paling penting di sana. Dua kriteria 2.2 yang paling mungkin menggigit lebih dulu di antarmuka mana pun yang membawa kontrol adalah **2.4.11 Focus Not Obscured** dan **2.5.8 Target Size (Minimum)**. Keduanya dipenuhi di halaman publik. Yang kedua terukur di atas. Yang pertama diuji di peramban: `bun run test:a11y` menelusuri empat jenis halaman dengan keyboard, maju dan mundur, di layar lebar dan di ponsel, dan gagal bila sebuah kontrol yang sedang fokus tertutup seluruhnya. Dua hal yang bisa menutupnya: masthead (§Bingkai halaman) dan tombol preferensi baca, yang tetap di inline-start bawah setiap halaman (§Preferensi baca). Kriterianya membolehkan sebuah kontrol tertutup sebagian, dan di dekat tombol itu hal tersebut masih bisa terjadi.
 
-Kontras token warna di repo ini **belum pernah diaudit terukur** (lihat peringatan di §Gap terhadap kosakata AWCMS). Itu satu-satunya butir WCAG di dokumen ini yang tidak bisa dijawab "sudah" — dan ia ditulis begitu alih-alih dibiarkan tampak terjaga.
+**Kontras teks (1.4.3) diukur pada 23 Desember 2026**, dari nilai tokennya, di kedua tema. Teks biasa membutuhkan 4,5∶1. Permukaannya: `--bg-primary`, `--bg-surface`, `--bg-subtle`, `--accent-subtle`, dan `--emerald-subtle`.
+
+| Token teks | Di mana ia mencapai 4,5∶1 | Rasio terendah di sana |
+| --- | --- | --- |
+| `--text-primary`, `--text-secondary` | Setiap permukaan | 6,37∶1 |
+| `--accent-hover` | Setiap permukaan | 5,17∶1 |
+| `--text-muted` | `--bg-primary` dan `--bg-surface`, serta `--bg-subtle` hanya di tema gelap | 4,55∶1 |
+| `--accent-primary`, `--emerald-primary` | Hanya di tema gelap, di ketiga permukaan `--bg-*` | 5,77∶1 |
+
+Sampai tanggal itu tujuh aturan menulis teks dengan `--accent-primary`, dan gerbang peramban tetap hijau. Sebagian teksnya berada di bawah kilau kartu yang bergerak, tempat axe tidak bisa menilai kontras. Sisanya muncul di keadaan yang tidak pernah dibuka gerbang, misalnya kontrol di bawah kursor atau menu bahasa yang terbuka. Sekarang sebuah uji unit menolak `--accent-primary` sebagai warna teks, dan `bun run test:a11y` membaca setiap halamannya sekali lagi tanpa gerakan.
+
+**Masih di bawah 4,5∶1.** Selagi kontrolnya difokus, di bawah kursor, atau baru dipakai: teks putih di atas fill aksen atau warna merek (tautan lompat, ajakan artikel sorotan di beranda, tombol berbagi; 1,98 sampai 4,23∶1), dan di tema terang pesan "Tautan disalin" (3,77∶1) serta kolom sumber di tabel biaya (4,34∶1). Tanpa disentuh: tanggal artikel pertama di panel "Terbaru" di beranda, 4,39∶1 di ujungnya pada jendela selebar 1024px, di atas rona biru di belakang panel. Semua teks di banner itu tidak bisa diputuskan axe karena hiasan di belakangnya, jadi yang ini dibaca dari piksel tangkapan layar.
 
 ### Preferensi baca
 

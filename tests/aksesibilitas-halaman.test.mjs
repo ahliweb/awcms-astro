@@ -57,6 +57,19 @@ describe("1.4.3 contrast of the text colours these rules actually use", () => {
     expect(rule(home, ".seksi-tautan")).toContain("color: var(--accent-hover)");
   });
 
+  test("no rule draws text in --accent-primary, in any stylesheet or component", () => {
+    // That colour is 3.57 to 4.10:1 on the light surfaces. The browser gate
+    // cannot see all of it: axe leaves text under a sheen undecided, and most
+    // hover states are never opened. So this reads the rules themselves.
+    const offenders = [];
+    for (const path of new Bun.Glob("src/**/*.{css,astro}").scanSync(".")) {
+      for (const [index, line] of read(path).split("\n").entries()) {
+        if (/(^|[\s;{])color:\s*var\(--accent-primary\)/.test(line)) offenders.push(`${path}:${index + 1}`);
+      }
+    }
+    expect(offenders.sort()).toEqual([]);
+  });
+
   test("`.prinsip-nomor` uses --accent-hover on --accent-subtle", () => {
     const body = rule(home, ".prinsip-nomor");
     expect(body).toContain("background: var(--accent-subtle)");
