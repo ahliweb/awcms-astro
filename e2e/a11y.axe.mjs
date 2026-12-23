@@ -24,6 +24,7 @@
  */
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { WORD_NOBODY_USED } from "./awcms-tiruan.mjs";
 
 const TAG_WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -501,6 +502,39 @@ for (const path of [...HALAMAN.map(([, jalur]) => jalur), "/en/sitemap/", NOT_FO
     expect(skipped).toEqual([]);
   });
 }
+
+/**
+ * Each filter group above the search results has an `h2`, and a result title is
+ * an `h3`. Without a heading of their own the results read as part of the last
+ * filter group, and no level is skipped, so the cases above pass.
+ */
+for (const [path, name] of [
+  ["/cari/?q=paspor", "Hasil"],
+  ["/en/cari/?q=paspor", "Results"]
+]) {
+  test(`search results stand under their own heading, ${path}`, async ({ page }) => {
+    await buka(page, path);
+    const result = page.locator("[data-cari-hasil] h3").first();
+    await expect(result).toBeVisible();
+
+    const above = await result.evaluate((title) => {
+      const headings = [...document.querySelectorAll("h1, h2, h3")].filter((heading) => heading.checkVisibility());
+      return headings.slice(0, headings.indexOf(title)).findLast(({ tagName }) => tagName === "H2")?.textContent;
+    });
+    expect(above?.trim()).toBe(name);
+  });
+}
+
+test("the results heading leaves with the last result", async ({ page }) => {
+  await buka(page, "/cari/?q=paspor");
+  const heading = page.getByRole("heading", { name: "Hasil", exact: true });
+  await expect(heading).toBeVisible();
+
+  await page.locator("[data-cari-input]").fill(WORD_NOBODY_USED);
+  await page.locator(".cari-tombol").click();
+  await expect(page.locator("[data-cari-status]")).toHaveText("Tidak ada artikel yang cocok.");
+  await expect(heading).toHaveCount(0);
+});
 
 /**
  * The masthead sticks to the top of a wide screen, and whatever the browser

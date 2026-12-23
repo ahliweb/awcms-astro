@@ -421,6 +421,9 @@ msgstr "%s results shown."
 msgid "cari.status.galat"
 msgstr "Search could not run just now. Try again in a moment."
 
+msgid "cari.results.heading"
+msgstr "Results"
+
 msgid "cari.facet.type"
 msgstr "Content type"
 
