@@ -368,7 +368,7 @@ msgid "sitemap.pageTitle"
 msgstr "Peta situs"
 
 msgid "sitemap.metaDesc"
-msgstr "Seluruh halaman di situs ini."
+msgstr "Semua kanal dan artikel di situs ini."
 
 msgid "404.h1"
 msgstr "Halaman tidak ditemukan"
