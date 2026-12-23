@@ -1187,6 +1187,22 @@ table.data-table tbody tr:hover {
   color: #fecaca;
 }
 
+/* Without JavaScript no theme is ever set, and the device decides. This is the
+   condition the dark tokens at the top of this file use. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .disclaimer-box {
+    background: #422006;
+    border-left-color: #f59e0b;
+    color: #fef08a;
+  }
+
+  :root:not([data-theme="light"]) .warning-box {
+    background: #450a0a;
+    border-left-color: #f87171;
+    color: #fecaca;
+  }
+}
+
 /*
  * Footer — permukaan gelap tetap.
  *
