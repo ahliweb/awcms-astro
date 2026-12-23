@@ -1070,8 +1070,7 @@ for (const path of TOKEN_PAGES) {
  * What one look at every page showed and no gate had seen: a button in the font
  * of the browser, an icon squeezed by the text beside it, a list whose markers
  * hang outside the text, extra space above the title of a box. A phone has the
- * least room for all of them. The share buttons stand in one column at 320 px
- * and in two at 375 px.
+ * least room for all of them, and two widths do not break a row in the same place.
  */
 const outOfPlace = (page) =>
   page.evaluate(() => {
@@ -1138,6 +1137,31 @@ for (const path of ["/panduan/", "/kategori/dokumen/"]) {
   });
 }
 
+/** How many lines each of these texts takes. */
+const linesOf = (texts) =>
+  texts.evaluateAll((elements) =>
+    elements.map((element) => {
+      const words = document.createRange();
+      words.selectNodeContents(element);
+      return words.getClientRects().length;
+    })
+  );
+
+test("a share button keeps its name on one line on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await buka(page, "/panduan/paspor/");
+  expect(await linesOf(page.locator(".share-btn span"))).toEqual([1, 1, 1, 1, 1]);
+});
+
+test("the figures on the home page have their labels on one row", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await buka(page, "/");
+  const rows = await page
+    .locator(".statistik-label")
+    .evaluateAll((labels) => labels.map((label) => Math.round(label.getBoundingClientRect().top)));
+  expect(rows).toEqual(Array(3).fill(rows[0]));
+});
+
 for (const width of [1024, 1440]) {
   test(`a promise on the home page banner starts where its row starts, ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -1184,14 +1208,21 @@ test.describe("an article on a narrow phone", () => {
   });
 
   test("an amount of money stays on one line", async ({ page }) => {
-    const lines = await page.locator(".sel-nominal").evaluateAll((cells) =>
-      cells.map((cell) => {
-        const amount = document.createRange();
-        amount.selectNodeContents(cell);
-        return amount.getClientRects().length;
-      })
+    expect(await linesOf(page.locator(".sel-nominal"))).toEqual([1, 1]);
+  });
+
+  // Cut off at the edge of the table, "Rp 1.250.000" reads "Rp 1.250".
+  test("an amount of money is in view before anyone scrolls the table", async ({ page }) => {
+    const cutOff = await page.locator(".sel-nominal").evaluateAll((cells) =>
+      cells
+        .filter((cell) => {
+          const amount = document.createRange();
+          amount.selectNodeContents(cell);
+          return amount.getBoundingClientRect().right > cell.closest("[role=region]").getBoundingClientRect().right;
+        })
+        .map((cell) => cell.textContent)
     );
-    expect(lines).toEqual([1, 1]);
+    expect(cutOff).toEqual([]);
   });
 
   // A site names its own kinds of fee. Only two of them have a colour.
