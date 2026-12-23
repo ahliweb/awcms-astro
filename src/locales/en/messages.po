@@ -368,7 +368,7 @@ msgid "sitemap.pageTitle"
 msgstr "Sitemap"
 
 msgid "sitemap.metaDesc"
-msgstr "Every page on this site."
+msgstr "Every section and article on this site."
 
 msgid "404.h1"
 msgstr "Page not found"
