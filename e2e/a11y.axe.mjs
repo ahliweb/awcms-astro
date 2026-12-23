@@ -210,7 +210,10 @@ for (const theme of ["light", "dark"]) {
 
 /** What axe finds too low in contrast inside `selector`, as it looks right now. */
 async function tooLow(page, selector) {
-  const { violations } = await new AxeBuilder({ page }).include(selector).withRules(["color-contrast"]).analyze();
+  // Legacy mode reads the page in place. The default opens a second page for
+  // every run, to join the results of frames, and these pages have no frames.
+  const axe = new AxeBuilder({ page }).setLegacyMode().include(selector).withRules(["color-contrast"]);
+  const { violations } = await axe.analyze();
   return violations.flatMap((violation) => violation.nodes).map((node) => node.any[0]?.data?.contrastRatio);
 }
 
