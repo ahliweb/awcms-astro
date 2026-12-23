@@ -9,6 +9,9 @@
  */
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
+
+import browserTests from "../e2e/playwright.config.mjs";
 
 const read = (path) => readFileSync(path, "utf8");
 const css = read("src/styles/global.css");
@@ -173,5 +176,37 @@ describe("3.1.2 an article without a translation names its language", () => {
     // Without any element this would pass and check nothing.
     expect(elements.length).toBeGreaterThan(5);
     expect(elements.filter(({ attributes }) => !attributes.includes("lang={")).map(({ place }) => place)).toEqual([]);
+  });
+});
+
+/**
+ * The recording is what explains a browser test that fails only in CI. Until
+ * 24 December 2026 CI never kept one: its folder starts with a dot, the upload
+ * action skips hidden files unless told not to, and `ignore` kept that quiet.
+ */
+describe("CI keeps the recording of a failed browser test (ADR-0056)", () => {
+  const { steps } = Bun.YAML.parse(read(".github/workflows/ci.yml")).jobs.check;
+  const gate = steps.findIndex((step) => step.run === "bun run test:a11y");
+  const upload = steps
+    .slice(gate + 1)
+    .find((step) => step.uses?.startsWith("actions/upload-artifact@"));
+
+  test("the upload follows the browser tests, and runs when they fail", () => {
+    expect(gate).not.toBe(-1);
+    expect(steps[gate].id).toBeString();
+    expect(upload?.if).toBe(`failure() && steps.${steps[gate].id}.outcome == 'failure'`);
+  });
+
+  test("it takes the folder Playwright writes to, although that is hidden", () => {
+    const folder = relative(".", resolve("e2e", browserTests.outputDir));
+
+    expect(browserTests.use.trace).toBe("retain-on-failure");
+    expect(upload?.with.path).toBe(folder);
+    expect(folder).toStartWith(".");
+    expect(upload?.with["include-hidden-files"]).toBe(true);
+  });
+
+  test("a missing recording is reported, not ignored", () => {
+    expect(upload?.with["if-no-files-found"]).toBe("warn");
   });
 });

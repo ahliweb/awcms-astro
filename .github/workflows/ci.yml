@@ -204,15 +204,20 @@ jobs:
         run: bunx --bun playwright install --with-deps chromium
 
       - name: Aksesibilitas di peramban (axe, WCAG 2.2 AA)
+        id: a11y
         run: bun run test:a11y
 
+      # The folder starts with a dot, and the upload skips hidden files unless
+      # told not to. It holds pages of the stand-in site only: this job reads no
+      # secret. Open a recording with `bunx --bun playwright show-trace <zip>`.
       - name: Simpan jejak aksesibilitas bila gagal
-        if: failure()
+        if: failure() && steps.a11y.outcome == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jejak-a11y
           path: .playwright-hasil
-          if-no-files-found: ignore
+          include-hidden-files: true
+          if-no-files-found: warn
           retention-days: 7
 
   # ---------------------------------------------------------------------------
