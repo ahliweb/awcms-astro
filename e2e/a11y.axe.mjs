@@ -503,6 +503,18 @@ for (const path of [...HALAMAN.map(([, jalur]) => jalur), "/en/sitemap/", NOT_FO
   });
 }
 
+/** `awcms` sends a content type as a machine word, `blog_post`, without a label. */
+for (const [path, titles, choices] of [
+  ["/cari/?q=paspor", ["Jenis konten", "Kanal"], ["Artikel", "Umum"]],
+  ["/en/cari/?q=paspor", ["Content type", "Channel"], ["Article", "Umum"]]
+]) {
+  test(`every search filter has a name a reader knows, ${path}`, async ({ page }) => {
+    await buka(page, path);
+    await expect(page.locator("[data-cari-facet] h2")).toHaveText(titles);
+    await expect(page.locator("[data-chip-label]")).toHaveText(choices);
+  });
+}
+
 /**
  * Each filter group above the search results has an `h2`, and a result title is
  * an `h3`. Without a heading of their own the results read as part of the last
@@ -559,22 +571,85 @@ test("a failed search leaves nothing of the search before it", async ({ page }) 
   await expect(filters).toHaveCount(0);
 });
 
-/** The results already on screen still answer the words in the box. */
-test("a failed next page keeps the results before it", async ({ page }) => {
+/**
+ * The results already on screen still answer the words in the box. The message
+ * says to try again, and only this button asks for the next page.
+ */
+test("a failed next page keeps the results before it and can be asked for again", async ({ page }) => {
+  let online = false;
   await page.route(SEARCH_CALLS, async (route) => {
-    if (new URL(route.request().url()).searchParams.has("cursor")) return route.abort();
+    const next = new URL(route.request().url()).searchParams.has("cursor");
+    if (next && !online) return route.abort();
     const response = await route.fetch();
     const json = await response.json();
-    json.data.nextCursor = "next-page";
+    json.data.nextCursor = next ? null : "next-page";
     return route.fulfill({ response, json });
   });
   await buka(page, "/cari/?q=paspor");
   const results = page.locator("[data-cari-hasil] > *");
+  const more = page.locator("[data-cari-lanjut]");
   await expect(results).toHaveCount(2);
 
-  await page.locator("[data-cari-lanjut]").click();
+  await more.click();
   await expect(page.locator("[data-cari-status]")).toHaveText(SEARCH_FAILED);
   await expect(results).toHaveCount(2);
+  await expect(more).toBeVisible();
+
+  online = true;
+  await more.click();
+  await expect(results).toHaveCount(4);
+  await expect(more).toBeHidden();
+});
+
+/** On a slow connection an answer can come after the reader has cleared the box. */
+test("an answer that comes after the box was emptied stays off the page", async ({ page }) => {
+  await buka(page, "/cari/");
+  let release = () => {};
+  const held = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route(SEARCH_CALLS, async (route) => {
+    await held;
+    await route.continue();
+  });
+
+  const words = page.locator("[data-cari-input]");
+  const search = page.locator(".cari-tombol");
+  const status = page.locator("[data-cari-status]");
+  await words.fill("paspor");
+  await search.click();
+  await expect(status).toHaveText("Mencari…");
+  await words.fill("");
+  await search.click();
+  await expect(status).toHaveText("Ketik kata kunci untuk mulai mencari.");
+
+  const answer = page.waitForResponse(SEARCH_CALLS);
+  release();
+  await (await answer).finished();
+  // The state under test: the page has had its turn to read the late answer.
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+
+  await expect(status).toHaveText("Ketik kata kunci untuk mulai mencari.");
+  await expect(page.locator("[data-cari-hasil] > *")).toHaveCount(0);
+  await expect(page.locator("[data-cari-facet] > *")).toHaveCount(0);
+});
+
+/**
+ * `awcms` names a content type with a machine word, and a module added there
+ * later brings a word this site has no label for. Such a value is left out, and
+ * a group of only such values was a title with nothing under it.
+ */
+test("a filter group with nothing to choose from is not shown", async ({ page }) => {
+  await page.route(SEARCH_CALLS, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.facets.resourceTypes = [{ value: "a_type_without_a_label", count: 2 }];
+    return route.fulfill({ response, json });
+  });
+  await buka(page, "/cari/?q=paspor");
+
+  // The state under test: the group beside it, whose value has a label, is there.
+  await expect(page.locator("[data-cari-facet] h2")).toHaveText(["Kanal"]);
 });
 
 /**
