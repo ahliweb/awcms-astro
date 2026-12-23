@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](ui-ux-design-system.md)
 
-<!-- i18n-source-hash: sha256:a963e1a3c958fd96603e900ef22fa9fb1ec827b81a003afa31b1be8980b873b0 -->
+<!-- i18n-source-hash: sha256:20a4c17646e7cc29f7c6e0e3b4852aad8860c87558b02c5e2b405940089923f0 -->
 
 # awcms-astro — Design System
 
@@ -232,7 +232,7 @@ Targetnya **WCAG 2.2 AA** untuk permukaan publik dan untuk setiap permukaan TERA
 
 Sampai tanggal itu tujuh aturan menulis teks dengan `--accent-primary`, dan gerbang peramban tetap hijau. Sebagian teksnya berada di bawah kilau kartu yang bergerak, tempat axe tidak bisa menilai kontras. Sisanya muncul di keadaan yang tidak pernah dibuka gerbang, misalnya kontrol di bawah kursor atau menu bahasa yang terbuka. Sekarang sebuah uji unit menolak `--accent-primary` sebagai warna teks, dan `bun run test:a11y` membaca setiap halamannya sekali lagi tanpa gerakan.
 
-**Masih di bawah 4,5∶1**, semuanya hanya selagi kontrolnya difokus, di bawah kursor, atau baru dipakai: teks putih di atas fill aksen atau warna merek (tautan lompat, ajakan artikel sorotan di beranda, tombol berbagi; 1,98 sampai 4,23∶1), dan di tema terang pesan "Tautan disalin" (3,77∶1) serta kolom sumber di tabel biaya (4,34∶1).
+**Masih di bawah 4,5∶1.** Selagi kontrolnya difokus, di bawah kursor, atau baru dipakai: teks putih di atas fill aksen atau warna merek (tautan lompat, ajakan artikel sorotan di beranda, tombol berbagi; 1,98 sampai 4,23∶1), dan di tema terang pesan "Tautan disalin" (3,77∶1) serta kolom sumber di tabel biaya (4,34∶1). Tanpa disentuh: tanggal artikel pertama di panel "Terbaru" di beranda, 4,39∶1 di ujungnya pada jendela selebar 1024px, di atas rona biru di belakang panel. Semua teks di banner itu tidak bisa diputuskan axe karena hiasan di belakangnya, jadi yang ini dibaca dari piksel tangkapan layar.
 
 ### Preferensi baca
 

@@ -230,7 +230,7 @@ The target is **WCAG 2.2 AA** for public surfaces and for any AUTHENTICATED surf
 
 Until that date seven rules drew text in `--accent-primary`, and the browser gate was green. Some of that text sat under a card's moving sheen, where axe cannot judge contrast. The rest appeared in states the gate never opened, such as a control under the pointer or the open language menu. Now a unit test refuses `--accent-primary` as a text colour, and `bun run test:a11y` reads each of its pages a second time without motion.
 
-**Still below 4.5∶1**, all of it only while a control is focused, under the pointer or just used: white text on an accent or brand fill (the skip link, the highlighted call to action on the home page, the share buttons; 1.98 to 4.23∶1), and in the light theme the "Link copied" message (3.77∶1) and the source column of the fee table (4.34∶1).
+**Still below 4.5∶1.** While a control is focused, under the pointer or just used: white text on an accent or brand fill (the skip link, the highlighted call to action on the home page, the share buttons; 1.98 to 4.23∶1), and in the light theme the "Link copied" message (3.77∶1) and the source column of the fee table (4.34∶1). At rest: the date of the first article in the home page's "latest" panel, 4.39∶1 at its end in a 1024px window, over the blue glow behind the panel. axe leaves all text on that banner undecided because of the decoration behind it, so this one was read from the pixels of a screenshot.
 
 ### Reading preferences
 
