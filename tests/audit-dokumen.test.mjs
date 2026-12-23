@@ -621,4 +621,5 @@ test("repo ini sendiri lolos", () => {
 
   expect(keluaran).toContain("audit dokumen");
   expect(kode).toBe(0);
-});
+  // Well under a second on an idle machine, and more than bun's limit of 5 s on a full one.
+}, 60_000);

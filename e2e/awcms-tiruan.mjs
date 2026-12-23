@@ -275,6 +275,9 @@ const HASIL_CARI = {
   locale: "id"
 };
 
+/** A search for this word finds nothing. Every other word finds the results above. */
+export const WORD_NOBODY_USED = "nihil";
+
 /** Resolves one request to `{status, body}`. Pure, so it is testable. */
 export function jawab(url) {
   const { pathname, searchParams } = url;
@@ -292,6 +295,9 @@ export function jawab(url) {
   }
   if (pathname === "/api/v1/site-search/query") {
     const kueri = searchParams.get("q") ?? "";
+    if (kueri === WORD_NOBODY_USED) {
+      return amplop({ ...HASIL_CARI, items: [], facets: { resourceTypes: [], terms: {} }, query: kueri });
+    }
     return amplop(kueri ? { ...HASIL_CARI, query: kueri } : { ...HASIL_CARI, items: [] });
   }
   if (pathname === "/api/v1/site-search/suggest") {
