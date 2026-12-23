@@ -250,7 +250,7 @@ const WIDGET = [
 const HASIL_CARI = {
   items: [
     {
-      resourceType: "post",
+      resourceType: "blog_post",
       resourceId: "p1",
       url: "/panduan/paspor/",
       title: "Mengurus paspor",
@@ -258,7 +258,7 @@ const HASIL_CARI = {
       locale: "id"
     },
     {
-      resourceType: "post",
+      resourceType: "blog_post",
       resourceId: "p2",
       url: "/layanan/akta-kelahiran/",
       title: "Akta kelahiran",
@@ -268,7 +268,7 @@ const HASIL_CARI = {
   ],
   nextCursor: null,
   facets: {
-    resourceTypes: [{ value: "post", count: 2 }],
+    resourceTypes: [{ value: "blog_post", count: 2 }],
     terms: { channel: [{ value: "umum", count: 2, label: "Umum" }] }
   },
   query: "paspor",
@@ -301,7 +301,7 @@ export function jawab(url) {
     return amplop(kueri ? { ...HASIL_CARI, query: kueri } : { ...HASIL_CARI, items: [] });
   }
   if (pathname === "/api/v1/site-search/suggest") {
-    return amplop({ suggestions: [] });
+    return amplop({ items: [], query: searchParams.get("q") ?? "", locale: "id" });
   }
 
   // Everything else is "this awcms does not serve it" — a state the template
