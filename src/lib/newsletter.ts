@@ -67,19 +67,17 @@
  * person on this newsroom's list", and for a newsroom in a sensitive region
  * that is a question with consequences for the person being asked about.
  *
- * **So this file renders the neutral answer as-is and adds nothing.** Any
+ * **So an accepted request has one result here, and it carries no details.** Any
  * client-side "that address is already subscribed" would rebuild the oracle the
  * endpoint refuses to be — from the one place nobody would think to look for it.
+ *
+ * The sentence `awcms` sends with it is not passed on either: it is English on
+ * every page. The catalogue holds the same neutral sentence in the language of
+ * the page (ADR-0049, amendment of 23 December 2026).
  */
 
-/** The shape `awcms` returns on success, per its `NewsletterNeutralResult`. */
-export type HasilNetral = {
-  /** The same sentence for every outcome. Rendered verbatim. */
-  message?: string;
-};
-
 export type HasilLangganan =
-  | { keadaan: "diterima"; pesan: string }
+  | { keadaan: "diterima" }
   | { keadaan: "tak-valid" }
   | { keadaan: "terlalu-sering" }
   | { keadaan: "gagal" };
@@ -211,22 +209,13 @@ async function bacaHasil(respons: Response): Promise<HasilLangganan> {
 
   if (!respons.ok) return { keadaan: "gagal" };
 
-  type Amplop = { data?: HasilNetral; message?: string };
-  let muatan: Amplop | null = null;
-
+  // Read only to tell an answer of `awcms` from a page some proxy put in its
+  // place.
   try {
-    muatan = (await respons.json()) as Amplop | null;
+    await respons.json();
   } catch {
     return { keadaan: "gagal" };
   }
 
-  const pesan = muatan?.data?.message ?? muatan?.message;
-
-  return {
-    keadaan: "diterima",
-    // The server's sentence when there is one. The fallback is deliberately
-    // just as uninformative: a consumer that said more than the endpoint does
-    // would undo the anti-enumeration decision from the client side.
-    pesan: typeof pesan === "string" && pesan.trim().length > 0 ? pesan.trim() : ""
-  };
+  return { keadaan: "diterima" };
 }

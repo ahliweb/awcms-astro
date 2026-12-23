@@ -29,7 +29,6 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../Breadcrumb.astro';
-import DisclaimerNote from '../DisclaimerNote.astro';
 import {
   SEGMEN_CARI,
   asalPencarianSitus,
@@ -202,8 +201,6 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
        sini. */
     <p class="cari-noscript">{t(locale, 'cari.takAktif')}</p>
   )}
-
-  <DisclaimerNote variant="general" />
 </BaseLayout>
 
 <script>

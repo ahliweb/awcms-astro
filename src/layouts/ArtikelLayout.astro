@@ -208,11 +208,11 @@ const feed = seksiPunyaFeed(urutanSeksiTab(data.kategori), 1)
             Barisnya hilang seluruhnya saat penulisnya tidak memilih byline —
             bukan tampil dengan nama penerbit di belakangnya, yang akan membuat
             atribusi organisasi terbaca seolah seseorang bernama begitu. */}
-        {authorByline && <div>✍️ {t(locale, 'artikel.penulis')} <strong>{authorByline}</strong></div>}
-        <div>📅 {t(locale, 'artikel.diterbitkan')} <strong><time datetime={tanggalMesin(publishedDate)}>{publishedDateStr}</time></strong></div>
-        {modifiedDateStr && <div>✏️ {t(locale, 'artikel.updated')} <strong><time datetime={tanggalMesin(modifiedDate)}>{modifiedDateStr}</time></strong></div>}
-        {reviewDueDateStr && <div>🔍 {t(locale, 'artikel.review')} <strong>{reviewDueDateStr}</strong></div>}
-        {data.estimasiWaktu && <div>⏱️ {t(locale, 'artikel.estimasi')} <strong lang={lang}>{data.estimasiWaktu}</strong></div>}
+        {authorByline && <div>{t(locale, 'artikel.penulis')} <strong>{authorByline}</strong></div>}
+        <div>{t(locale, 'artikel.diterbitkan')} <strong><time datetime={tanggalMesin(publishedDate)}>{publishedDateStr}</time></strong></div>
+        {modifiedDateStr && <div>{t(locale, 'artikel.updated')} <strong><time datetime={tanggalMesin(modifiedDate)}>{modifiedDateStr}</time></strong></div>}
+        {reviewDueDateStr && <div>{t(locale, 'artikel.review')} <strong>{reviewDueDateStr}</strong></div>}
+        {data.estimasiWaktu && <div>{t(locale, 'artikel.estimasi')} <strong lang={lang}>{data.estimasiWaktu}</strong></div>}
       </div>
     </header>
 

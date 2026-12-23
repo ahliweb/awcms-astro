@@ -108,7 +108,7 @@ function namaKanal(butir: ArtikelBerkanal): string {
 
 const schema = collectionSchema(
   t(locale, 'home.sectionTitle'),
-  t(locale, 'home.sectionLead'),
+  t(locale, 'home.description'),
   siteConfig.tabs.map((tab) => ({
     name: t(locale, tabTitleKey(tab.slug), tab.label),
     url: localePath(locale, `/${tab.slug}/`),
@@ -267,7 +267,7 @@ const sorotanVisual = sorotan
             <div class="kartu-baris-atas kartu-baris-atas--puncak">
               <h3 class="card-title kartu-judul-rapat">{t(locale, tabTitleKey(tab.slug), tab.label)}</h3>
               <span class="badge badge--aksen">
-                {counts[tab.slug]} {t(locale, 'home.articleCount')}
+                {t(locale, 'arsip.jumlah').replace('%s', String(counts[tab.slug]))}
               </span>
             </div>
             <p class="card-desc">{t(locale, `home.tab.${tab.slug}.desc`, '')}</p>
