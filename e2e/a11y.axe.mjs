@@ -601,6 +601,28 @@ test("a failed next page keeps the results before it and can be asked for again"
   await expect(more).toBeHidden();
 });
 
+/**
+ * The answer before stays on screen while a new search runs. "Load more" asks
+ * for more of the NEW words by then, and adds them under the old results.
+ */
+test("the answer before cannot grow while a new search is running", async ({ page }) => {
+  await page.route(SEARCH_CALLS, async (route) => {
+    if (new URL(route.request().url()).searchParams.get("q") !== "paspor") return; // Never answered.
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.nextCursor = "next-page";
+    return route.fulfill({ response, json });
+  });
+  await buka(page, "/cari/?q=paspor");
+  const more = page.locator("[data-cari-lanjut]");
+  await expect(more).toBeVisible();
+
+  await page.locator("[data-cari-input]").fill("akta");
+  await page.locator(".cari-tombol").click();
+  await expect(page.locator("[data-cari-status]")).toHaveText("Mencari…");
+  await expect(more).toBeHidden();
+});
+
 /** On a slow connection an answer can come after the reader has cleared the box. */
 test("an answer that comes after the box was emptied stays off the page", async ({ page }) => {
   await buka(page, "/cari/");
