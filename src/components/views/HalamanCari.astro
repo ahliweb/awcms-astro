@@ -382,10 +382,15 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
       }
     }
 
+    /** Takes the results and filters of the last answer off the page. */
+    function clearAnswer(): void {
+      renderHasil([], false);
+      bersihkan(wadahFacet);
+    }
+
     async function cari(tambah: boolean): Promise<void> {
       if (!filter.kueri) {
-        renderHasil([], false);
-        bersihkan(wadahFacet);
+        clearAnswer();
         tombolLanjut.hidden = true;
         status.textContent = teks('teksMulai');
         return;
@@ -409,6 +414,9 @@ const tipeBerlabel = ['blog_post', 'blog_page'].map((nilai) => ({
         data = amplop.data as HasilPencarian;
       } catch {
         if (nomor !== putaran) return;
+        // Only a next page may fail with results on screen: they still answer
+        // the words in the box.
+        if (!tambah) clearAnswer();
         status.textContent = teks('teksGalat');
         tombolLanjut.hidden = true;
         return;
