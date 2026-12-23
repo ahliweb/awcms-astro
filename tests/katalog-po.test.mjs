@@ -174,6 +174,23 @@ describe("key yang dibangkitkan konfigurasi", () => {
   });
 });
 
+/**
+ * The tabs come from `src/config/site.ts`, so a site can add one the catalogue
+ * has never heard of. `t()` then answers with the KEY, and the build is green.
+ */
+describe("a key built from a tab", () => {
+  test("is always read with a fallback a reader understands", () => {
+    const calls = /\bt\(\s*[\w$]+\s*,\s*(`(?:home\.)?tab\.\$\{[^`]*`|tabTitleKey\([^)]*\))\s*(,)?/g;
+    const found = sumber().flatMap(({ jalur, isi }) =>
+      [...isi.matchAll(calls)].map(([, key, comma]) => ({ call: `${jalur}: ${key}`, comma }))
+    );
+
+    // Without any call this would pass and check nothing.
+    assert.ok(found.length > 5, `only ${found.length} calls found`);
+    assert.deepEqual(found.filter(({ comma }) => !comma).map(({ call }) => call), []);
+  });
+});
+
 describe("text that points at a control", () => {
   test("the lead of a newsletter token page names no button, in every locale", () => {
     // The button on those two pages is hidden with JavaScript off, when the

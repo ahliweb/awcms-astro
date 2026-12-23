@@ -465,6 +465,20 @@ for (const [path, message] of [
   });
 }
 
+/** A sitemap that names a section without a way to it leaves the reader to the header. */
+for (const [path, sections] of [
+  ["/sitemap/", [["Panduan", "/panduan/"], ["Layanan", "/layanan/"], ["Informasi", "/informasi/"]]],
+  ["/en/sitemap/", [["Guides", "/en/panduan/"], ["Services", "/en/layanan/"], ["Notices", "/en/informasi/"]]]
+]) {
+  test(`every section on the sitemap leads to its page, ${path}`, async ({ page }) => {
+    await buka(page, path);
+    const links = await page
+      .locator("main h2 a")
+      .evaluateAll((all) => all.map((link) => [link.textContent.trim(), link.getAttribute("href")]));
+    expect(links).toEqual(sections);
+  });
+}
+
 /**
  * A screen reader lists a page by its headings, and a level that is missing
  * reads as a part of the page that was left out. axe has a rule for this, but
