@@ -6,6 +6,8 @@ import { serializeJsonLd } from '../lib/schema';
 interface BreadcrumbItem {
   name: string;
   url: string;
+  /** Only when the name is not in the language of the page. */
+  lang?: string;
 }
 
 interface Props {
@@ -38,7 +40,7 @@ const breadcrumbSchema = {
       <li>
         {idx > 0 && <span aria-hidden="true" class="remah-pemisah">›</span>}
         {idx === fullItems.length - 1 ? (
-          <span class="remah-aktif" aria-current="page">{item.name}</span>
+          <span class="remah-aktif" aria-current="page" lang={item.lang}>{item.name}</span>
         ) : (
           <a href={item.url} class="remah-tautan">{item.name}</a>
         )}

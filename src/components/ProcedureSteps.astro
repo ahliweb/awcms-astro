@@ -4,9 +4,11 @@ import { t } from '../lib/po';
 
 interface Props {
   steps?: string[];
+  /** Language of these texts, when it is not the language of the page. */
+  lang?: string;
 }
 
-const { steps = [] } = Astro.props;
+const { steps = [], lang } = Astro.props;
 const locale = getLocaleFromPath(Astro.url.pathname);
 ---
 
@@ -16,7 +18,7 @@ const locale = getLocaleFromPath(Astro.url.pathname);
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
       {t(locale, 'procedure.title')}
     </h3>
-    <ol class="langkah-daftar">
+    <ol class="langkah-daftar" lang={lang}>
       {steps.map((step) => (
         <li>{step}</li>
       ))}

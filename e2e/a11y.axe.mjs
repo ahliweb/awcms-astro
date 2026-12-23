@@ -74,6 +74,7 @@ const HALAMAN = [
   ["section with no articles", "/informasi/"],
   ["artikel", "/panduan/paspor/"],
   ["artikel (en)", "/en/panduan/paspor/"],
+  ["article without a translation", "/en/panduan/libur-loket/"],
   ["arsip kategori", "/kategori/dokumen/"],
   ["arsip tag", "/tag/gratis/"],
   ["pencarian kosong", "/cari/"],
@@ -747,7 +748,8 @@ async function followLink(page, hash) {
   const heading = await page.locator(hash).locator("h1, h2").first().boundingBox();
   const masthead = await page.locator(".header-wrapper").boundingBox();
   const covered = Math.max(0, (masthead?.y ?? 0) + (masthead?.height ?? 0));
-  expect(heading?.y).toBeGreaterThanOrEqual(covered);
+  // A browser scrolls by whole pixels, so a fraction of one can stay over the edge.
+  expect(Math.ceil(heading?.y)).toBeGreaterThanOrEqual(covered);
 }
 
 for (const [screen, viewport] of [
@@ -896,6 +898,65 @@ test.describe("JavaScript off", () => {
       await expect(section).not.toContainText(BUTTON_WORD, { useInnerText: true });
     });
   }
+});
+
+/** The language a screen reader uses for each of these texts, wherever the page shows it. */
+const languagesOf = (page, texts) =>
+  page.evaluate((wanted) => {
+    const found = new Map(wanted.map((text) => [text, new Set()]));
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const { data, parentElement } = walker.currentNode;
+      found.get(data.trim())?.add(parentElement.closest("[lang]").lang);
+    }
+    return Object.fromEntries([...found].map(([text, languages]) => [text, [...languages].join()]));
+  }, texts);
+
+const inLanguage = (texts, language) => Object.fromEntries(texts.map((text) => [text, language]));
+
+/**
+ * An article without a translation is Indonesian text on an English page. It has
+ * to say so in the markup, or a screen reader reads it aloud with English sounds
+ * (WCAG 3.1.2). axe cannot tell: it never reads what language a text is in.
+ */
+for (const [path, texts] of [
+  [
+    "/en/panduan/libur-loket/",
+    [
+      "Libur loket",
+      "Hari loket tutup.",
+      "1-3 hari kerja",
+      "Pengantar proses.",
+      "KTP asli",
+      "Siapkan berkas",
+      "Biaya administrasi",
+      "Rp 10.000",
+      "Peraturan daerah",
+      "Undang-Undang Contoh Nomor 1 Tahun 2020",
+      "Apakah ada biaya?",
+      "Biaya administrasi tidak dipungut."
+    ]
+  ],
+  ["/en/panduan/paspor/", ["Libur loket"]],
+  ["/en/panduan/halaman/2/", ["Libur loket", "Hari loket tutup."]],
+  ["/en/tag/gratis/halaman/3/", ["Libur loket", "Hari loket tutup."]],
+  ["/en/", ["Libur loket"]],
+  ["/en/sitemap/", ["Libur loket"]]
+]) {
+  test(`text without a translation names its language, ${path}`, async ({ page }) => {
+    await buka(page, path);
+    expect(await languagesOf(page, texts)).toEqual(inLanguage(texts, "id-ID"));
+  });
+}
+
+test("the labels around an untranslated article stay in the language of the page", async ({ page }) => {
+  await buka(page, "/en/panduan/libur-loket/");
+  const labels = ["Not translated yet.", "Requirements and documents", "Steps", "Costs", "Frequently asked questions"];
+  expect(await languagesOf(page, labels)).toEqual(inLanguage(labels, "en-US"));
+
+  const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const nodes = blocks.map((block) => JSON.parse(block)).flatMap((block) => block["@graph"] ?? block);
+  expect(nodes.find((node) => node.headline === "Libur loket")?.inLanguage).toBe("id-ID");
 });
 
 /**

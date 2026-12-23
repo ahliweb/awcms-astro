@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../Breadcrumb.astro';
 import DisclaimerNote from '../DisclaimerNote.astro';
 import Ilustrasi from '../Ilustrasi.astro';
-import { artikelPerHalaman, getLocaleFromPath, getSiteUrl, localePath, siteConfig, tabTitleKey, urutanSeksiTab, type TabSlug } from '../../config/site';
+import { articleLang, artikelPerHalaman, getLocaleFromPath, getSiteUrl, localePath, siteConfig, tabTitleKey, urutanSeksiTab, type TabSlug } from '../../config/site';
 import { jalurHalaman, potongHalaman } from '../../lib/paginasi';
 import { tanggalPanjang, tanggalMesin } from '../../lib/tanggal';
 import { getArticles } from '../../lib/content';
@@ -112,6 +112,7 @@ const schema = collectionSchema(
     {articles.length === 0 && <p>{t(locale, 'tab.empty')}</p>}
     {articles.map((article) => {
       const { entry, slug } = article;
+      const lang = articleLang(article.isFallback);
       const imgInfo = getArticleVisual(article, tab, slug);
       return (
         <a href={localePath(locale, `/${tab}/${slug}/`)} class="card">
@@ -135,8 +136,8 @@ const schema = collectionSchema(
                 </span>
               )}
             </div>
-            <h2 class="card-title">{entry.data.title}</h2>
-            <p class="card-desc">{entry.data.description}</p>
+            <h2 class="card-title" lang={lang}>{entry.data.title}</h2>
+            <p class="card-desc" lang={lang}>{entry.data.description}</p>
             <div class="card-meta teks-aksen">
               <span>{t(locale, 'tab.readMoreCta')}</span>
             </div>

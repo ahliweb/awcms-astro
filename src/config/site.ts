@@ -44,6 +44,17 @@ export const localeHtmlLang = Object.fromEntries(
   locales.map((l) => [l, localeMeta[l].htmlLang])
 ) as Record<Locale, string>;
 
+/**
+ * `lang` for the words of an article, or nothing when the page says it already.
+ *
+ * An article without a translation shows its default-language text on another
+ * language's page. A screen reader picks its pronunciation from this attribute
+ * and cannot tell by itself (WCAG 3.1.2).
+ */
+export function articleLang(isFallback: boolean): string | undefined {
+  return isFallback ? localeHtmlLang[defaultLocale] : undefined;
+}
+
 export function isLocale(value: string): value is Locale {
   return (locales as readonly string[]).includes(value);
 }
