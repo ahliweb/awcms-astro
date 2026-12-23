@@ -76,6 +76,39 @@ describe("1.4.3 contrast of the text colours these rules actually use", () => {
     expect(body).toContain("color: var(--accent-hover)");
   });
 
+  test("text in the panel on the home page banner reaches 4.5:1 wherever it lands", () => {
+    // The panel stands on a gradient with a glow over it. The width of the
+    // window, the number of articles and the length of a section name decide
+    // where a line lands, so this takes the lightest ground it can ever get.
+    const channels = (color) =>
+      color.startsWith("#")
+        ? [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))
+        : color.match(/[\d.]+/g).map(Number);
+    const over = (layer, ground) => {
+      const [r, g, b, alpha] = channels(layer);
+      const mixed = channels(ground).map((c, i) => Math.round([r, g, b][i] * alpha + c * (1 - alpha)));
+      return `#${mixed.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+    };
+    const colors = (selector) => rule(home, selector).match(/#[0-9a-f]{6}|rgba\([^)]+\)/g);
+
+    const [glow] = colors(".hero-banner-grid::after");
+    const [panel] = colors(".hero-panel");
+    const [inUse] = colors(".panel-terbaru-daftar a:focus-visible");
+    const tooLow = [];
+    for (const stop of colors(".hero-banner-grid")) {
+      const atRest = over(panel, over(glow, stop));
+      for (const [text, ground] of [
+        ["--gelap-teks-redup", over(inUse, atRest)],
+        ["--gelap-emerald", over(inUse, atRest)],
+        ["--gelap-aksen", atRest]
+      ]) {
+        const ratio = contrast(token(":root", text), ground);
+        if (ratio < 4.5) tooLow.push(`${text} on ${ground}: ${ratio.toFixed(2)}`);
+      }
+    }
+    expect(tooLow).toEqual([]);
+  });
+
   for (const [selector, name] of themes) {
     test(`${name}: --accent-hover reaches 4.5:1 on every surface it is drawn on`, () => {
       const text = token(selector, "--accent-hover");
