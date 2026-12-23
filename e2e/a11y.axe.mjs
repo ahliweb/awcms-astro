@@ -596,7 +596,8 @@ async function followLink(page, hash) {
   const heading = await page.locator(hash).locator("h1, h2").first().boundingBox();
   const masthead = await page.locator(".header-wrapper").boundingBox();
   const covered = Math.max(0, (masthead?.y ?? 0) + (masthead?.height ?? 0));
-  expect(heading?.y).toBeGreaterThanOrEqual(covered);
+  // A browser scrolls by whole pixels, so a fraction of one can stay over the edge.
+  expect(Math.ceil(heading?.y)).toBeGreaterThanOrEqual(covered);
 }
 
 for (const [screen, viewport] of [
