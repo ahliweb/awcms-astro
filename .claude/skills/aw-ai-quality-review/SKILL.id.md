@@ -5,7 +5,7 @@ description: Meninjau tampilan, teks publik, rancangan visual, atau prototipe di
 
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](SKILL.md)
 
-<!-- i18n-source-hash: sha256:640247d0c08cd6ff50891907a8fce98ab5b9b28827ff0a546538ea03c7e80ec2 -->
+<!-- i18n-source-hash: sha256:e13e32175558c8d986e28dbea9254162757f2a13a6477656d3f4506a7d82b890 -->
 
 # awcms-astro — tinjauan kualitas keluaran AI
 
@@ -75,7 +75,7 @@ tinjauannya terlewat.
 
 | Perintah | Membuktikan | Tersisa untukmu |
 | --- | --- | --- |
-| `bun run test:a11y` | Tidak ada pelanggaran yang bisa dideteksi axe pada halaman yang terdaftar di `e2e/a11y.axe.mjs`, di kedua tema dan setiap preferensi baca. Kasus perilaku di berkas itu juga lulus: JavaScript mati, urutan judul, seksi tanpa artikel, kontrol yang dipakai selagi skrip dimuat, tautan token tanpa kode | Urutan fokus dan apakah label masuk akal. Axe tidak membaca halaman 404 dan halaman token buletin, dan `awcms` tiruan tidak bisa menyajikan tiga keadaan token: diterima, tidak valid, terlalu banyak percobaan |
+| `bun run test:a11y` | Tidak ada pelanggaran yang bisa dideteksi axe pada halaman yang terdaftar di `e2e/a11y.axe.mjs`, di kedua tema dan setiap preferensi baca. Kasus perilaku di berkas itu juga lulus: JavaScript mati, urutan judul, seksi tanpa artikel, kontrol yang dipakai selagi skrip dimuat, tautan token tanpa kode dan dengan setiap jawaban yang bisa datang | Urutan fokus dan apakah label masuk akal. Jawaban untuk tautan token diberikan oleh ujinya, jadi yang terbukti adalah halamannya, bukan apa yang benar-benar dikirim `awcms` |
 | `bun test tests/lebar-360.test.mjs` | Tidak ada lebar tetap di CSS yang merusak layar 360 px | Halaman yang benar-benar dirender |
 | `bun test tests/katalog-po.test.mjs` | Setiap kunci ada di setiap katalog | Apakah terjemahannya benar |
 | `bun run audit:konten` | Pada sebuah build: rasio dan format gambar, tautan mati, aset yang dijanjikan metadata, nama kunci di layar | Apakah teksnya benar |
