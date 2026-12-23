@@ -60,3 +60,7 @@ It is in [§Data flows and trust boundaries](../awcms-astro/standar-performa-dan
 - **Leave it undecided.** Not chosen: the first page with a sign-in would be built without a target.
 - **Move to edition 5.0 now.** Not decided here: raising an edition is a decision for both repos (`awcms` ADR-0068).
 - **Draw the diagram in this ADR.** Rejected, for the reason in §4.
+
+## Amendment (2026-12-24: methods nobody uses are refused)
+
+The server now answers 405 to every method except GET and HEAD, so that half of the second requirement in §3 is met. The log it also asks for is still missing, for the reason given there, and gap 12 stays open.

@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](permukaan-admin-user.md)
 
-<!-- i18n-source-hash: sha256:d82c13e88d676ae1610e6ded97b5c15f19d31aed0c77ea242618544218e6ce7a -->
+<!-- i18n-source-hash: sha256:049409d5456c3408512548dc292c2ae1a19443f4e2c128cc0a7e287eb1d60714 -->
 
 # Permukaan admin USER — bentuk, prasyarat, dan batasnya
 
@@ -104,6 +104,7 @@ dipegang dokumen lain gugur bersamaan:
 | **Sesi dan CSRF menjadi milikmu** | Situs yang menyalakan `permukaanAdmin` memikul sesi dan CSRF-nya sendiri. Itu biaya yang [ADR-0034](../adr/0034-publik-secara-bawaan-admin-hanya-bila-dinyatakan.md) nyatakan eksplisit supaya **dipilih, bukan diwarisi** |
 | **Cache publik dan cache terautentikasi WAJIB dipisah** | Cache yang melayani pengunjung anonim tidak boleh menyentuh respons terautentikasi — bentuk kebocoran yang paling mudah dibuat dan paling sulit dilihat |
 | **Postur CSP berlaku di jalur yang membawa kredensial** | [ADR-0019](../adr/0019-csp-ketat-dikirim-penyaji.md) ditulis untuk halaman publik; kebijakan yang sama kini menjaga halaman yang membawa sesi |
+| **Server menolak setiap metode selain GET dan HEAD** | [`server/penyaji.mjs`](../../server/penyaji.mjs) menjawab 405 sebelum permintaan sampai ke rute, jadi apa pun yang dikirim permukaan ini lewat POST, PUT, PATCH, atau DELETE gagal sampai metode itu dibuka di sana. Buka hanya di bawah prefiks yang dinyatakan, dan tambah ujinya di `tests/penyaji.test.mjs` |
 | **A01, A07, dan A09 OWASP kembali berlaku** | Matriks di [`standar-performa-dan-keamanan.md`](standar-performa-dan-keamanan.md) menulis "tidak berlaku" untuk sebagian besar kategori, **beserta alasannya** — dan alasan itulah yang berhenti benar di sini |
 | **Target ASVS naik ke level 2** | Halaman publik menargetkan level 1, dan setiap halaman yang meminta orang masuk menargetkan level 2 ([ADR-0062](../adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)). Belum ada yang memeriksa level 2 di sini, jadi pemeriksaan itu dilakukan sebelum halamannya tayang |
 | **Target aksesibilitas naik ke WCAG 2.2 AA** | Permukaan berkontrol membawa fokus yang berpindah dan target sentuh; lihat [`ui-ux-design-system.md`](ui-ux-design-system.md) |
