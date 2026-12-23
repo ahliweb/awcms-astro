@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](04-kesiapan.md)
 
-<!-- i18n-source-hash: sha256:c2587f8adc246e9fdde327b2a0db0fc75e9dc39fe9ed56c40a08e4025fc019c5 -->
+<!-- i18n-source-hash: sha256:588cc73889378f3372dbcddfb1f61d64d37455b9f7a269c9331b844c75c733e6 -->
 
 # 04 — Kesiapan, proof-of-concept, dan checklist
 
@@ -61,7 +61,9 @@ Bila salah satu tidak bisa dibuktikan, portal tidak lanjut — itulah gunanya Po
 
 **Identity & akses** — tanpa token di storage browser · cookie
 HttpOnly/Secure/SameSite · CSRF + Origin check · tenant server-derived · rotasi
-sesi · logout mencabut upstream · test negatif ada dan pernah merah.
+sesi · logout mencabut upstream · test negatif ada dan pernah merah · ASVS 4.0.3
+level 2 diperiksa per persyaratan
+([ADR-0062](../../adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)).
 
 **Rendering & cache** — nol berkas statis untuk rute privat · nol rute privat di
 sitemap · `private, no-store` pada portal · aset publik ber-hash `immutable`.

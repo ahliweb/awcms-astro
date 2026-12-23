@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](0061-development-flow-v2-1-and-a-mandatory-ai-output-quality-review.md)
 
-<!-- i18n-source-hash: sha256:d5cc998ae201ebfe7f75afec6af7abcb5459fb1b990629d7749318fdece88570 -->
+<!-- i18n-source-hash: sha256:c2f4f1bd0483201d39386120a089994bf2051e39f2c47973f1eea306a562bc69 -->
 
 # ADR-0061 — Alur pengembangan v2.1.0, dan tinjauan kualitas keluaran AI yang wajib untuk tampilan dan teks publik
 
@@ -79,3 +79,7 @@ Skill ini ditulis untuk repo ini dari standar lintas-portofolio internal. Konsep
 - **Menautkan skill di `awcms` alih-alih menyimpannya di sini.** Ditolak: pemeriksaannya milik repo itu. Ia menyebut `design:token-contrast:check`, yang tidak ada di sini, dan tidak menyebut `test:a11y`, yang ada.
 - **CI memeriksa catatannya.** Ditolak, dengan alasan di §4.
 - **Mengadopsi juga bukti rilis dan jalur darurat.** Ditolak untuk sekarang: repo ini tidak menjalankan layanan dan tidak menyimpan data. Situs yang menjalankannya bisa memutuskan sendiri.
+
+## Amandemen (2026-12-23: levelnya dipilih dan diagramnya digambar)
+
+Baris pertama tabel di §1 mencatat dua celah. [ADR-0062](0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.id.md) menutup keduanya: halaman publik menargetkan ASVS level 1, halaman yang meminta orang masuk menargetkan level 2, dan diagramnya ada di [`standar-performa-dan-keamanan.id.md`](../awcms-astro/standar-performa-dan-keamanan.id.md) §Alur data dan batas kepercayaan.

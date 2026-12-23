@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](permukaan-admin-user.md)
 
-<!-- i18n-source-hash: sha256:1a42c4587d7dae6f7877ed5343faadf59533e288addc7e1fb942b87b9140b9c5 -->
+<!-- i18n-source-hash: sha256:d82c13e88d676ae1610e6ded97b5c15f19d31aed0c77ea242618544218e6ce7a -->
 
 # Permukaan admin USER — bentuk, prasyarat, dan batasnya
 
@@ -105,6 +105,7 @@ dipegang dokumen lain gugur bersamaan:
 | **Cache publik dan cache terautentikasi WAJIB dipisah** | Cache yang melayani pengunjung anonim tidak boleh menyentuh respons terautentikasi — bentuk kebocoran yang paling mudah dibuat dan paling sulit dilihat |
 | **Postur CSP berlaku di jalur yang membawa kredensial** | [ADR-0019](../adr/0019-csp-ketat-dikirim-penyaji.md) ditulis untuk halaman publik; kebijakan yang sama kini menjaga halaman yang membawa sesi |
 | **A01, A07, dan A09 OWASP kembali berlaku** | Matriks di [`standar-performa-dan-keamanan.md`](standar-performa-dan-keamanan.md) menulis "tidak berlaku" untuk sebagian besar kategori, **beserta alasannya** — dan alasan itulah yang berhenti benar di sini |
+| **Target ASVS naik ke level 2** | Halaman publik menargetkan level 1, dan setiap halaman yang meminta orang masuk menargetkan level 2 ([ADR-0062](../adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)). Belum ada yang memeriksa level 2 di sini, jadi pemeriksaan itu dilakukan sebelum halamannya tayang |
 | **Target aksesibilitas naik ke WCAG 2.2 AA** | Permukaan berkontrol membawa fokus yang berpindah dan target sentuh; lihat [`ui-ux-design-system.md`](ui-ux-design-system.md) |
 | **Postur header lintas-origin wajib ditinjau ULANG** | Alasan resmi repo ini tidak mengirim COOP/CORP adalah "tidak punya sesi untuk dipagari", dan alasan penolakan SRI adalah "tidak ada sumber daya lintas-origin". Keduanya premis, bukan prinsip, dan keduanya gugur di sini |
 | **Dua nama `Vary` terlarang tetap berlaku, dan di sinilah ia mulai menggoda** | [ADR-0041](../adr/0041-locale-stays-at-the-root-and-two-vary-names-are-refused.md) menolak `Vary: Cookie` dan `Vary: Accept-Language` pada setiap respons. Permukaan admin adalah hal pertama yang punya cookie yang layak divariasikan — sementara halaman publik di sebelahnya tetap `public` dan tetap bisa di-cache. `awcms` menjawabnya dengan membuat `/admin` `private, no-store` dan mengeluarkannya sama sekali dari prefiks locale (ADR-0098 keputusan 6 di sana); permukaan yang dinyatakan di sini melakukan hal yang sama alih-alih menjangkau `Vary` |

@@ -100,8 +100,8 @@ sixth, `Strict-Transport-Security`, is sent **only in production**
 ([ADR-0029](docs/adr/0029-hsts-digerbangi-produksi-tanpa-includesubdomains.md)) —
 because HSTS applies to a HOST and cannot be revoked from the site's side, so a
 single local preview that sent it would lock every other project on `localhost`
-for a year. The full posture — ten numbered gaps, now all closed, their rows
-kept in the table — is in
+for a year. The full posture, with a numbered list of gaps and the state of
+each, is in
 [`docs/awcms-astro/standar-performa-dan-keamanan.md`](docs/awcms-astro/standar-performa-dan-keamanan.md).
 
 "The next build" does not mean waiting for someone to press a button: awcms
@@ -403,7 +403,7 @@ lets it need no `node_modules` at all.
 | [`.changesets/README.md`](.changesets/README.md)                                      | How to write a change note              |
 | [`docs/awcms-astro/README.md`](docs/awcms-astro/README.md)                            | The standard's position in the AWCMS family |
 | [`docs/awcms-astro/standar-teknis.md`](docs/awcms-astro/standar-teknis.md)            | The binding technical rules             |
-| [`docs/awcms-astro/standar-performa-dan-keamanan.md`](docs/awcms-astro/standar-performa-dan-keamanan.md) | The map to OWASP/ASVS/ISO 27001/SSDF + Core Web Vitals, and ten numbered gaps — all closed, their rows kept in the table |
+| [`docs/awcms-astro/standar-performa-dan-keamanan.md`](docs/awcms-astro/standar-performa-dan-keamanan.md) | The map to OWASP/ASVS/ISO 27001/SSDF + Core Web Vitals, the data flows with their trust boundaries, and the numbered gaps with the state of each |
 | [`docs/awcms-astro/ui-ux-design-system.md`](docs/awcms-astro/ui-ux-design-system.md)  | Design tokens, components, accessibility |
 | [`docs/awcms-astro/integrasi-awcms.md`](docs/awcms-astro/integrasi-awcms.md)          | The integration contract with awcms     |
 | [`docs/deploy-coolify.md`](docs/deploy-coolify.md)                                    | Deploying and rebuilding by webhook     |

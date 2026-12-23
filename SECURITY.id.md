@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](SECURITY.md)
 
-<!-- i18n-source-hash: sha256:e0ea5edbbc82191f4849b6e6422b97232ee9f874ae47156be9c2c2f4d45f9237 -->
+<!-- i18n-source-hash: sha256:52fe97030a0938da091ca83285a164dd04702900c6b4e7821b774f8f925a1ca7 -->
 
 # Kebijakan Keamanan
 
@@ -34,7 +34,7 @@ Yang tetap relevan:
 
 Pemetaan lengkap ke **OWASP Top 10 2021, OWASP ASVS 4.0.3, OWASP Secure Headers Project, ISO/IEC 27001:2022 Annex A, dan NIST SSDF SP 800-218** ada di [`docs/awcms-astro/standar-performa-dan-keamanan.md`](docs/awcms-astro/standar-performa-dan-keamanan.md) ([ADR-0028](docs/adr/0028-jangkar-standar-performa-dan-keamanan.md)).
 
-Dokumen itu memuat **daftar celah**, dan daftar itu sengaja publik: kesepuluh celah bernomornya kini tertutup, dan baris yang tertutup tetap di tabel beserta pemeriksanya masing-masing.
+Dokumen itu memuat **daftar celah**, dan daftar itu sengaja publik: setiap baris menyebut apakah celahnya masih terbuka, dan baris yang tertutup tetap di tabel beserta pemeriksanya masing-masing. Dokumen itu juga menggambar alur data dan batas kepercayaannya.
 
 Dua batas yang dinyatakan terus terang — bukan celah, melainkan keadaan yang diterima sadar: berkas `.astro` tidak teranalisis statik (aturan OpenGrep hanya mencakup JavaScript dan TypeScript, dan ringkasan run menyatakannya), dan Core Web Vitals diukur lab, bukan pada kunjungan nyata (RUM ditolak karena mengumpulkan data pembaca). Melaporkan keduanya lagi tidak menambah informasi; melaporkan **akibat konkret**-nya pada sebuah deployment nyata, menambah.
 
