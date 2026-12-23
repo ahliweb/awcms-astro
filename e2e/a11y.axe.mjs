@@ -536,6 +536,47 @@ test("the results heading leaves with the last result", async ({ page }) => {
   await expect(heading).toHaveCount(0);
 });
 
+const SEARCH_CALLS = "**/api/v1/site-search/query*";
+const SEARCH_FAILED = "Pencarian tidak bisa dijalankan saat ini. Coba lagi sebentar lagi.";
+
+/**
+ * Whatever stands under the message reads as the answer to the words in the
+ * box. After a failed search that would be the answer to other words, and each
+ * filter above it would search for those other words again.
+ */
+test("a failed search leaves nothing of the search before it", async ({ page }) => {
+  await buka(page, "/cari/?q=paspor");
+  const filters = page.locator("[data-cari-facet] > *");
+  await expect(filters.first()).toBeVisible();
+
+  await page.route(SEARCH_CALLS, (route) => route.abort());
+  await page.locator("[data-cari-input]").fill("akta");
+  await page.locator(".cari-tombol").click();
+
+  await expect(page.locator("[data-cari-status]")).toHaveText(SEARCH_FAILED);
+  await expect(page.locator("[data-cari-hasil] > *")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Hasil", exact: true })).toHaveCount(0);
+  await expect(filters).toHaveCount(0);
+});
+
+/** The results already on screen still answer the words in the box. */
+test("a failed next page keeps the results before it", async ({ page }) => {
+  await page.route(SEARCH_CALLS, async (route) => {
+    if (new URL(route.request().url()).searchParams.has("cursor")) return route.abort();
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.nextCursor = "next-page";
+    return route.fulfill({ response, json });
+  });
+  await buka(page, "/cari/?q=paspor");
+  const results = page.locator("[data-cari-hasil] > *");
+  await expect(results).toHaveCount(2);
+
+  await page.locator("[data-cari-lanjut]").click();
+  await expect(page.locator("[data-cari-status]")).toHaveText(SEARCH_FAILED);
+  await expect(results).toHaveCount(2);
+});
+
 /**
  * The masthead sticks to the top of a wide screen, and whatever the browser
  * scrolls to the very top lands under it. WCAG 2.4.11 asks that a control with
