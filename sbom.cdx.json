@@ -6,8 +6,8 @@
     "component": {
       "type": "application",
       "name": "awcms-astro",
-      "version": "0.7.5",
-      "purl": "pkg:npm/awcms-astro@0.7.5"
+      "version": "0.7.6",
+      "purl": "pkg:npm/awcms-astro@0.7.6"
     }
   },
   "components": [

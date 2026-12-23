@@ -8,6 +8,115 @@ Berkas ini diisi `bun run release` dengan melipat seluruh changeset di [`.change
 
 Sejak [ADR-0040](docs/adr/0040-changeset-menyatakan-bump-semver.md) setiap changeset menyatakan `bump: major | minor | patch`, dan versi berikutnya adalah bump TERBESAR di antara yang menunggu — jadi besar sebuah rilis adalah akibat dari isinya, bukan keputusan terpisah yang diambil saat merilis.
 
+## [0.7.6] — 2026-12-23
+
+> **Build integrasi tidak berjalan pada rilis ini.** `AWCMS_API_URL` kosong,
+> yang normal untuk repo template ini sendiri — jadi `bun run build`,
+> `bun run audit:konten`, dan lapis penyaji/CSP di `bun test` DILEWATI, bukan
+> lulus. Sebuah situs yang dibangun dari template ini mengisi variabel itu dan
+> menjalankan ketiganya.
+
+### Target level ASVS dan diagram alur data
+
+Pemilik memilih targetnya (ADR-0062): halaman publik menargetkan OWASP ASVS 4.0.3 level 1, dan halaman yang meminta orang masuk menargetkan level 2.
+
+- `standar-performa-dan-keamanan.md` kini menggambar alur datanya: apa yang lewat dari satu pihak ke pihak lain, dan siapa yang memeriksanya.
+- Celah 12 dibuka di dokumen yang sama. Belum ada yang memeriksa level 1 per persyaratan, dan dua persyaratan diketahui belum terpenuhi: HSTS tidak mencakup subdomain, dan server juga menjawab metode HTTP yang tidak dipakai dengan halamannya.
+- Ringkasan di dokumen lain tidak lagi menyebut jumlah celah, karena angka itu sudah pernah basi.
+
+### Ujung daftar berpaginasi terbaca, dan axe membaca semua jenis halaman
+
+Di halaman pertama dan terakhir sebuah daftar, "← Sebelumnya" atau "Berikutnya →" yang tidak berlaku tampil pudar sampai sulit dibaca, di tema terang dan gelap.
+
+- Teks itu sekarang memakai warna teks redup situs dan tanpa garis tepi, jadi terbaca dan tidak menyerupai tombol. Letaknya tidak berubah.
+- `bun run test:a11y` sekarang juga membuka halaman 404, dua halaman tautan buletin beserta setiap jawabannya, halaman kedua sebuah daftar, dan pencarian bahasa Inggris. Cacat di atas ditemukan oleh tambahan ini.
+
+### Pencarian yang gagal tidak menyisakan hasil kata sebelumnya
+
+Bila sebuah pencarian gagal, misalnya karena koneksi putus, hasil dan filter dari kata sebelumnya tetap tampil di bawah pesan galat. Itu terbaca sebagai jawaban atas kata yang baru diketik, dan setiap filter di sana mencari kata yang lama lagi.
+
+- Hasil dan filter itu sekarang hilang begitu pencarian baru gagal. Yang tersisa kotak pencarian dan pesan galatnya.
+- Bila yang gagal hanya "Muat lebih banyak", hasil di layar tetap ada, karena masih menjawab kata di kotak.
+- `bun run test:a11y` memeriksa keduanya.
+
+### Catatan riset tentang disiplin implementasi kode
+
+Isu #268 menanyakan apakah panduan publik tentang disiplin koding agen AI menambah sesuatu di atas aturan repo ini. Jawabannya ditulis di `docs/research/` beserta buktinya, supaya keputusannya tidak diulang dari ingatan.
+
+- Sebagian besar sudah menjadi aturan di sini; celahnya kecil dan tidak diadopsi.
+- Ada protokol pembanding dengan satu kasus nyata di halaman pencarian. Pilot belum dijalankan karena pemilik belum mengotorisasinya.
+- Tidak ada aturan, gerbang, kode, atau dependensi yang berubah.
+
+### Teks antarmuka hanya mengatakan yang benar
+
+Semua teks antarmuka diperiksa terhadap kode, di kedua bahasa. Yang keliru diperbaiki:
+
+- **Privasi.** Halaman itu mengatakan dua kunjungan tidak bisa dikaitkan. Situs ini memang tidak mengirim pengenal, tetapi CMS juga menerima alamat IP dan jenis peramban, dan dapat menyimpannya. Halamannya sekarang mengatakan itu. Halaman itu juga menyebut bahwa pengaturan aksesibilitas disimpan di peramban, bahwa buletin dapat dikirim lewat penyedia layanan surel, dan bahwa berhenti berlangganan perlu menekan tombol ([amandemen ADR-0044](docs/adr/0044-what-a-page-view-may-cost-a-reader.md)).
+- **Buletin.** Jawaban setelah mendaftar, mengonfirmasi, atau berhenti tampil dalam bahasa halaman. Sebelumnya selalu berbahasa Inggris ([amandemen ADR-0049](docs/adr/0049-a-reader-may-subscribe-and-the-first-write-from-a-strangers-browser.md)). Permintaan yang gagal tidak lagi selalu disebut masalah koneksi.
+- **Beranda.** "Informasi resmi", "yang bisa dipercaya", "ditinjau berkala", dan "tanpa form pengumpul data" dihapus: tidak ada yang mendukungnya, dan situs ini sendiri menyatakan bukan kanal resmi. Tanggal terbaru disebut "Terakhir diperbarui". Deskripsi bawaan dan data terstruktur menerangkan isi situs, bukan templatnya.
+- **Pencarian.** Tanpa JavaScript, halaman itu menyarankan kategori dan tag, padahal tidak ada halaman yang mendaftarnya. Sekarang ada tautan ke peta situs.
+- **Lainnya.** Angka di depan kata Inggris ("1 articles") diganti bentuk yang benar untuk satu dan banyak. Emoji di depan label dihapus karena ikut dibacakan pembaca layar. Catatan "bukan nasihat resmi" tidak lagi muncul di halaman pencarian dan halaman tautan buletin, yang tidak memuat nasihat apa pun.
+
+Situs turunan yang mengubah katalognya sendiri perlu memeriksa kalimat yang sama di sana. Key `home.articleCount` dihapus; kartu kanal di beranda memakai `arsip.jumlah`.
+
+### Kotak catatan ikut gelap di perangkat gelap tanpa JavaScript
+
+Tanpa JavaScript tidak ada tema yang dipasang, jadi perangkat pembaca yang menentukan. Di perangkat gelap seluruh halaman ikut gelap, kecuali kotak catatan dan kotak peringatan: keduanya tetap berlatar terang.
+
+- Keduanya sekarang memakai warna tema gelap di keadaan itu. Dengan JavaScript, dan di perangkat terang, tidak ada yang berubah.
+- `bun run test:a11y` membandingkan warna kedua kotak di perangkat gelap dengan warnanya di tema gelap.
+
+### Pencarian hanya menampilkan jawaban atas kata di kotak
+
+Cacat kecil di halaman pencarian yang terlihat pada koneksi lambat atau putus.
+
+- Jawaban yang datang setelah kotak pencarian dikosongkan tidak lagi muncul di halaman.
+- "Muat lebih banyak" hilang selama pencarian baru berjalan. Sebelumnya tombol itu menambahkan hasil kata baru di bawah hasil kata lama.
+- Bila "Muat lebih banyak" gagal, tombolnya tetap ada. Pesannya meminta mencoba lagi, dan tombol itulah caranya.
+- Kelompok filter yang tidak punya satu pun pilihan yang bisa dibaca tidak lagi tampil sebagai judul kosong.
+- Layanan tiruan untuk `bun run test:a11y` sekarang menamai jenis konten dan daftar saran seperti `awcms`, jadi filter "Jenis konten" ikut diperiksa.
+
+### Hasil pencarian punya judul sendiri
+
+Pembaca layar menelusuri halaman lewat judulnya. Di halaman pencarian, hasil berada tepat di bawah judul kelompok filter terakhir, misalnya "Kanal", jadi terdengar sebagai bagian dari kelompok itu.
+
+- Di atas hasil sekarang ada judul "Hasil" ("Results" dalam bahasa Inggris). Judul itu hanya tampil selama ada hasil.
+- Situs turunan dengan bahasa lain menambah kunci `cari.results.heading` di katalog bahasanya; `bun test` menyebutnya bila terlewat.
+- `bun run test:a11y` memeriksa judul mana yang berada di atas hasil pertama, dalam kedua bahasa, dan bahwa judul itu hilang saat tidak ada yang cocok.
+
+### Peta situs menaut ke halaman seksinya
+
+Peta situs menyebut nama setiap seksi, tetapi hanya artikelnya yang bisa diklik. Seksi yang belum berisi artikel tidak punya tautan sama sekali di sana.
+
+- Setiap judul seksi sekarang menaut ke halaman seksinya, di kedua bahasa.
+- Deskripsi halamannya mengatakan apa yang benar-benar terdaftar: semua kanal dan artikel. Sebelumnya tertulis "seluruh halaman", dan itu tidak benar.
+- Seksi baru yang belum punya nama di katalog bahasa tampil dengan labelnya, bukan dengan nama kunci. `bun test` sekarang menolak pemanggilan seperti itu di seluruh kode.
+
+### Artikel yang belum diterjemahkan menyebut bahasanya
+
+Artikel tanpa terjemahan tampil dalam bahasa Indonesia di halaman Inggris. Markup-nya mengaku berbahasa Inggris, jadi pembaca layar melafalkannya dengan bunyi yang salah (WCAG 3.1.2).
+
+- Judul, ringkasan, isi, syarat, langkah, biaya, dan tanya jawab artikel itu sekarang membawa `lang` bahasa aslinya, di halaman artikel dan di setiap daftar yang menampilkannya. Label halamannya tetap dalam bahasa halaman.
+- `inLanguage` pada data terstruktur artikel itu menyebut bahasa teksnya.
+- `bun run test:a11y` membuka artikel seperti itu, dan `bun test` menolak tempat baru yang mencetak judul atau ringkasan artikel tanpa `lang`.
+
+### `bun test` tidak lagi gagal palsu di mesin yang penuh
+
+Lima uji menjalankan sebuah audit atas seluruh repo, dan memakai batas bawaan Bun, 5 detik. Di mesin yang longgar satu audit selesai jauh di bawah satu detik. Di mesin yang penuh satu di antaranya dihentikan di detik kelima, dan `bun test` merah tanpa ada yang salah.
+
+- Kelima uji itu sekarang punya batas 60 detik. Uji lain tetap memakai batas bawaan.
+
+### Cacat tampilan yang ditemukan saat meninjau semua halaman
+
+Setiap jenis halaman dibuka pada lima lebar layar, di kedua tema, dan tanpa JavaScript. Yang ditemukan diperbaiki di sini.
+
+- **Buletin.** Jawaban setelah mendaftar terbaca di tema terang; kontrasnya sebelumnya 4,08:1. Halaman dari tautan surel menampilkan satu tombol yang jelas dan tidak lagi menawarkan berbagi tautan pribadi itu.
+- **Artikel.** Nominal biaya berdiri tepat sesudah nama biayanya, dalam satu baris, jadi terlihat di ponsel tanpa menggulir tabel. Kutipan dan daftar menjorok, setiap jenis biaya punya lencana, dan syarat, langkah, biaya, serta tanya jawab menjadi bagian tersendiri di urutan judul.
+- **Halaman 404** menyebut hal yang sama dalam setiap bahasa situs, dengan tautan ke berandanya.
+- **Tombol berbagi.** Ikonnya tidak lagi mengecil di ponsel, dan setiap nama tetap satu baris. Tombol X tetap terlihat di perangkat gelap tanpa JavaScript.
+- **Di semua halaman**, tombol dan kolom isian memakai huruf situs. Jarak di bawah remah roti, letak "Sebelumnya" dan "Berikutnya" di ponsel, dan beberapa jarak di beranda dibetulkan.
+- Beberapa deklarasi CSS yang selalu kalah dari aturan sesudahnya dihapus.
+
 ## [0.7.5] — 2026-12-23
 
 > **Build integrasi tidak berjalan pada rilis ini.** `AWCMS_API_URL` kosong,
