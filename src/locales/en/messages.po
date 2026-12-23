@@ -400,6 +400,9 @@ msgstr "Load more"
 msgid "cari.noscript"
 msgstr "Search needs JavaScript."
 
+msgid "cari.semuaArtikel"
+msgstr "See every article in the sitemap"
+
 msgid "cari.takAktif"
 msgstr "Search is not switched on for this site."
 

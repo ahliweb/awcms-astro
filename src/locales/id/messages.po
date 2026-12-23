@@ -400,6 +400,9 @@ msgstr "Muat lebih banyak"
 msgid "cari.noscript"
 msgstr "Pencarian membutuhkan JavaScript."
 
+msgid "cari.semuaArtikel"
+msgstr "Lihat semua artikel di peta situs"
+
 msgid "cari.takAktif"
 msgstr "Pencarian belum aktif di situs ini."
 
