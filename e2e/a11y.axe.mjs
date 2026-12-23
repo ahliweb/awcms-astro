@@ -655,6 +655,28 @@ test.describe("JavaScript off", () => {
     });
   }
 
+  // The theme button is gone here, so the device decides. The page turned dark
+  // on a dark device, and its note boxes stayed light.
+  for (const kind of ["disclaimer-box", "warning-box"]) {
+    test(`a dark device gets the dark ${kind}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: "dark" });
+      await page.goto("/");
+
+      // No page of the template has a warning box, so the note takes its class.
+      const [onDevice, inDarkTheme] = await page.locator(".disclaimer-box").evaluate((box, kind) => {
+        const colors = () => {
+          const { backgroundColor, borderLeftColor, color } = getComputedStyle(box);
+          return { backgroundColor, borderLeftColor, color };
+        };
+        box.className = kind;
+        const onDevice = colors();
+        document.documentElement.setAttribute("data-theme", "dark");
+        return [onDevice, colors()];
+      }, kind);
+      expect(onDevice).toEqual(inDarkTheme);
+    });
+  }
+
   // Both pages are one component. Its note once said "subscribing" on the page
   // a reader opens to stop the newsletter.
   for (const [path, note] of [
