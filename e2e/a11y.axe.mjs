@@ -786,7 +786,7 @@ for (const [path, texts] of [
   ],
   ["/en/panduan/paspor/", ["Libur loket"]],
   ["/en/panduan/halaman/2/", ["Libur loket", "Hari loket tutup."]],
-  ["/en/tag/gratis/halaman/2/", ["Libur loket", "Hari loket tutup."]],
+  ["/en/tag/gratis/halaman/3/", ["Libur loket", "Hari loket tutup."]],
   ["/en/", ["Libur loket"]],
   ["/en/sitemap/", ["Libur loket"]]
 ]) {

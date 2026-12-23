@@ -37,6 +37,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import DisclaimerNote from '../DisclaimerNote.astro';
 import Ilustrasi from '../Ilustrasi.astro';
 import {
+  articleLang,
   siteConfig,
   getLocaleFromPath,
   localePath,
@@ -203,7 +204,7 @@ const sorotanVisual = sorotan
                       {tanggalPanjang(locale, butir.artikel.entry.data.publishedDate)}
                     </time>
                   </span>
-                  <span class="panel-terbaru-tajuk">{butir.artikel.entry.data.title}</span>
+                  <span class="panel-terbaru-tajuk" lang={articleLang(butir.artikel.isFallback)}>{butir.artikel.entry.data.title}</span>
                 </a>
               </li>
             ))}
@@ -305,8 +306,8 @@ const sorotanVisual = sorotan
             </time>
           </span>
         </div>
-        <h2 class="sorotan-judul">{sorotan.artikel.entry.data.title}</h2>
-        <p class="sorotan-ringkas">{sorotan.artikel.entry.data.description}</p>
+        <h2 class="sorotan-judul" lang={articleLang(sorotan.artikel.isFallback)}>{sorotan.artikel.entry.data.title}</h2>
+        <p class="sorotan-ringkas" lang={articleLang(sorotan.artikel.isFallback)}>{sorotan.artikel.entry.data.description}</p>
         {/* Hanya bila artikelnya BENAR-BENAR pernah diubah setelah terbit —
             baris "diperbarui" yang selalu menampilkan tanggal terbit adalah
             klaim koreksi yang tidak pernah terjadi (ADR-0033). */}

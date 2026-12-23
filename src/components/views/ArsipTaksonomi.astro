@@ -22,7 +22,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../Breadcrumb.astro';
 import DisclaimerNote from '../DisclaimerNote.astro';
 import Ilustrasi from '../Ilustrasi.astro';
-import { artikelPerHalaman, getLocaleFromPath, getSiteUrl, localePath, tabTitleKey, siteConfig } from '../../config/site';
+import { articleLang, artikelPerHalaman, getLocaleFromPath, getSiteUrl, localePath, tabTitleKey, siteConfig } from '../../config/site';
 import { potongHalaman } from '../../lib/paginasi';
 import { arsipMenurutSlug, jalurArsip } from '../../lib/arsip-taksonomi';
 import type { JenisArsip } from '../../lib/awcms/taksonomi';
@@ -118,6 +118,7 @@ function labelSeksi(tab: string): string {
   <div class="grid-cards">
     {articles.map((article) => {
       const { entry, slug } = article;
+      const lang = articleLang(article.isFallback);
       const tab = entry.data.kategori;
       const imgInfo = getArticleVisual(article, tab, slug);
       return (
@@ -137,8 +138,8 @@ function labelSeksi(tab: string): string {
               </time>
               <span class="kartu-seksi">{labelSeksi(tab)}</span>
             </div>
-            <h2 class="card-title">{entry.data.title}</h2>
-            <p class="card-desc">{entry.data.description}</p>
+            <h2 class="card-title" lang={lang}>{entry.data.title}</h2>
+            <p class="card-desc" lang={lang}>{entry.data.description}</p>
             <div class="card-meta teks-aksen">
               <span>{t(locale, 'tab.readMoreCta')}</span>
             </div>
