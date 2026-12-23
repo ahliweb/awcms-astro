@@ -808,7 +808,10 @@ Four things to know before touching headers, cache, or the performance budget:
   to `awcms` would be billing a promise that was never made. Moving up an edition
   is a family-level decision, not a repo-level one — two matrices on two
   different editions cannot be added together, and their numbering differences
-  will be read as control gaps.
+  will be read as control gaps. **The ASVS target is level 1 for public pages and
+  level 2 for any page that asks people to sign in**
+  ([ADR-0062](docs/adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)).
+  A target is not a result: do not write that a site meets level 1.
 - **This repo's differences from `awcms` are recorded in that family manifest,
   and there are FIVE** — not two, and not only the ones born here. The three
   already known: HSTS without `includeSubDomains` (ADR-0029 here), COOP/CORP not
@@ -834,15 +837,12 @@ Four things to know before touching headers, cache, or the performance budget:
   ≤ 200 ms is used as its proxy — and p75 of REAL visits is still unmeasured
   because RUM is refused; both are written plainly rather than left looking
   guarded. Do not write "meets Core Web Vitals" from lab results.
-- **All ten gaps are now closed** (six on 4 August 2026; SBOM, static analysis,
-  and lab Core Web Vitals followed on 5 August — ADR-0031/ADR-0032; the tenth was
-  found and closed on 6 August 2026, and it was not a missing control but two
-  checkers that were never executed in the repo where both were written), **and a
-  closed row STAYS in the table.** Each names its checker, and a closed row stays
-  in the table: deleted, it will be proposed again as a new finding, and its
-  checker will be loosened by someone who does not know why it exists. Closing a
-  gap without its checker moves it from "known open" to "believed closed", and
-  the second is worse.
+- **The gaps are numbered in that document's table, and a closed row STAYS
+  there.** The table says which ones are open. Each closed row names its checker:
+  deleted, it will be proposed again as a new finding, and its checker will be
+  loosened by someone who does not know why it exists. Closing a gap without its
+  checker moves it from "known open" to "believed closed", and the second is
+  worse.
 
 ## Definition of Done
 
@@ -913,7 +913,8 @@ Four things to know before touching headers, cache, or the performance budget:
       also updates its row in
       `docs/awcms-astro/standar-performa-dan-keamanan.md`. The "State" column
       there **cannot be machine-gated** — a row can read "Met" after its control
-      has been removed, and nothing will go red.
+      has been removed, and nothing will go red. A change to what goes from one
+      party to another also updates the data-flow diagrams there (ADR-0062).
 - [ ] The build output carries no styles or scripts inside its HTML. `bun test`
       after `bun run build` runs `tests/keluaran-csp.test.mjs` over
       `dist/client/` — with no build result, that gate SKIPS itself and says so.

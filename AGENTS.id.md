@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](AGENTS.md)
 
-<!-- i18n-source-hash: sha256:63e2cff6bac9522877da1718ceb9ad566c95cbb0e271ea2d38c69d9424a9bdd2 -->
+<!-- i18n-source-hash: sha256:4995e7add6429f570f03f882355e01af2c3bc410e56ec03a85f7d27de6143185 -->
 
 # AGENTS.md — kontrak kerja `awcms-astro`
 
@@ -832,7 +832,10 @@ performa:
   menagihkannya ke `awcms` berarti menagih janji yang tidak pernah dibuat. Naik
   edisi adalah keputusan tingkat keluarga, bukan tingkat repo — dua matriks pada
   dua edisi berbeda tidak bisa dijumlahkan, dan selisih penomorannya akan dibaca
-  sebagai celah kontrol.
+  sebagai celah kontrol. **Target ASVS-nya level 1 untuk halaman publik dan
+  level 2 untuk setiap halaman yang meminta orang masuk**
+  ([ADR-0062](docs/adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)).
+  Target bukan hasil: jangan menulis bahwa sebuah situs memenuhi level 1.
 - **Selisih repo ini dari `awcms` dicatat di manifest keluarganya, dan jumlahnya
   LIMA** — bukan dua, dan bukan hanya yang lahir di sini. Ketiga yang sudah
   dikenal: HSTS tanpa `includeSubDomains` (ADR-0029 di sini), COOP/CORP yang
@@ -859,16 +862,12 @@ performa:
   TBT ≤ 200 ms dipakai sebagai proksinya — dan p75 kunjungan NYATA tetap tidak
   diukur karena RUM ditolak; keduanya ditulis apa adanya alih-alih dibiarkan
   tampak terjaga. Jangan menulis "memenuhi Core Web Vitals" dari hasil lab.
-- **Kesepuluh celah kini tertutup** (enam pada 4 Agustus 2026; SBOM, analisis
-  statik, dan Core Web Vitals lab menyusul 5 Agustus — ADR-0031/ADR-0032; yang
-  kesepuluh ditemukan dan ditutup 6 Agustus 2026, dan ia bukan kontrol yang
-  hilang melainkan dua pemeriksa yang tidak pernah dieksekusi di repo tempat
-  keduanya ditulis), **dan baris yang tertutup TETAP di tabel.**
-  Tiap satunya menyebut pemeriksanya, dan baris yang tertutup TETAP di tabel:
-  dihapus, ia akan diusulkan lagi sebagai temuan baru, dan pemeriksanya akan
-  dilonggarkan oleh orang yang tidak tahu kenapa ia ada. Menutup sebuah celah
-  tanpa pemeriksanya berarti memindahkannya dari "diketahui terbuka" ke "dikira
-  tertutup", dan yang kedua lebih buruk.
+- **Celahnya bernomor di tabel dokumen itu, dan baris yang tertutup TETAP di
+  sana.** Tabelnya menyebut mana yang masih terbuka. Tiap baris yang tertutup
+  menyebut pemeriksanya: dihapus, ia akan diusulkan lagi sebagai temuan baru, dan
+  pemeriksanya akan dilonggarkan oleh orang yang tidak tahu kenapa ia ada.
+  Menutup sebuah celah tanpa pemeriksanya berarti memindahkannya dari "diketahui
+  terbuka" ke "dikira tertutup", dan yang kedua lebih buruk.
 
 ## Definition of Done
 
@@ -947,6 +946,8 @@ performa:
       `docs/awcms-astro/standar-performa-dan-keamanan.md`. Kolom "Keadaan" di
       sana **tidak bisa digerbangi mesin** — sebuah baris bisa berbunyi
       "Terpenuhi" setelah kontrolnya dicabut, dan tidak ada yang akan merah.
+      Perubahan pada apa yang lewat dari satu pihak ke pihak lain ikut memperbarui
+      diagram alur data di sana (ADR-0062).
 - [ ] Keluaran build tidak membawa gaya maupun skrip di dalam HTML-nya.
       `bun test` setelah `bun run build` menjalankan `tests/keluaran-csp.test.mjs`
       atas `dist/client/` — tanpa hasil build, gerbang itu MELEWATI dirinya dan

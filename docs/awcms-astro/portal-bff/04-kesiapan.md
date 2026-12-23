@@ -64,7 +64,8 @@ matrix tested · a private `awcms` origin · the static rollback documented & tr
 **Identity & access** — no token in browser storage · an
 HttpOnly/Secure/SameSite cookie · CSRF + Origin check · a server-derived tenant ·
 session rotation · logout revoking upstream · negative tests that exist and have
-been red.
+been red · ASVS 4.0.3 level 2 checked requirement by requirement
+([ADR-0062](../../adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)).
 
 **Rendering & cache** — zero static files for private routes · zero private
 routes in the sitemap · `private, no-store` on the portal · hashed public assets

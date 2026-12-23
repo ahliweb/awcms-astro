@@ -32,7 +32,7 @@ What remains relevant:
 
 The full mapping to **OWASP Top 10 2021, OWASP ASVS 4.0.3, the OWASP Secure Headers Project, ISO/IEC 27001:2022 Annex A, and NIST SSDF SP 800-218** is in [`docs/awcms-astro/standar-performa-dan-keamanan.md`](docs/awcms-astro/standar-performa-dan-keamanan.md) ([ADR-0028](docs/adr/0028-jangkar-standar-performa-dan-keamanan.md)).
 
-That document carries a **list of gaps**, and the list is deliberately public: all ten of its numbered gaps are now closed, and a closed row stays in the table together with its checker.
+That document carries a **list of gaps**, and the list is deliberately public: each row says whether the gap is open, and a closed row stays in the table together with its checker. It also draws the data flows and their trust boundaries.
 
 Two limits are stated plainly — not gaps, but conditions accepted knowingly: `.astro` files are not statically analysed (the OpenGrep rules cover only JavaScript and TypeScript, and each run's summary says so), and Core Web Vitals are measured in a lab, not on real visits (RUM is refused because it collects reader data). Reporting either of them again adds no information; reporting its **concrete consequence** on a real deployment does.
 

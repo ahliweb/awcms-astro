@@ -1,6 +1,6 @@
 ---
 name: awcms-astro-performa-keamanan
-description: Checking awcms-astro's performance and security against standards that are named (OWASP Top 10 2021, ASVS 4.0.3, Secure Headers, ISO 27001 Annex A, NIST SSDF, Core Web Vitals) — what is already met and with what evidence, ten numbered gaps that are all closed together with two limits that are still stated (.astro is not statically analysed; CWV is measured in a lab, not on real visits), and five controls that are deliberately REFUSED. Use before a release, before a derived site goes live, when touching server/penyaji.mjs or the performance budgets, or when answering a compliance question.
+description: Checking awcms-astro's performance and security against standards that are named (OWASP Top 10 2021, ASVS 4.0.3, Secure Headers, ISO 27001 Annex A, NIST SSDF, Core Web Vitals) — what is already met and with what evidence, the numbered gaps and which one is open, the ASVS target level, two limits that are still stated (.astro is not statically analysed; CWV is measured in a lab, not on real visits), and five controls that are deliberately REFUSED. Use before a release, before a derived site goes live, when touching server/penyaji.mjs or the performance budgets, or when answering a compliance question.
 ---
 
 🇬🇧 English (source) · 🇮🇩 [Bahasa Indonesia](SKILL.id.md)
@@ -133,25 +133,32 @@ What is still wrong and deliberately not fixed there is recorded in the script:
 `BaseLayout.css` is 22,577 B and still ships article-body, fee-table and
 accordion styles to pages that have none of them.
 
-## Ten gaps — all closed, two limits still stated
+## The gaps — one is open, two limits still stated
 
-All ten (1 HSTS, 2 `fetchpriority`, 3 image budgets, 4 the `awcmsGet` timeout,
-5 leaking headers, 6 SHA/digest pinning, 7 static analysis, 8 lab Core Web
-Vitals, 9 the release SBOM, and **10** the checkers for gaps 2 and 3 that had
+The first ten (1 HSTS, 2 `fetchpriority`, 3 image budgets, 4 the `awcmsGet`
+timeout, 5 leaking headers, 6 SHA/digest pinning, 7 static analysis, 8 lab Core
+Web Vitals, 9 the release SBOM, and **10** the checkers for gaps 2 and 3 that had
 never once been executed in the repo where both were written — closed on
 6 August 2026 by `tests/audit-konten.test.mjs`, which runs the script over a
-fixture tree) **remain recorded in the standards document's table** with each of
-their checkers. Do not delete their rows: deleted, the gap gets proposed again as
+fixture tree) are closed and **remain recorded in the standards document's
+table** with each of their checkers. Do not delete their rows: deleted, the gap gets proposed again as
 a new finding six months later, and its checker gets loosened by someone who does
 not know why it is there.
 
-The last two closures (ADR-0032) carry an **honesty condition** that has to be
-stated every time a compliance question is answered:
+Number 11, the byte budget, is closed too. **Number 12 is open**
+([ADR-0062](../../../docs/adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)):
+level 1 of ASVS 4.0.3 is the target for public pages, and level 2 for any page
+that asks people to sign in. Nobody has checked level 1 requirement by
+requirement, and two requirements are known not to be met as written.
+
+Gaps 7, 8 and 12 carry an **honesty condition** that has to be stated every time a
+compliance question is answered:
 
 | The claim that is true | The claim that is TOO LARGE — do not write it |
 | --- | --- |
 | "The JS/TS surface is analysed by OpenGrep (copied rules, shrink-only baseline; ADR-0059); `.astro` is not, and every run's summary says so" | "This repo is statically analysed", without naming the `.astro` limit |
 | "LCP and CLS are asserted in a LAB in a site's CI over a sample of ≤10 pages (TBT 200 ms as an INP proxy)" | "Meets Core Web Vitals" — that is a claim about p75 of real visits, which is not measured because RUM is refused; and "measured over dist/client" without the word SAMPLE |
+| "ASVS 4.0.3 level 1 is the target for public pages; two requirements are known not to be met (gap 12)" | "Meets ASVS level 1": nobody has checked every requirement |
 
 ## Five controls that are REFUSED — do not propose them again without reading why
 
@@ -174,11 +181,12 @@ three of them are refused by the same rule:
       The moment there is one route that asks its reader to log in, there is a
       session, there is a form, there is CSRF; public and authenticated caches
       MUST be separated; the ADR-0019 posture applies on any path carrying
-      credentials; the accessibility target rises to WCAG 2.2 AA; and OWASP
-      A01/A07/A09 apply again. The easiest thing to miss: **two of the five
-      refused controls in the table above are refused for reasons that stop
-      holding in exactly that kind of site** — COOP ("no session to fence off")
-      and SRI ("no cross-origin resources"). Both are premises, not principles.
+      credentials; the accessibility target rises to WCAG 2.2 AA; the ASVS
+      target rises to level 2 (ADR-0062); and OWASP A01/A07/A09 apply again. The
+      easiest thing to miss: **two of the five refused controls in the table
+      above are refused for reasons that stop holding in exactly that kind of
+      site** — COOP ("no session to fence off") and SRI ("no cross-origin
+      resources"). Both are premises, not principles.
       The full list is in
       [`docs/awcms-astro/permukaan-admin-user.md`](../../../docs/awcms-astro/permukaan-admin-user.md) §3.
 - [ ] `bun run serve`, then check the headers actually sent — `curl -sI` and

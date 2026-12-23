@@ -77,3 +77,7 @@ The skill is written for this repo from the internal cross-portfolio standard. I
 - **Link to the skill in `awcms` instead of keeping one here.** Rejected: its checks are that repo's. It names `design:token-contrast:check`, which does not exist here, and not `test:a11y`, which does.
 - **Make CI check the record.** Rejected, for the reason in §4.
 - **Adopt the release evidence and the emergency path too.** Rejected for now: this repo runs no service and holds no data. A site that does can decide it for itself.
+
+## Amendment (2026-12-23: the level is chosen and the diagram is drawn)
+
+The first row of the table in §1 records two gaps. [ADR-0062](0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md) closes both: public pages aim for ASVS level 1, pages that ask people to sign in aim for level 2, and the diagrams are in [`standar-performa-dan-keamanan.md`](../awcms-astro/standar-performa-dan-keamanan.md) §Data flows and trust boundaries.

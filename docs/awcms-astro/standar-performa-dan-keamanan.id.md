@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](standar-performa-dan-keamanan.md)
 
-<!-- i18n-source-hash: sha256:b4b967e4845ed705b672abd39549de9be02c107cc2863c62c1f1c16ee6e1ddc8 -->
+<!-- i18n-source-hash: sha256:7f166667dd81abe891d902beb889728857206c3865beffa549ce00d3cb965beb -->
 
 # awcms-astro — Standar Performa dan Keamanan
 
@@ -29,7 +29,7 @@ yang tidak bisa diverifikasi ditulis `belum diukur`, bukan `terpenuhi`.
 | Standar | Edisi yang dipakai | Mengatur | Mengikat di sini lewat |
 | --- | --- | --- | --- |
 | OWASP Top 10 | 2021 | Kategori risiko aplikasi web | Matriks di bawah |
-| OWASP ASVS | 4.0.3 (L1/L2) | Verifikasi kontrol per kategori | V5, V9, V14 di bawah |
+| OWASP ASVS | 4.0.3; level 1 untuk halaman publik, level 2 untuk halaman yang meminta orang masuk ([ADR-0062](../adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)) | Verifikasi kontrol per kategori | V5, V9, V14 di bawah |
 | OWASP Secure Headers Project | berjalan | Header respons HTTP | [`server/penyaji.mjs`](../../server/penyaji.mjs) |
 | ISO/IEC 27001 | 2022, Annex A | Kontrol yang menyentuh kode | Matriks di bawah |
 | NIST SSDF | SP 800-218 v1.1 | Praktik rantai pasok perangkat lunak | `.github/`, `bun.lock`, `Dockerfile` |
@@ -107,13 +107,86 @@ itu:
   subdomainnya memang seluruhnya HTTPS boleh menambahkannya — di penyaji, lalu
   perbarui tesnya.
 
+## Alur data dan batas kepercayaan
+
+Setiap panah berjalan dari satu pihak ke pihak lain, dan pihak penerima
+memeriksa yang datang sebelum memakainya. Tabel di bawah tiap diagram menyebut
+apa yang lewat dan siapa yang memeriksanya. Pull request yang menambah,
+menghapus, atau memindahkan sebuah panah ikut mengubah bagian ini
+([ADR-0062](../adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)
+§4); tidak ada gerbang yang memeriksanya.
+
+### Saat seseorang membaca situs
+
+```mermaid
+flowchart LR
+  subgraph device["Perangkat pembaca"]
+    browser["Peramban"]
+  end
+  subgraph site["Situs ini"]
+    signin["Halaman dengan login<br/>level 2, belum ada"]
+    server["Halaman publik<br/>level 1"]
+  end
+  subgraph cms["awcms"]
+    api["API"]
+    media["Host media"]
+  end
+
+  browser -.->|4| signin
+  signin -.->|4| api
+  browser -->|2| api
+  browser -->|1| server
+  browser -->|3| media
+```
+
+| # | Yang lewat | Siapa yang memeriksa |
+| --- | --- | --- |
+| 1 | Alamat halaman dan header permintaan biasa: tanpa form, cookie, atau akun. Di depannya ada CDN, bila situs memakainya, dan Traefik, yang menangani TLS | [`server/penyaji.mjs`](../../server/penyaji.mjs) hanya mengirim berkas hasil build. Adapter `@astrojs/node` mengubah alamat menjadi berkas, dan alamat lama hanya dialihkan lewat daftar tetap di [`src/config/pengalihan.mjs`](../../src/config/pengalihan.mjs). Diuji di [`tests/penyaji.test.mjs`](../../tests/penyaji.test.mjs) |
+| 2 | Kata pencarian. Hanya bila situs menyalakannya: satu kunjungan halaman (jalurnya, dan origin halaman sebelumnya) dan, untuk buletin, alamat email atau kode dari tautan email. Tidak ada yang membawa cookie | `awcms` yang memutuskan apa yang diterimanya. Jawabannya ditampilkan sebagai teks, dan tautan hasil pencarian hanya dipakai bila `http` atau `https` ([`HalamanCari.astro`](../../src/components/views/HalamanCari.astro)). Dikirim oleh [`pencarian.ts`](../../src/lib/pencarian.ts), [`beacon.ts`](../../src/lib/beacon.ts), dan [`newsletter.ts`](../../src/lib/newsletter.ts) |
+| 3 | Alamat sebuah gambar | CSP hanya mengizinkan peramban memuat gambar dari situs ini dan dari host media yang disebut `awcms` saat build |
+| 4 | Direncanakan, belum dibangun: sesi, dan permintaan atas nama orang yang masuk | Aturannya ada di [`02-kontrak-bff.md`](portal-bff/02-kontrak-bff.md) dan [`permukaan-admin-user.md`](permukaan-admin-user.md) §3 |
+
+Tema dan preferensi membaca tetap di peramban pembaca dan tidak dikirim ke mana
+pun.
+
+### Saat situs dibangun
+
+```mermaid
+flowchart LR
+  subgraph cms["awcms"]
+    api["API"]
+  end
+  subgraph outside["Kode dari luar"]
+    code["GitHub, paket npm,<br/>image dasar"]
+  end
+  subgraph site["Situs ini, level 1"]
+    build["Build"]
+    server["Server"]
+  end
+  subgraph edge["CDN"]
+    cdn["API kendali"]
+  end
+
+  api -->|5| build
+  code -->|6| build
+  build -->|7| server
+  server -->|8| cdn
+```
+
+| # | Yang lewat | Siapa yang memeriksa |
+| --- | --- | --- |
+| 5 | Artikel, menu, kategori, tag, dan profil situs. Build memintanya dengan token mesin yang dibatasi untuk membaca, milik satu tenant | Build berhenti bila token itu milik tenant selain `AWCMS_TENANT_ID`, kalau variabel itu diisi ([`tenant.ts`](../../src/lib/awcms/tenant.ts)). Teks artikel menjadi HTML hanya lewat perender yang meng-escape-nya ([`content-blocks.test.mjs`](../../tests/content-blocks.test.mjs)) |
+| 6 | Kode, paket, action, dan image dasar. Build ulang dimulai dari GitHub, atau dari panggilan ke platform hosting | Lockfile dibekukan, action dipin ke commit dan image ke digest ([`versi-toolchain.test.mjs`](../../tests/versi-toolchain.test.mjs)). Panggilan itu membutuhkan token platformnya |
+| 7 | Berkas jadi. Token build tidak ada di dalamnya maupun di image, tetapi masih terbaca di cache build | Image hanya menyalin yang dibutuhkan untuk menyajikan situs ([`Dockerfile`](../../Dockerfile)) |
+| 8 | Setelah deploy, bila situs memakai CDN: permintaan mengosongkan cache-nya, dengan token yang seharusnya hanya boleh melakukan itu | [`purge-cdn.mjs`](../../server/purge-cdn.mjs) berjalan sebagai langkah terpisah. Proses yang melayani pembaca tidak pernah membaca token itu ([`penyaji.test.mjs`](../../tests/penyaji.test.mjs)) |
+
 ## OWASP Top 10 (2021) → permukaan repo ini
 
-Situs dari template ini **statis**: tanpa basis data, tanpa sesi, tanpa form,
-tanpa mutasi. Sebagian besar kategori karena itu tidak berlaku — dan menuliskan
-"tidak berlaku" beserta **alasannya** lebih berguna daripada menghilangkan
-barisnya, karena alasan itulah yang berhenti benar begitu sebuah situs menambah
-permukaan terautentikasi.
+Situs dari template ini **statis**: tanpa basis data, tanpa sesi, tanpa mutasi,
+dan tanpa form yang mengirim ke servernya sendiri. Sebagian besar kategori karena
+itu tidak berlaku — dan menuliskan "tidak berlaku" beserta **alasannya** lebih
+berguna daripada menghilangkan barisnya, karena alasan itulah yang berhenti benar
+begitu sebuah situs menambah permukaan terautentikasi.
 
 **Pemicunya punya nama, dan ia bisa dibaca dari satu berkas.** Seluruh baris
 "tidak berlaku" di bawah bersandar pada `permukaanAdmin` yang KOSONG di
@@ -137,9 +210,15 @@ apakah ada jalur yang membawa kredensial. Daftar lengkapnya di
 | A07 | Identification & Auth Failures | Tidak berlaku | Tidak ada login. Kredensial build adalah kredensial **mesin** yang ditolak bila berbentuk token sesi manusia — [`src/lib/awcms/tenant.ts`](../../src/lib/awcms/tenant.ts) |
 | A08 | Software & Data Integrity | Terpenuhi | `bun.lock` di-commit dan digerbangi dua lapis; **action GitHub dipin ke SHA commit dan image dasar dipin ke digest** sejak [ADR-0030](../adr/0030-aturan-tertulis-mendapat-pemeriksanya.md), dijaga `tests/versi-toolchain.test.mjs`. Yang tersisa dari kategori ini: SBOM rilis (celah 9) |
 | A09 | Logging & Monitoring | Di luar cakupan | Proses penyaji tidak menulis log permintaan dan **tidak boleh** mulai menulisnya tanpa ADR: log akses berisi IP pembaca, dan larangan mengumpulkan data pribadi pembaca berlaku penuh |
-| A10 | SSRF | Tidak berlaku | Satu-satunya URL keluar adalah `AWCMS_API_URL` dari env tepercaya, dipakai hanya saat build. Tidak ada input pembaca yang menjadi URL |
+| A10 | SSRF | Tidak berlaku | URL keluarnya dua: `AWCMS_API_URL` dari env tepercaya, dipakai hanya saat build, dan alamat tetap API CDN, dipakai langkah purge setelah deploy ([ADR-0054](../adr/0054-html-gets-a-shared-cache-lifetime-and-every-deploy-purges-the-cdn.md)). Tidak ada input pembaca yang menjadi URL |
 
 ## OWASP ASVS 4.0.3 — kategori yang benar-benar punya permukaan di sini
+
+**Targetnya level 1 untuk halaman publik dan level 2 untuk halaman yang meminta
+orang masuk** ([ADR-0062](../adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)).
+Tabel ini memuat sebagian yang bisa dibuktikan dari repo ini. Ia bukan
+pemeriksaan lengkap level 1, dan dua persyaratan level 1 diketahui belum
+terpenuhi sebagaimana tertulis (celah 12).
 
 | Kategori | Butir yang relevan | Keadaan |
 | --- | --- | --- |
@@ -147,7 +226,8 @@ apakah ada jalur yang membawa kredensial. Daftar lengkapnya di
 | V9 Communications | TLS di produksi | Terpenuhi — TLS milik Traefik, HSTS dikirim penyaji di produksi (ADR-0029) |
 | V14.4 HTTP Security Headers | CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy` | Terpenuhi dan **dibuktikan tes**, bukan diperiksa mata |
 | V14.4 | Header yang membocorkan teknologi (`Server`, `X-Powered-By`) | Terpenuhi — dihapus `pasangHeader`, dan ketiadaannya diasersi atas tiga kelas respons |
-| V14.5 Validate HTTP Request Header | Tidak berlaku | Permintaan tidak dipetakan ke berkas oleh kode repo ini — itu milik adapter `@astrojs/node`, dan [`AGENTS.md`](../../AGENTS.md) melarang menulisnya ulang justru karena kelas cacat traversal sudah selesai di sana |
+| V14.4 | HSTS di setiap subdomain (14.4.5) | **Belum terpenuhi, atas keputusan** — `includeSubDomains` tidak diikutkan (ADR-0029); celah 12 |
+| V14.5 Validate HTTP Request Header | Hanya metode HTTP yang dipakai yang diterima, dan sisanya dicatat (14.5.1) | **Belum terpenuhi** — metode yang tidak dipakai juga mendapat halamannya, dan tidak ada yang dicatat; celah 12. Memetakan permintaan ke berkas bukan pekerjaan kode repo ini: itu milik adapter `@astrojs/node`, dan [`AGENTS.md`](../../AGENTS.md) melarang menulisnya ulang justru karena kelas cacat traversal sudah selesai di sana |
 
 ## ISO/IEC 27001:2022 Annex A — kontrol yang menyentuh kode
 
@@ -236,7 +316,7 @@ ADR-0024 untuk dirinya sendiri — dan anggaran gambar di
 [`standar-teknis.md`](standar-teknis.md#performance) adalah tempat pertama
 kelebihannya akan terlihat.
 
-## Celah: kesepuluhnya ditutup — dan barisnya tetap di sini
+## Celah: satu terbuka, dan baris yang tertutup tetap di sini
 
 Diurutkan menurut akibat, bukan menurut usaha. **Enam ditutup pada 4 Agustus
 2026** — lima di pagi hari, yang keenam (pin rantai pasok) menyusul siangnya
@@ -269,8 +349,9 @@ yang tidak tahu kenapa ia ada.
 | 9 | Tidak ada SBOM pada rilis | **DITUTUP** — [ADR-0031](../adr/0031-sbom-cyclonedx-dari-lockfile-pada-rilis.md): `scripts/sbom.mjs` menurunkan CycloneDX 1.5 dari `bun.lock` — deterministik, tanpa dependency baru — dan perilis menulisnya SEBELUM commit rilis sehingga `sbom.cdx.json` ikut di dalam tag | `tests/sbom.test.mjs`, **mutation-proven** atas lockfile buatan: paket ber-scope, konversi hash base64→hex, dedup jalur resolusi, dan entri tak dikenal DITOLAK alih-alih dilewati — SBOM yang diam-diam tidak lengkap menjawab "tidak terdampak" dengan percaya diri. Langkah perilisnya diasersi struktural supaya tidak hilang diam-diam |
 | 10 | Pemeriksa celah 2 dan 3 tidak pernah dieksekusi di repo tempat ia ditulis | **DITUTUP** — `tests/audit-konten.test.mjs`. Seluruh keluarga keluaran `scripts/audit-konten.mjs` — termasuk kedua gerbang performa di atas — berada di belakang `if (existsSync("dist/client"))`, dan `dist/client` lahir dari build yang butuh sumber konten. Di repo template itu berarti ~330 baris pemeriksa yang **tidak pernah jalan**: tidak di CI, tidak di `bun test`, tidak di mana pun. Baris 2 dan 3 berbunyi DITUTUP di atas dasar kode yang belum pernah dijalankan siapa pun | 86 kasus atas pohon fixture sungguhan, dijalankan dengan `cwd` fixture sehingga skripnya diuji **apa adanya**, tanpa mode uji yang hanya ada di tes. Tiap gerbang dibuktikan dua arah dan **mutation-proven**: mencabut tuntutan `fetchpriority`, menyamakan anggaran halaman konten dengan anggaran beranda, mencabut dedup `src`, mencabut resiprositas hreflang, mengabaikan namespace katalog, memperlakukan dimensi tak terbaca sebagai lulus, atau menghapus catatan "DILEWATI" — masing-masing memerahkan tes yang berbeda |
 | 11 | Tanpa anggaran byte aset klien — permukaan pembaca keluarga adalah satu-satunya repo yang tidak punya | **DITUTUP** — `scripts/audit-aset.mjs`. `awcms` ADR-0101 menggerbangi pembacanya di 24.000 B; menurut ADR-0070-nya repo INI yang memikul permukaan publik keluarga, jadi repo dengan anggaran pembaca yang ketat adalah repo yang permukaan pembacanya sebuah aplikasi admin. `lighthouserc.json` nyata dan mengerjakan hal lain: ia mengambil SAMPEL, hanya berjalan bila sumber konten terkonfigurasi (jadi **tidak pernah untuk repo template sendiri**), dan tidak bisa menyebut BERKAS mana yang membesar — regresi 8 KB duduk nyaman di bawah LCP 2500 ms pada runner cepat dan tetap terasa di ponsel pada 3G. Dua lapis, mengikuti `audit-konten.mjs`: sumber selalu, keluaran bila `dist/client` ada, dan lapis yang dilewati MENGATAKANNYA. Anggarannya diturunkan dari pengukuran — artikel 29.510 B (skrip 5.809); cari 32.358 B (skrip 9.963) — bukan disalin dari `awcms`, yang 24.000-nya adalah irisan pembaca dari bundle ADMIN. **Plafon totalnya berpindah 36.000 → 40.000 pada 2 September 2026**, dan perpindahannya adalah pengukuran, bukan kelonggaran: redesign beranda menjadikan `/` halaman terberat pada 38.136 B (skrip 5.999 + gaya 32.137). Gerbangnya dibiarkan menggigit lebih dulu — ia menemukan gaya hero duduk di `global.css` sementara satu komponen memakainya, dan memindahkan blok itu memulangkan 1.853 B ke setiap halaman — dan kelebihan yang tersisa benar-benar permukaan baru (panel artikel terbaru, pita statistik, blok sorotan). Ruang 1.864 B di atasnya sengaja sempit, dan apa yang TIDAK dikerjakan ditulis di dalam skripnya: `BaseLayout.css` masih mengirim gaya badan artikel, tabel biaya, dan akordeon ke halaman yang tidak punya satu pun di antaranya. **Plafonnya bergeser lagi pada 18 November 2026 (ADR-0055), skrip 13.000 → 18.500 B dan total 40.000 → 53.700 B**, untuk panel preferensi baca yang kini dibawa setiap halaman: +5.749 B skrip (berkas awal klasik `aksesibilitas.js` dan bundel panel) dan +7.957 B `BaseLayout.css`, terukur atas build nyata terhadap `awcms` tiruan (halaman terberat `/`: 38.150 B sebelum, 51.866 B sesudah). Ruang barunya 1.834 B total dan 2.125 B skrip; gaya panel tinggal di stylesheet bersama karena tombolnya ada di setiap halaman, dan `aksesibilitas.js` didaftarkan di registri `public/` | `tests/audit-aset.test.mjs`, 14 kasus atas pohon fixture sungguhan, dua arah. Registri `public/` ditegakkan DUA ARAH (berkas tak terdaftar DAN entri yang berkasnya hilang). Byte `<script>` inline diasersi ikut terhitung — anggaran pertama gerbang ini 9.000, dari hitungan tangan yang MELEWATKANNYA, dan gerbangnya sendiri mengoreksinya pada jalan pertama; pelanggaran skrip diasersi TIDAK menyebut berkas CSS, yang dilakukan versi pertamanya |
+| 12 | Level 1 ASVS 4.0.3 adalah targetnya, tetapi belum ada yang memeriksa setiap persyaratannya, dan dua diketahui belum terpenuhi sebagaimana tertulis | **TERBUKA** sejak 23 Desember 2026 ([ADR-0062](../adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)). `14.4.5`: HSTS tidak mengikutkan subdomain, atas keputusan (ADR-0029). Situs yang semua subdomainnya memakai HTTPS boleh menambahkannya. `14.5.1`: server juga menjawab POST, PUT, PATCH, DELETE, dan OPTIONS dengan halaman yang diminta, dan tidak mencatat apa pun. Tidak ada kode di sini yang membaca isi permintaan, jadi tidak ada yang bisa diubah lewat jalan itu. Menjawab 405 untuk metode yang tidak dipakai adalah perubahan kecil di `server/penyaji.mjs`. Log permintaan butuh ADR sendiri, karena ia akan menyimpan alamat IP pembaca (A09) | Belum ada. Metodenya diukur pada 23 Desember 2026 dengan `buatServer` dan pelayan berkas milik adapter: GET, HEAD, POST, PUT, PATCH, DELETE, dan OPTIONS semuanya menjawab 200 |
 
-**Tidak ada yang terbuka hari ini — dan kalimat itu punya batas yang harus
+**Hanya nomor 12 yang terbuka hari ini, dan kalimat itu punya batas yang harus
 ikut dibaca.** Celah 7 dan 8 lama ditahan justru karena penutupan yang mudah
 adalah penutupan yang bohong; keduanya akhirnya ditutup dalam bentuk yang tabel
 ini resepkan sendiri, dengan syarat kejujurannya dijaga tes yang **berjalan di
@@ -280,10 +361,10 @@ ia ditulis akan membusuk" dijawab, bukan diabaikan
 Batasnya: `.astro` tetap tidak teranalisis statik (dan ringkasan run analisis statik
 mengatakannya pada setiap jalan), p75 kunjungan nyata tetap tidak diukur (RUM
 tetap ditolak — lab mengukur halaman, bukan pembaca), dan kolom Keadaan tabel
-ini tetap **tidak bisa digerbangi mesin**. Sepuluh dari sepuluh bukan
-"selesai selamanya"; ia berarti setiap celah yang DIKETAHUI punya pemeriksa,
-dan temuan berikutnya masuk tabel ini sebagai nomor sebelas — bukan
-menggantikan baris lama.
+ini tetap **tidak bisa digerbangi mesin**. Baris yang tertutup bukan
+"selesai selamanya"; ia berarti celah yang DIKETAHUI itu punya pemeriksa.
+Temuan berikutnya mendapat nomor berikutnya, seperti nomor sebelas dan dua belas,
+bukan menggantikan baris lama.
 
 **Celah 10 adalah bukti bahwa kalimat itu berlaku untuk tabel ini sendiri.**
 Ia ditemukan pada 6 Agustus 2026 dengan satu pertanyaan yang seharusnya

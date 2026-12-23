@@ -1,11 +1,11 @@
 ---
 name: awcms-astro-performa-keamanan
-description: Pemeriksaan performa dan keamanan awcms-astro terhadap standar yang disebut namanya (OWASP Top 10 2021, ASVS 4.0.3, Secure Headers, ISO 27001 Annex A, NIST SSDF, Core Web Vitals) — apa yang sudah terpenuhi dengan buktinya, sepuluh celah bernomor yang seluruhnya tertutup beserta dua batas yang tetap dinyatakan (.astro tak teranalisis statik; CWV diukur lab, bukan kunjungan nyata), dan lima kontrol yang sengaja DITOLAK. Gunakan sebelum rilis, sebelum go-live sebuah situs turunan, saat menyentuh server/penyaji.mjs atau anggaran performa, atau saat menjawab pertanyaan kepatuhan.
+description: Pemeriksaan performa dan keamanan awcms-astro terhadap standar yang disebut namanya (OWASP Top 10 2021, ASVS 4.0.3, Secure Headers, ISO 27001 Annex A, NIST SSDF, Core Web Vitals) — apa yang sudah terpenuhi dengan buktinya, celah bernomor dan mana yang terbuka, target level ASVS, dua batas yang tetap dinyatakan (.astro tak teranalisis statik; CWV diukur lab, bukan kunjungan nyata), dan lima kontrol yang sengaja DITOLAK. Gunakan sebelum rilis, sebelum go-live sebuah situs turunan, saat menyentuh server/penyaji.mjs atau anggaran performa, atau saat menjawab pertanyaan kepatuhan.
 ---
 
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](SKILL.md)
 
-<!-- i18n-source-hash: sha256:8e4de4b4985e243fae41c6c6324210f5bab7135f711bd6da8a8f9ca1ebafc9f3 -->
+<!-- i18n-source-hash: sha256:f999e5cf641f49ead2207dacffb309ea5be50e42941f310568efb9ed0dc5e8dd -->
 
 # awcms-astro — performa dan keamanan
 
@@ -137,25 +137,32 @@ skripnya: `BaseLayout.css` berukuran 22.577 B dan masih mengirim gaya badan
 artikel, tabel biaya, dan akordeon ke halaman yang tidak punya satu pun di
 antaranya.
 
-## Sepuluh celah — seluruhnya tertutup, dua batas tetap dinyatakan
+## Celahnya — satu terbuka, dua batas tetap dinyatakan
 
-Kesepuluhnya (1 HSTS, 2 `fetchpriority`, 3 anggaran gambar, 4 batas waktu
+Sepuluh yang pertama (1 HSTS, 2 `fetchpriority`, 3 anggaran gambar, 4 batas waktu
 `awcmsGet`, 5 header pembocor, 6 pin SHA/digest, 7 analisis statik, 8 Core Web
 Vitals lab, 9 SBOM rilis, dan **10** pemeriksa celah 2 dan 3 yang tidak pernah
 dieksekusi satu kali pun di repo tempat keduanya ditulis — ditutup 6 Agustus
 2026 oleh `tests/audit-konten.test.mjs` yang menjalankan skripnya atas pohon
-fixture) **tetap tercatat di tabel dokumen standar** beserta
+fixture) sudah tertutup dan **tetap tercatat di tabel dokumen standar** beserta
 pemeriksanya masing-masing. Jangan hapus barisnya: dihapus, celahnya akan
 diusulkan lagi sebagai temuan baru enam bulan kemudian, dan pemeriksanya akan
 dilonggarkan oleh orang yang tidak tahu kenapa ia ada.
 
-Dua penutupan terakhir (ADR-0032) membawa **syarat kejujuran** yang harus ikut
-disebut setiap kali menjawab pertanyaan kepatuhan:
+Nomor 11, anggaran byte, juga sudah tertutup. **Nomor 12 terbuka**
+([ADR-0062](../../../docs/adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)):
+level 1 ASVS 4.0.3 adalah target untuk halaman publik, dan level 2 untuk setiap
+halaman yang meminta orang masuk. Belum ada yang memeriksa level 1 per
+persyaratan, dan dua persyaratan diketahui belum terpenuhi sebagaimana tertulis.
+
+Celah 7, 8, dan 12 membawa **syarat kejujuran** yang harus ikut disebut setiap
+kali menjawab pertanyaan kepatuhan:
 
 | Klaim yang benar | Klaim yang TERLALU BESAR — jangan tulis |
 | --- | --- |
 | "Permukaan JS/TS dianalisis OpenGrep (aturan tersalin, baseline hanya menyusut; ADR-0059); `.astro` tidak, dan ringkasan tiap run menyatakannya" | "Repo ini dianalisis statik" tanpa menyebut batas `.astro` |
 | "LCP dan CLS diasersi LAB di CI situs atas sampel ≤10 halaman (TBT 200 ms sebagai proksi INP)" | "Memenuhi Core Web Vitals" — itu klaim p75 kunjungan nyata, yang tidak diukur karena RUM ditolak; dan "diukur atas dist/client" tanpa kata SAMPEL |
+| "ASVS 4.0.3 level 1 adalah target halaman publik; dua persyaratannya diketahui belum terpenuhi (celah 12)" | "Memenuhi ASVS level 1": belum ada yang memeriksa setiap persyaratannya |
 
 ## Lima kontrol yang DITOLAK — jangan usulkan lagi tanpa membaca alasannya
 
@@ -178,11 +185,12 @@ ditolak oleh aturan yang sama:
       Begitu ada satu rute yang meminta pembacanya masuk, ada sesi, ada form,
       ada CSRF; cache publik dan cache terautentikasi WAJIB dipisah; postur
       ADR-0019 berlaku di jalur yang membawa kredensial; target aksesibilitas
-      naik ke WCAG 2.2 AA; dan A01/A07/A09 OWASP kembali berlaku. Yang paling
-      mudah terlewat: **dua dari lima kontrol yang ditolak di tabel di bawah
-      ditolak dengan alasan yang berhenti berlaku persis di situs seperti itu**
-      — COOP ("tidak punya sesi untuk dipagari") dan SRI ("tidak ada sumber daya
-      lintas-origin"). Keduanya premis, bukan prinsip. Daftar lengkapnya di
+      naik ke WCAG 2.2 AA; target ASVS naik ke level 2 (ADR-0062); dan
+      A01/A07/A09 OWASP kembali berlaku. Yang paling mudah terlewat: **dua dari
+      lima kontrol yang ditolak di tabel di atas ditolak dengan alasan yang
+      berhenti berlaku persis di situs seperti itu** — COOP ("tidak punya sesi
+      untuk dipagari") dan SRI ("tidak ada sumber daya lintas-origin").
+      Keduanya premis, bukan prinsip. Daftar lengkapnya di
       [`docs/awcms-astro/permukaan-admin-user.md`](../../../docs/awcms-astro/permukaan-admin-user.md) §3.
 - [ ] `bun run serve`, lalu periksa header yang benar-benar terkirim —
       `curl -sI` dan `curl -s -o /dev/null -D -` harus melaporkan hal yang sama

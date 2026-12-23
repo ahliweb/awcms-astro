@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](README.md)
 
-<!-- i18n-source-hash: sha256:520997b585fd9ff6b2f0ef709675f04313e8bb27b78c8f538ed4b8b4351ee2a4 -->
+<!-- i18n-source-hash: sha256:5de6f216c0e7b9286146dea71ff656e49466a69f36cd1cb027365b2b9e202684 -->
 
 # awcms-astro
 
@@ -110,7 +110,7 @@ Yang **tidak** menyimpang dan wajib diikuti: `AGENTS.md` sebagai kontrak kerja, 
 | Dokumen | Isi |
 | --- | --- |
 | [`standar-teknis.md`](standar-teknis.md) | Aturan teknis yang mengikat: stack, struktur, i18n, konten, aset, SEO, gerbang mutu |
-| [`standar-performa-dan-keamanan.md`](standar-performa-dan-keamanan.md) | Peta ke OWASP Top 10 / ASVS / Secure Headers, ISO 27001 Annex A, NIST SSDF, dan Core Web Vitals — beserta sepuluh celah bernomor yang kini seluruhnya tertutup — barisnya tetap di tabel ([ADR-0028](../adr/0028-jangkar-standar-performa-dan-keamanan.md)) |
+| [`standar-performa-dan-keamanan.md`](standar-performa-dan-keamanan.md) | Peta ke OWASP Top 10 / ASVS / Secure Headers, ISO 27001 Annex A, NIST SSDF, dan Core Web Vitals, alur data beserta batas kepercayaannya, dan celah bernomor dengan keadaannya masing-masing ([ADR-0028](../adr/0028-jangkar-standar-performa-dan-keamanan.md), [ADR-0062](../adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)) |
 | [`ui-ux-design-system.md`](ui-ux-design-system.md) | Design token, komponen, aksesibilitas, dan pemetaannya ke kosakata AWCMS |
 | [`integrasi-awcms.md`](integrasi-awcms.md) | Kontrak perpindahan ke pengelolaan dinamis: content model, adapter, batas tanggung jawab |
 | [`permukaan-admin-user.md`](permukaan-admin-user.md) | Peran kedua repo ini: bentuk permukaan admin USER, cara menyatakannya, apa yang berubah begitu ia menyala, dan apa yang tidak pernah boleh dibangun di sini |

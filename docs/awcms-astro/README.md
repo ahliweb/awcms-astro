@@ -107,7 +107,7 @@ What does **not** diverge and must be followed: `AGENTS.md` as the working contr
 | Document | Contents |
 | --- | --- |
 | [`standar-teknis.md`](standar-teknis.md) | The binding technical rules: stack, structure, i18n, content, assets, SEO, quality gates |
-| [`standar-performa-dan-keamanan.md`](standar-performa-dan-keamanan.md) | The map to OWASP Top 10 / ASVS / Secure Headers, ISO 27001 Annex A, NIST SSDF, and Core Web Vitals — together with ten numbered gaps now all closed, their rows kept in the table ([ADR-0028](../adr/0028-jangkar-standar-performa-dan-keamanan.md)) |
+| [`standar-performa-dan-keamanan.md`](standar-performa-dan-keamanan.md) | The map to OWASP Top 10 / ASVS / Secure Headers, ISO 27001 Annex A, NIST SSDF, and Core Web Vitals, the data flows with their trust boundaries, and the numbered gaps with the state of each ([ADR-0028](../adr/0028-jangkar-standar-performa-dan-keamanan.md), [ADR-0062](../adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)) |
 | [`ui-ux-design-system.md`](ui-ux-design-system.md) | Design tokens, components, accessibility, and their mapping onto AWCMS vocabulary |
 | [`integrasi-awcms.md`](integrasi-awcms.md) | The contract for moving to dynamic management: content model, adapter, responsibility boundary |
 | [`permukaan-admin-user.md`](permukaan-admin-user.md) | This repo's second role: the shape of a USER admin surface, how to declare it, what changes the moment it is switched on, and what may never be built here |
