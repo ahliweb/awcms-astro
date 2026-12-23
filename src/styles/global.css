@@ -186,6 +186,17 @@
   padding: 0;
 }
 
+/* Browsers give form controls a font of their own. */
+button,
+input {
+  font: inherit;
+}
+
+/* An icon keeps its size when the text beside it needs the room. */
+svg {
+  flex-shrink: 0;
+}
+
 html {
   font-family: var(--font-sans);
   background-color: var(--bg-primary);
@@ -272,7 +283,8 @@ h1, h2, h3, h4, h5, h6 {
 
 h1 { font-size: 2.25rem; }
 h2 { font-size: 1.75rem; margin-top: 2rem; }
-h3 { font-size: 1.35rem; margin-top: 1.5rem; }
+h3,
+.judul-ikon { font-size: 1.35rem; margin-top: 1.5rem; }
 
 p {
   margin-bottom: 1rem;
@@ -609,6 +621,28 @@ p {
   }
 }
 
+/* The one action of a page, on a surface that follows the theme: the article the
+   home page puts first, and the button on the newsletter's token pages. */
+.chip--ajakan-pekat {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0.7rem 1.4rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  background: var(--text-primary);
+  border-color: transparent;
+  color: var(--bg-surface);
+  --kilau-warna: rgba(255, 255, 255, 0.16);
+  --kilau-puncak: rgba(255, 255, 255, 0.38);
+}
+
+.chip--ajakan-pekat:hover,
+.chip--ajakan-pekat:focus-visible {
+  background: var(--accent-hover);
+  border-color: transparent;
+  color: var(--bg-primary);
+}
+
 /* Without JavaScript neither button can do anything. `tema.js` sets `has-js`
    before the first paint, so with JavaScript both are there from the start and
    nothing moves when a later script arrives. */
@@ -914,6 +948,7 @@ html:not(.has-js) .share-copy-item { display: none; }
   border-radius: var(--radius-sm);
   text-transform: uppercase;
   letter-spacing: 0.025em;
+  background: var(--bg-subtle);
 }
 
 .badge-pnbp { background: var(--badge-pnbp-bg); color: var(--badge-pnbp-text); }
@@ -981,6 +1016,22 @@ table.data-table tbody tr:hover {
    halaman; ia dipenggal, bukan didorong keluar. */
 .content-body {
   overflow-wrap: break-word;
+}
+
+/* The reset at the top takes away what sets a list and a quotation apart from
+   the paragraphs around them. */
+.content-body :is(ul, ol) {
+  padding-inline-start: 1.5rem;
+  color: var(--text-secondary);
+}
+
+.content-body > :is(ul, ol) {
+  margin-bottom: 1rem;
+}
+
+.content-body blockquote {
+  border-inline-start: 3px solid var(--border-color);
+  padding-inline-start: 1rem;
 }
 
 .galeri {
@@ -1123,6 +1174,7 @@ table.data-table tbody tr:hover {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
   cursor: pointer;
   transition: background 0.2s ease;
 }
@@ -1241,9 +1293,8 @@ footer a:focus-visible {
  * atas latar hampir hitam — dan itu tidak akan tampak di tinjauan kode, hanya di
  * layar pembaca.
  *
- * Spesifisitasnya cukup tanpa `!important`: gaya scoped Astro membungkus
- * selektornya dengan `:where(...)`, yang bernilai nol, jadi satu selektor
- * turunan di sini sudah menang.
+ * A component's own scoped rule still wins over these: Astro adds an attribute to
+ * its selector. So a component that only lives in the footer sets no `color`.
  */
 footer .disclaimer-footer,
 /* `p` di baris berikutnya bukan kelebihan hati-hati. Penafian footer adalah dua
@@ -1320,6 +1371,7 @@ footer .buletin-tombol:focus-visible {
 /* Utility Classes */
 .mt-4 { margin-top: 1rem; }
 .mb-4 { margin-bottom: 1rem; }
+.my-4 { margin-top: 1rem; margin-bottom: 1rem; }
 .my-6 { margin-top: 1.75rem; margin-bottom: 1.75rem; }
 .text-center { text-align: center; }
 
@@ -1349,6 +1401,10 @@ footer .buletin-tombol:focus-visible {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 1.25rem;
+}
+
+.panel > :first-child {
+  margin-top: 0;
 }
 
 .panel--besar {
@@ -1382,7 +1438,8 @@ footer .buletin-tombol:focus-visible {
 @media (max-width: 640px) {
   h1 { font-size: 1.75rem; }
   h2 { font-size: 1.35rem; margin-top: 1.5rem; }
-  h3 { font-size: 1.15rem; margin-top: 1.25rem; }
+  h3,
+  .judul-ikon { font-size: 1.15rem; margin-top: 1.25rem; }
   .card-title { margin-top: 1.25rem; }
 
   .artikel-title { font-size: 1.75rem; }
@@ -1545,9 +1602,10 @@ footer .buletin-tombol:focus-visible {
   border-radius: var(--radius-md);
   background: var(--bg-subtle);
   color: var(--text-primary);
-  font-family: inherit;
   font-size: 0.875rem;
   font-weight: 600;
+  /* One of these is a `<button>`, which centres its text. */
+  text-align: start;
   text-decoration: none !important;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;

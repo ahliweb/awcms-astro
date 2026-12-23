@@ -238,4 +238,13 @@ function labelSeksi(tab: string): string {
     font-size: 0.9rem;
     color: var(--text-muted);
   }
+
+  /* On a phone the position takes a row of its own, so both directions share one. */
+  @media (max-width: 480px) {
+    .paginasi-posisi {
+      order: -1;
+      flex-basis: 100%;
+      text-align: center;
+    }
+  }
 </style>

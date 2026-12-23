@@ -453,7 +453,6 @@ html[data-a11y-motion="reduce"] *::after {
   border-top: 1px solid var(--border-color);
   background: transparent;
   color: inherit;
-  font: inherit;
   text-align: start;
   cursor: pointer;
 }
@@ -526,7 +525,6 @@ html[data-a11y-motion="reduce"] *::after {
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-primary);
-  font: inherit;
   font-weight: 600;
   cursor: pointer;
 }

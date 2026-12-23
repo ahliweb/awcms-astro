@@ -73,8 +73,8 @@ const deskripsi = t(locale, `buletin.${jenis}.deskripsi`);
 
     Pola dan alasannya sama persis dengan `NotFound.astro`: mengarahkan pengalih
     ke beranda tiap locale, satu-satunya halaman yang pasti ada di semuanya. */}
-<BaseLayout title={judul} description={deskripsi} noindex={true} langSwitchPath="/">
-  <section class="token-buletin container">
+<BaseLayout title={judul} description={deskripsi} noindex={true} hideShare langSwitchPath="/">
+  <section class="token-buletin">
     <h1>{judul}</h1>
     <p class="token-teks">{deskripsi}</p>
 
@@ -85,7 +85,7 @@ const deskripsi = t(locale, `buletin.${jenis}.deskripsi`);
         data-jalur={jalur}
         data-param={PARAM_TOKEN}
       >
-        <button type="button" class="chip token-tombol" data-token-tombol hidden>
+        <button type="button" class="chip chip--ajakan-pekat token-tombol" data-token-tombol hidden>
           {t(locale, `buletin.${jenis}.tombol`)}
         </button>
 
@@ -184,7 +184,6 @@ const deskripsi = t(locale, `buletin.${jenis}.deskripsi`);
 
   .token-tombol {
     margin-top: 1rem;
-    cursor: pointer;
   }
 
   .token-tombol[disabled] {
