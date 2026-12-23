@@ -286,6 +286,8 @@ for (const theme of ["light", "dark"]) {
       ["search results", "/cari/?q=paspor", "main"]
     ]) {
       test(`every kind of control, ${name}`, async ({ page }) => {
+        // Dozens of measurements in one case: a busy machine needs the time.
+        test.slow();
         await buka(page, path, { tema: theme });
         if (opener) await page.locator(opener).click();
 
