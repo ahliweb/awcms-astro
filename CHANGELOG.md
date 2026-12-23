@@ -8,6 +8,108 @@ Berkas ini diisi `bun run release` dengan melipat seluruh changeset di [`.change
 
 Sejak [ADR-0040](docs/adr/0040-changeset-menyatakan-bump-semver.md) setiap changeset menyatakan `bump: major | minor | patch`, dan versi berikutnya adalah bump TERBESAR di antara yang menunggu — jadi besar sebuah rilis adalah akibat dari isinya, bukan keputusan terpisah yang diambil saat merilis.
 
+## [0.7.5] — 2026-12-23
+
+> **Build integrasi tidak berjalan pada rilis ini.** `AWCMS_API_URL` kosong,
+> yang normal untuk repo template ini sendiri — jadi `bun run build`,
+> `bun run audit:konten`, dan lapis penyaji/CSP di `bun test` DILEWATI, bukan
+> lulus. Sebuah situs yang dibangun dari template ini mengisi variabel itu dan
+> menjalankan ketiganya.
+
+### README dan skill tinjauan kualitas menyebut kasus perilaku di gerbang peramban
+
+Berkas spesifikasi `bun run test:a11y` memuat kasus perilaku di samping axe, tetapi README dan tabel di skill `aw-ai-quality-review` masih menulis gerbang itu sebagai pemeriksaan axe saja.
+
+- Baris `bun run test:a11y` di README menyebut kasus perilaku itu, dan bahwa run merah tidak selalu berarti temuan axe.
+- Tabel "What the gates prove" di skill `aw-ai-quality-review` menyebut kasus perilaku yang ikut dibuktikan dan apa yang tetap tidak dicakup: axe tidak membaca halaman 404 dan halaman token buletin, dan `awcms` tiruan tidak bisa menyajikan keadaan token diterima, tidak valid, dan terlalu banyak percobaan.
+- Skill gerbang menulis urutan judul "di setiap jenis halaman", tidak lagi "di peta situs".
+
+### Judul kartu mengikuti judul halaman
+
+Judul kartu di indeks seksi, arsip kategori, arsip tag, dan halaman 404 adalah `h3` tepat di bawah `h1`, sehingga pembaca layar mendengar satu tingkat yang hilang. Judul itu kini `h2`, dengan tampilan yang sama seperti sebelumnya.
+
+- Judul kartu di indeks seksi, arsip taksonomi, dan halaman 404 menjadi `h2`. Di beranda ia tetap `h3`, di bawah `h2` seksinya.
+- `.card-title` kini mengatur jarak atasnya sendiri, jadi tampilannya tidak bergantung pada tag yang dipakai.
+- Kasus urutan judul di gerbang peramban kini membuka semua jenis halaman yang didaftarnya dan halaman 404, tidak hanya peta situs.
+- Halaman pencarian diukur dan tidak diubah: judul hasilnya `h3` setelah `h2` grup facet, tanpa tingkat yang terlewat.
+
+### Skill gerbang menyebut kasus perilaku di gerbang peramban
+
+Skill `awcms-astro-gerbang` masih menggambarkan `bun run test:a11y` sebagai pemeriksaan axe saja. Sejak v0.7.4 berkas yang sama juga menguji perilaku yang tidak bisa dinyatakan axe, jadi run merah di gerbang itu tidak selalu berarti temuan aksesibilitas. Skill kini menyebut jenis kasusnya dan menyuruh membaca nama kasus yang gagal lebih dulu.
+
+- Jenis yang disebut: tampilan saat JavaScript mati, seksi tanpa artikel, keadaan selagi skrip modul masih dimuat, dan urutan judul di peta situs.
+
+### Gerbang graf tidak lagi menghitung skill yang dikecualikan dari graf
+
+`.graphifyignore` mengecualikan `.claude/skills/pengetahuan-ringkas/`, jadi berkas skill itu tidak akan pernah masuk graf. `audit:graf` tetap menghitungnya sebagai satu berkas baru pada setiap run, sehingga batas 40 berkas sebenarnya 39. Direktori itu kini di luar hitungan, dan batas 40 tidak berubah.
+
+- Skill lain di `.claude/skills/` tetap dihitung.
+
+### Tombol tema menjawab klik sejak awal, judul peta situs berurutan, dan catatan berhenti berlangganan
+
+Tiga cacat kecil yang ditemukan saat meninjau v0.7.4, masing-masing dengan ujinya di gerbang peramban.
+
+- **Tombol tema** terlihat sejak paint pertama, tetapi baru menjawab klik setelah semua skrip modul halaman selesai dimuat. Pada koneksi lambat itu berarti tombol yang tampak dan diam. Kliknya kini ditangani satu listener di `document` yang dipasang di `<head>`.
+- **Peta situs** menulis judul seksinya sebagai `h3` tepat di bawah `h1`, sehingga pembaca layar mendengar satu tingkat yang hilang. Judul itu kini `h2` dengan ukuran yang sama seperti sebelumnya.
+- **Halaman berhenti berlangganan** menulis "Berlangganan membutuhkan JavaScript" saat JavaScript mati. Kalimatnya kini menyebut berhenti berlangganan; halaman konfirmasi tidak berubah.
+
+### Paragraf pembuka halaman token buletin tidak lagi menyuruh menekan tombol yang tidak ada
+
+Halaman konfirmasi dan halaman berhenti berlangganan dibuka dengan kalimat "tekan tombol di bawah". Tombolnya hanya tampil bila JavaScript hidup dan tautannya membawa kode. Tanpa JavaScript, atau dari tautan yang terpotong, pembaca disuruh menekan tombol yang tidak ada di layar.
+
+- Paragraf pembuka kini benar di setiap keadaan: "Satu langkah terakhir untuk memastikan alamat ini memang milik Anda." dan "Halaman ini untuk berhenti menerima buletin. Kami tidak menanyakan apa pun yang lain." Katalog Inggris ikut diubah.
+- Deskripsi halaman di metadata memakai kalimat yang sama, jadi ikut berubah.
+- Situs turunan yang menimpa `buletin.konfirmasi.deskripsi` atau `buletin.berhenti.deskripsi` memeriksa kalimatnya sendiri.
+- Uji katalog menolak kata "tombol" atau "button" di kedua kalimat itu, dan gerbang peramban memeriksanya di halaman yang tampil, tanpa JavaScript dan tanpa kode.
+
+### Dokumen desain menulis ukuran target sentuh yang benar-benar ada
+
+`ui-ux-design-system.md` menulis "target sentuh minimal 44px", padahal banyak kontrol lebih kecil dari itu. Angka 44 px adalah kriteria AAA (2.5.5), sedangkan target repo ini AA (2.5.8), yaitu 24 kali 24 px atau cukup jarak di sekeliling target yang lebih kecil.
+
+- Dokumen itu kini menulis lantai AA, tombol terkecil yang terukur (tombol tema, 37 kali 28 px), dan target terkecil dari semuanya (tautan footer setinggi 16 px, lolos lewat jarak).
+- Kalimat yang menyebut 2.5.8 "terpenuhi lewat aturan 44px" kini bersandar pada pengukuran itu.
+- Tidak ada tampilan yang berubah.
+
+### Teks berwarna aksen terbaca di kedua tema
+
+Tujuh aturan CSS menulis teks dengan `--accent-primary`. Di tema terang kontrasnya 3,57 sampai 4,10∶1, di bawah 4,5∶1 yang diminta WCAG 2.2 AA (kriteria 1.4.3). Yang paling sering terlihat: "Baca kanal" dan jumlah artikel di kartu beranda, dan "Baca selengkapnya" di kartu artikel. Gerbang peramban tetap hijau, karena axe tidak bisa menilai teks di bawah kilau kartu yang bergerak.
+
+- Ketujuhnya memakai `--accent-hover`, warna yang sudah dipakai tautan biasa: paling rendah 5,17∶1 di tema terang dan 5,67∶1 di tema gelap. Garis, latar, dan tombol tidak berubah.
+- `bun test` menolak aturan yang menulis teks dengan `--accent-primary`. Situs turunan yang memakainya untuk teks menggantinya dengan `--accent-hover`.
+- Gerbang peramban membaca setiap halamannya sekali lagi tanpa animasi, di kedua tema, ditambah menu bahasa yang terbuka dan kartu di bawah kursor.
+- Dokumen desain memuat tabel token teks mana yang boleh dipakai di permukaan mana.
+
+### Header tidak lagi menutup kontrol yang fokus dan judul tujuan tautan
+
+Header menempel di semua ukuran layar, bersama baris pengumuman di bawahnya. Di ponsel keduanya memakan 28 sampai 33% layar. Pembaca yang mundur dengan Shift+Tab sering mendarat di kontrol yang tertutup seluruhnya (WCAG 2.4.11), dan tautan di dalam halaman mendarat dengan judulnya di balik header.
+
+- Header hanya menempel mulai lebar 721px dan tinggi 481px. Di ponsel, dan di jendela yang mengecil karena zoom, ia ikut tergulir bersama halaman.
+- Di tempat header menempel, peramban menyisakan ruang di bawahnya, jadi kontrol yang difokus dan judul yang dituju tidak mendarat di baliknya. Token `--masthead-clearance` mengatur ruang itu.
+- Baris pengumuman (widget `header` dari `awcms`) keluar dari `<header>`, menjadi `<aside>`, dan ikut tergulir di semua ukuran.
+- Situs turunan yang menata `.header-wrapper` atau `.widget-baris` dengan CSS sendiri memeriksa tampilannya sekali.
+- Gerbang peramban menelusuri empat jenis halaman dengan Tab dan Shift+Tab di dua ukuran layar, dan mengikuti tautan di dalam halaman beranda.
+
+### Override `css-select` ke 7.0.0 untuk menutup enam advisory `domutils`
+
+Dua gerbang wajib gagal di semua PR sejak enam advisory `domutils` terbit pada 22 Desember 2026: `bun audit --audit-level=low` di `Check` dan osv-scanner di gerbang L1. `domutils@3.2.2` masuk lewat rantai `astro > svgo > css-select > domutils`, dan perbaikannya hanya ada di 4.1.0. `svgo` terbaru (4.1.0) masih meminta `css-select ^6`, jadi tidak ada perbaikan semver-kompatibel di hulu. Keputusan pemilik 2026-12-23: naikkan `css-select` lewat `overrides`, bukan pengecualian audit.
+
+- Advisory yang ditutup: GHSA-42h4-gpjh-8xhf dan GHSA-67qx-9g9r-35qr (high), GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, dan GHSA-pvqx-4ghw-x6gp (moderate).
+- `css-select` 7 meminta `domutils ^4.0.2`, sehingga lockfile memasang `domutils` 4.1.2 beserta versi mayor baru `domhandler`, `dom-serializer`, `domelementtype`, `entities`, `nth-check`, dan `boolbase`. Tidak ada paket lain yang berubah.
+- `svgo` hanya memakai `is`, `selectAll`, dan `selectOne` dari `css-select`, dan ketiganya tetap diekspor. Keluaran `svgo` atas 21 contoh sama persis sebelum dan sesudahnya.
+- Cabut override ini begitu ada rilis `svgo` yang meminta `css-select ^7`.
+- Tidak ada perubahan keluaran situs: 51 berkas hasil build sama persis dengan dan tanpa override. Astro hanya memuat `svgo` bila sebuah situs menyalakan pengoptimal SVG-nya, dan template ini tidak menyalakannya.
+
+### Teks tetap terbaca saat kontrol difokus atau di bawah kursor
+
+Teks putih di tautan lompat, ajakan artikel sorotan, dan tombol berbagi hanya mencapai 1,98 sampai 4,23∶1 saat difokus atau di bawah kursor. WCAG 2.2 AA (kriteria 1.4.3) meminta 4,5∶1. Tanggal dan nama kanal di panel "Terbaru" di beranda juga bisa turun sampai 2,88∶1. Gerbang tetap hijau: ia hanya membaca halaman yang tidak sedang dipakai, dan axe tidak bisa menilai teks di banner.
+
+- Tautan lompat, ajakan artikel sorotan, dan tombol salin tautan memakai pasangan warna tombol preferensi baca: 5,67∶1 di tema terang dan 11,65∶1 di tema gelap.
+- Tombol berbagi tetap memakai warna tiap layanan. Teksnya gelap di WhatsApp (9,00∶1) dan Telegram (6,45∶1), putih di Facebook (4,82∶1) dan X. Biru Facebook menjadi `#0866ff`, warna mereknya yang sekarang.
+- Panel "Terbaru" mendapat lapisan gelap sebagai ganti lapisan terang. Teksnya paling rendah 4,79∶1, berapa pun lebar layar atau jumlah artikelnya.
+- Pesan "Tautan disalin" dan kolom sumber di tabel biaya memakai `--text-secondary`.
+- `bun run test:a11y` memeriksa teks setiap jenis kontrol saat difokus dan di bawah kursor, di kedua tema, dan membaca teks banner beranda dari piksel.
+- Situs turunan yang menambah kanal berbagi menulis `--share-color` dan `--share-text` untuk kanal itu.
+
 ## [0.7.4] — 2026-12-22
 
 > **Build integrasi tidak berjalan pada rilis ini.** `AWCMS_API_URL` kosong,
