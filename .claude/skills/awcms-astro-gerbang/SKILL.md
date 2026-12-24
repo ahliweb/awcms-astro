@@ -68,8 +68,11 @@ failing case first. The file is the list; this paragraph only names the kinds.
   site**: the logic of every family is proven by `tests/audit-konten.test.mjs`
   over a fixture tree, so the script can no longer quietly stop checking in a
   repo that never builds.
-- **The server layer of `bun test`** skips itself without `dist/`, for the same
-  reason.
+- **The pages and hosts of a real site**, in the `bun test` layers that read a
+  build: the server artefact, the CSP of the pages and the reading-preferences
+  panel. They skip themselves without `dist/` and say so. CI runs them after the
+  browser gate, over the stand-in site, and a missing build fails there
+  (`tests/build-output.mjs`).
 - **External URLs and anchors** in `audit:dokumen` — the first needs the network
   (a gate that goes red because a third-party site is down gets ignored), the
   second means guessing GitHub's heading slugification.

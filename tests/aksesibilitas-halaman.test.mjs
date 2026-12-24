@@ -1,17 +1,16 @@
 /**
  * Gate for the pre-existing public-page accessibility defects axe found
- * (issue #179, WCAG 2.2 AA). Static by design: this repo has no browser test
- * runner (see `tests/aksesibilitas.test.mjs`), so what is proven here is what
- * can be proven without one — the contrast of the real tokens in
- * `src/styles/global.css`, and the markup that carried each defect. The axe
- * run itself (WCAG 2.2 AA tags, light and dark, 360 and 1280 px) is recorded in
- * the PR; a browser gate remains a follow-up.
+ * (issue #179, WCAG 2.2 AA). Static by design: the contrast of the real tokens
+ * in `src/styles/global.css`, and the markup that carried each defect. The pages
+ * themselves are tested in a browser by `e2e/a11y.axe.mjs` (ADR-0056). The last
+ * two groups check how CI runs that gate, and what it runs on the build it leaves.
  */
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 
 import browserTests from "../e2e/playwright.config.mjs";
+import { hasBuild } from "./build-output.mjs";
 
 const read = (path) => readFileSync(path, "utf8");
 const css = read("src/styles/global.css");
@@ -184,9 +183,10 @@ describe("3.1.2 an article without a translation names its language", () => {
  * 24 December 2026 CI never kept one: its folder starts with a dot, the upload
  * action skips hidden files unless told not to, and `ignore` kept that quiet.
  */
+const { steps } = Bun.YAML.parse(read(".github/workflows/ci.yml")).jobs.check;
+const gate = steps.findIndex((step) => step.run === "bun run test:a11y");
+
 describe("CI keeps the recording of a failed browser test (ADR-0056)", () => {
-  const { steps } = Bun.YAML.parse(read(".github/workflows/ci.yml")).jobs.check;
-  const gate = steps.findIndex((step) => step.run === "bun run test:a11y");
   const upload = steps
     .slice(gate + 1)
     .find((step) => step.uses?.startsWith("actions/upload-artifact@"));
@@ -208,5 +208,39 @@ describe("CI keeps the recording of a failed browser test (ADR-0056)", () => {
 
   test("a missing recording is reported, not ignored", () => {
     expect(upload?.with["if-no-files-found"]).toBe("warn");
+  });
+});
+
+describe("CI runs the tests that read a build (ADR-0056)", () => {
+  test("they run after the browser tests, which build the site", () => {
+    const again = steps.slice(gate + 1).find((step) => step.run === "bun test");
+
+    expect(gate).not.toBe(-1);
+    expect(again).toBeDefined();
+    expect(again.if).toBeUndefined();
+    expect(again["continue-on-error"]).toBeUndefined();
+    expect(again.env).toEqual({ REQUIRE_BUILD: "1" });
+  });
+
+  test("without a build they skip themselves and say so, and there they fail", () => {
+    const missing = "dist/no-such-build";
+    const log = spyOn(console, "log").mockImplementation(() => {});
+
+    try {
+      expect(hasBuild(missing, {})).toBe(false);
+      expect(log.mock.calls.flat().join("\n")).toContain(missing);
+      expect(() => hasBuild(missing, { REQUIRE_BUILD: "1" })).toThrow(missing);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test("every test that can skip itself asks hasBuild", () => {
+    const skipping = [...new Bun.Glob("*.test.mjs").scanSync("tests")].filter((name) =>
+      /^\s*(describe|test)\.skipIf\(/m.test(read(`tests/${name}`))
+    );
+
+    expect(skipping).not.toEqual([]);
+    expect(skipping.filter((name) => !read(`tests/${name}`).includes("= hasBuild("))).toEqual([]);
   });
 });

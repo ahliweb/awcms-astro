@@ -140,7 +140,11 @@ Decision 5 is met by [`tests/penyaji.test.mjs`](../../tests/penyaji.test.mjs).
 Note that this gate has two layers and **its integration layer is skipped in this
 template repo's CI**, because the template repo has no content source and
 therefore never has a build output; it runs inside `docker build` and in a site's
-CI. The layer testing the header and cache rules runs everywhere.
+CI. The layer testing the header and cache rules runs everywhere. Since
+24 December 2026 the integration layer runs in the template's CI too, over the
+build of a stand-in site
+([ADR-0056](0056-accessibility-is-gated-by-axe-in-a-real-browser-with-no-exceptions.md),
+amendment).
 
 ## Alternatives weighed
 

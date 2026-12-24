@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](standar-performa-dan-keamanan.md)
 
-<!-- i18n-source-hash: sha256:10784756a5f610003abe9e965a94a88edbb8e0f3736e5df17e082f5bdc730cee -->
+<!-- i18n-source-hash: sha256:fe3504463a7b20b4d328adebc9f35c9195581fccf1b7855b79946a19c7ccf2e7 -->
 
 # awcms-astro — Standar Performa dan Keamanan
 
@@ -508,8 +508,9 @@ yang pembacanya tidak bisa tahu milik siapa. Pekerjaannya tercatat di
 Tiga baris berubah artinya begitu template ini menjadi sebuah situs:
 
 1. **Setiap "belum diukur" menjadi pertanyaan yang harus dijawab.** Di repo
-   template, gerbang keluaran melewati dirinya karena tidak ada sumber konten.
-   Di sebuah situs itu berarti gerbangnya **tidak berjalan**.
+   template, gerbang keluaran melewati dirinya karena tidak ada sumber konten;
+   hanya yang ada di `bun test` yang berjalan di sana, di atas situs tiruan. Di
+   sebuah situs, gerbang yang dilewati berarti **tidak berjalan**.
 2. **HSTS sudah dikirim penyaji di produksi** ([ADR-0029](../adr/0029-hsts-digerbangi-produksi-tanpa-includesubdomains.md))
    — yang menjadi milik situsmu adalah memastikan `NODE_ENV=production`
    terpasang (image `Dockerfile` menyetelnya; deployment yang tidak lewat image

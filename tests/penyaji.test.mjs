@@ -9,24 +9,20 @@
  * terlihat oleh pembaca yang sudah pernah membuka halamannya. Tidak satu pun
  * dari keadaan itu menggagalkan build.
  *
- * ## Dua lapis, dan kenapa dipisah begitu
+ * ## Two layers
  *
- * 1. **Tanpa `dist/`** — memakai handler tiruan lewat `buatServer()`. Ini yang
- *    menguji aturan milik repo ini sendiri (header keamanan, dua aturan cache,
- *    kompresi), dan ia berjalan di CI repo template yang TIDAK punya sumber
- *    konten sehingga tidak pernah punya hasil build.
- * 2. **Dengan `dist/`** — menjalankan artefak produksi sungguhan
- *    (`dist/server/penyaji.mjs`) dan memeriksa perilaku yang datang dari
- *    adapter: berkas ditemukan, `index.html` direktori, halaman 404, dan
- *    penolakan berkas ber-titik.
+ * 1. **Without `dist/`**, through `buatServer()` and a stand-in handler: this
+ *    repo's own rules (security headers, the two cache rules, compression).
+ * 2. **With `dist/`**, through the real artefact (`dist/server/penyaji.mjs`):
+ *    what comes from the adapter (files, the `index.html` of a folder, the 404
+ *    page, dotfiles refused) and what the bundler can change.
  *
- * Lapis kedua DILEWATI bila belum ada hasil build, dan ia mengatakannya —
- * gerbang yang diam saat tidak berjalan adalah gerbang yang tidak ada.
+ * The second layer skips itself without a build. CI runs it after the browser
+ * gate has built the site; see `tests/build-output.mjs`.
  */
 import { test, describe, expect, afterEach } from "bun:test";
 import assert from "node:assert/strict";
 import {
-  existsSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -54,6 +50,7 @@ import {
   VARY_DILARANG
 } from "../server/penyaji.mjs";
 import { NAMA_BERKAS_FEED } from "../src/lib/feed.ts";
+import { hasBuild } from "./build-output.mjs";
 
 /**
  * Menyalakan `buatServer` pada port ephemeral, memanggilnya, lalu menutupnya.
@@ -487,16 +484,7 @@ describe("Vary terlarang pada respons publik (ADR-0041)", () => {
 // Lapis kedua: artefak produksi sungguhan. Butuh `bun run build` lebih dulu.
 // ---------------------------------------------------------------------------
 const ARTEFAK = "dist/server/penyaji.mjs";
-const adaArtefak = existsSync(ARTEFAK);
-
-if (!adaArtefak) {
-  console.log(
-    `[penyaji] Uji integrasi DILEWATI: ${ARTEFAK} belum ada.\n` +
-      "          Ia lahir dari `bun run build`, yang butuh sumber konten awcms.\n" +
-      "          Di repo template ini itu normal; di sebuah SITUS, jalankan\n" +
-      "          `bun test` lagi setelah build agar lapis ini benar-benar jalan."
-  );
-}
+const adaArtefak = hasBuild(ARTEFAK);
 
 describe.skipIf(!adaArtefak)("artefak produksi menyajikan hasil build", () => {
   /** @type {{ proc: import("bun").Subprocess, port: number }} */

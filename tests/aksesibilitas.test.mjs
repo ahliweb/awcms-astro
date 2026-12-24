@@ -17,11 +17,10 @@
  *
  * What this file cannot prove, and does not pretend to: focus handling, the
  * Esc and outside-click behaviour, and contrast with the panel open all need a
- * real browser. This repo has no Playwright or axe; adding them is a recorded
- * follow-up, not part of this change.
+ * real browser. `e2e/a11y.axe.mjs` tests the contrast; the other two are still
+ * follow-up 2 of ADR-0056.
  *
- * Layer 3's output half skips itself, and says so, when `dist/client` does not
- * exist — see `tests/keluaran-csp.test.mjs` for why a silent skip is not proof.
+ * Layer 3's output half skips itself without a build; see `tests/build-output.mjs`.
  */
 import { describe, expect, test } from "bun:test";
 import assert from "node:assert/strict";
@@ -45,6 +44,7 @@ import {
   serializePreferences,
   writePreferences
 } from "../src/lib/aksesibilitas.ts";
+import { hasBuild } from "./build-output.mjs";
 
 const VALID = {
   v: 1,
@@ -447,15 +447,7 @@ describe("BaseLayout wiring", () => {
 /* ---------------------------------------------------------- the build output */
 
 const OUTPUT = "dist/client";
-const hasOutput = existsSync(OUTPUT);
-
-if (!hasOutput) {
-  console.log(
-    `[a11y] Output gate SKIPPED: ${OUTPUT} does not exist.\n` +
-      "       It is born from `bun run build`, which needs an awcms content source.\n" +
-      "       In a site, run `bun test` again after the build so this gate actually runs."
-  );
-}
+const hasOutput = hasBuild(OUTPUT);
 
 describe.skipIf(!hasOutput)("build output carries the panel", () => {
   const pages = hasOutput

@@ -199,3 +199,13 @@ and `tests/aksesibilitas.test.mjs` keep proving what they proved, and
 Owner decision of **2026-11-19**: the upstream repos (`awcms`, `awcms-astro`, `awcms-one`) do not run UAT; UAT (step 14 of the development flow) is run in the implementing or derived project repos, consistent with the internal cross-portfolio standard.
 
 Option E's note that a manual audit "stays deferred to UAT (ADR-0055)" and follow-up 1 ("real-user usability testing at UAT") are **replaced** by this: neither is a prerequisite of gate 15 in this repo; both belong to the UAT of each derived site that adopts the template. The gate decided here is unchanged.
+
+## Amendment (2026-12-24: the tests that read a build run over this one)
+
+Owner decision of **2026-12-24**: the job runs `bun test` once more after the browser gate, over the build that gate leaves in `dist/`.
+
+Nineteen tests read a build: the server artefact, the CSP of the pages, and the markup of the reading-preferences panel. Without `dist/` they skip themselves, so they had never run in this repo's CI, and a skipped test is green. What that hid was measured: with the defect of 14 August 2026 put back (the bundler turns the `NODE_ENV` check of [ADR-0029](0029-hsts-digerbangi-produksi-tanpa-includesubdomains.md) into `false`, and the artefact stops sending HSTS), every other check stayed green.
+
+In that second run `REQUIRE_BUILD` is set, and a test that finds no build fails instead of skipping itself. `tests/build-output.mjs` holds the rule, and `tests/aksesibilitas-halaman.test.mjs` checks the CI step.
+
+Item 5 is unchanged: this is a build of the stand-in site. The pages of a real site, and the media and search hosts that a real `awcms` adds to the CSP, are tested only in that site's `build` job and image build.

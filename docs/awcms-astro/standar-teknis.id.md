@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](standar-teknis.md)
 
-<!-- i18n-source-hash: sha256:a8403a9be18d79e561fcb3fa4325fbc614cf08b571d8984fd10e658b9385312d -->
+<!-- i18n-source-hash: sha256:dd2de4dca3d8cbaccf843b2b5e702be63d2807fde4c3381737c862e952943a01 -->
 
 # awcms-astro — Standar Teknis
 
@@ -243,7 +243,7 @@ Gerbang standar ini, seluruhnya wajib hijau sebelum pekerjaan dinyatakan selesai
 | Type check | `astro check` (di dalam `bun run build`) | Kesalahan tipe dan props | Ya |
 | Katalog PO | `bun test` | Paritas katalog antar locale, `msgstr` kosong, key yang dipakai kode tetapi tidak pernah ditulis | Ya |
 | Penyajian | `bun test` | Header keamanan termasuk CSP dan Permissions-Policy, aturan cache HTML vs aset, kompresi, halaman 404 | Ya |
-| Keluaran CSP | `bun test` **setelah** `bun run build` | Gaya dan skrip inline di HTML, sumber lintas-origin, JS yang ikut hilang | Ya — melewati dirinya bila `dist/` belum ada |
+| Keluaran CSP | `bun test` **setelah** `bun run build` | Gaya dan skrip inline di HTML, sumber lintas-origin, JS yang ikut hilang | Ya — melewati dirinya bila `dist/` belum ada; CI menjalankannya sesudah gerbang peramban, dan di sana build yang tidak ada berarti gagal ([ADR-0056](../adr/0056-accessibility-is-gated-by-axe-in-a-real-browser-with-no-exceptions.id.md)) |
 | Audit konten — gambar | `bun run audit:konten` | Rasio terhadap `--ratio-visual`, format dibaca dari isi berkas, XML SVG, ukuran teks terkecil di SVG | Ya |
 | Audit konten — keluaran | `bun run audit:konten` **setelah** `bun run build` | Judul/deskripsi/canonical, hreflang pincang, aset yang dijanjikan metadata tetapi tidak diterbitkan, tautan mati, sitemap, nama key yang bocor ke layar | Ya — melewati dirinya bila `dist/` belum ada |
 | Audit konten — feed dan setiap `.xml` | `bun run audit:konten` **setelah** `bun run build` | Setiap `.xml` di keluaran yang bukan `sitemap*.xml` wajib berupa feed Atom yang sah: kelengkapan yang Atom wajibkan, `rel="self"` yang berbunyi alamatnya sendiri, IRI absolut, tanggal RFC 3339, urutan terbaru-dulu, `<updated>` feed = entry terbaru (bukan jam build), entry yang menunjuk halaman yang benar-benar terbit, nama key yang bocor, tautan penemuan-otomatis ber-`title`, dan feed yang tidak masuk sitemap. Berkas `.xml` yang bukan feed **dilaporkan sebagai pelanggaran**, bukan dilewati | Ya — sejak [ADR-0035](../adr/0035-feed-atom-per-seksi-berita-dan-gerbang-atas-xml.md); melewati dirinya bila `dist/` belum ada |

@@ -44,9 +44,9 @@ contents) are two different things; the names are deliberately not made to look
 alike.
 
 **In the template repo two layers skip themselves** because there is no content
-source, and both say so in their output. **In a SITE, "skipped" means it did not
-run** — run `bun run build` first, then `bun test` and `bun run audit:konten`
-again.
+source, and both say so in their output; in CI the `bun test` one runs, over a
+stand-in site (ADR-0056). **In a SITE, "skipped" means it did not run** — run
+`bun run build` first, then `bun test` and `bun run audit:konten` again.
 
 ## Headers — check how MANY, not only their values
 

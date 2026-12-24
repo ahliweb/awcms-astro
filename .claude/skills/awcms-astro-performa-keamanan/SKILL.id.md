@@ -5,7 +5,7 @@ description: Pemeriksaan performa dan keamanan awcms-astro terhadap standar yang
 
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](SKILL.md)
 
-<!-- i18n-source-hash: sha256:f999e5cf641f49ead2207dacffb309ea5be50e42941f310568efb9ed0dc5e8dd -->
+<!-- i18n-source-hash: sha256:921727fdd1de79e135b6324b3b7ae34a3a2d3ff5938cce987985577cfc279cbc -->
 
 # awcms-astro — performa dan keamanan
 
@@ -45,7 +45,8 @@ dan selisih itu lebih baik diketahui daripada dikira.
 dua hal berbeda; namanya sengaja tidak dibuat mirip.
 
 **Di repo template, dua lapis melewati dirinya** karena tidak ada sumber konten,
-dan keduanya mengatakannya di keluaran. **Di sebuah SITUS, "melewati" berarti
+dan keduanya mengatakannya di keluaran; di CI, lapis `bun test` berjalan di atas
+situs tiruan (ADR-0056). **Di sebuah SITUS, "melewati" berarti
 tidak berjalan** — jalankan `bun run build` lebih dulu, lalu `bun test` dan
 `bun run audit:konten` lagi.
 

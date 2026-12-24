@@ -492,7 +492,8 @@ Three lines change their meaning the moment this template becomes a site:
 
 1. **Every "not measured" becomes a question that must be answered.** In the
    template repo the output gates skip themselves because there is no content
-   source. In a site that means the gate **did not run**.
+   source; only the `bun test` ones run there, over a stand-in site. In a site a
+   skipped gate means that it **did not run**.
 2. **HSTS is already sent by the server in production** ([ADR-0029](../adr/0029-hsts-digerbangi-produksi-tanpa-includesubdomains.md))
    — what becomes your site's is making sure `NODE_ENV=production` is set (the
    `Dockerfile` image sets it; a deployment not going through that image sets it
