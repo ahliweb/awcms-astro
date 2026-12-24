@@ -41,10 +41,12 @@
  */
 import { test, describe, expect } from "bun:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+
+import { hasBuild } from "./build-output.mjs";
 
 const KELUARAN = "dist/client";
-const ada = existsSync(KELUARAN);
+const ada = hasBuild(KELUARAN);
 
 /**
  * Tipe yang membuat sebuah `<script>` berhenti menjadi skrip.
@@ -71,15 +73,6 @@ function skripDi(isi) {
     src: atribut.match(/\ssrc=["']([^"']*)["']/i)?.[1],
     type: atribut.match(/\stype=["']([^"']*)["']/i)?.[1]
   }));
-}
-
-if (!ada) {
-  console.log(
-    `[csp] Gerbang keluaran DILEWATI: ${KELUARAN} belum ada.\n` +
-      "      Ia lahir dari `bun run build`, yang butuh sumber konten awcms.\n" +
-      "      Di repo template ini itu normal; di sebuah SITUS, jalankan\n" +
-      "      `bun test` lagi setelah build agar gerbang ini benar-benar jalan."
-  );
 }
 
 describe.skipIf(!ada)("keluaran build siap untuk CSP ketat", () => {

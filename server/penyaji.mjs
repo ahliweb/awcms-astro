@@ -557,9 +557,8 @@ export function jawabPengalihan(req, res, peta = PENGALIHAN) {
 /**
  * Server HTTP yang membungkus sebuah handler.
  *
- * `handler` diinjeksikan agar perilaku header dan kompresi di berkas ini bisa
- * diuji tanpa `dist/` — repo template ini tidak punya sumber konten, jadi
- * `bun test` di CI-nya berjalan tanpa hasil build. Lihat `tests/penyaji.test.mjs`.
+ * `handler` is passed in so that the headers and the compression in this file
+ * can be tested without a build. See `tests/penyaji.test.mjs`.
  *
  * @param {(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse) => unknown} handlerAplikasi
  * @param {{ peta?: Readonly<Record<string, string>> }} [opsi]

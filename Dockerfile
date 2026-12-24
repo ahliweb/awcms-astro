@@ -98,10 +98,9 @@ ENV SITE_URL=$SITE_URL \
 # pantas melewati gerbang.
 RUN bun run build
 
-# Gerbang penyajian dijalankan di sini, bukan hanya di CI: di CI repo template
-# lapis integrasinya DILEWATI karena tidak ada sumber konten, sehingga image
-# adalah tempat pertama yang benar-benar punya hasil build untuk diuji. Aturan
-# cache dan header karena itu terbukti pada artefak yang persis akan berjalan.
+# The serving gate runs here too, not only in CI: the template's CI tests a build
+# of a stand-in site (ADR-0056), and this is the artefact that will really run.
+#
 # Hanya gerbang yang menguji ARTEFAK HASIL BUILD yang berjalan di sini. Sisa
 # tests/ membaca metadata repo yang justru DIKECUALIKAN .dockerignore dengan
 # sengaja (.git/, .github/, .claude/, docs/, *.md), dan `audit-graf` memanggil
@@ -127,11 +126,10 @@ RUN env -u AWCMS_API_URL -u AWCMS_API_TOKEN -u AWCMS_TENANT_ID \
     bun test tests/penyaji.test.mjs tests/keluaran-csp.test.mjs \
              tests/content-blocks.test.mjs tests/seni-lokal.test.mjs
 
-# Alasan yang sama, kelas cacat yang berbeda: gerbang keluaran audit konten
-# (SEO, hreflang, aset yang dijanjikan metadata, tautan mati, sitemap, nama key
-# yang bocor ke layar) butuh `dist/client`, dan di CI repo template `dist/`
-# tidak pernah ada. Di sini ia ada, dan yang diperiksa adalah berkas yang persis
-# akan disajikan.
+# The same reason, another class of defect: the output checks of the content audit
+# (SEO, hreflang, assets that metadata promises, dead links, the sitemap, key
+# names on screen) need `dist/client`. The template's CI runs this audit before
+# there is a build; here it reads the files that will be served.
 # Tetap RUN terpisah: lihat catatan di atas.
 # hadolint ignore=DL3059
 RUN bun run audit:konten

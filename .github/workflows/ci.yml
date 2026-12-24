@@ -220,6 +220,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      # `bun test` ran above without a build, so the tests that read one skipped
+      # themselves. The browser gate has left a build of the stand-in site in
+      # `dist/`, and with REQUIRE_BUILD a missing one fails. The pages and media
+      # hosts of a real site are checked in `build` only.
+      - name: Unit tests over the built site
+        run: bun test
+        env:
+          REQUIRE_BUILD: "1"
+
   # ---------------------------------------------------------------------------
   # Build penuh — hanya jalan bila repo ini benar-benar punya sumber konten.
   #
@@ -311,12 +320,10 @@ jobs:
           AWCMS_TENANT_ID: ${{ vars.AWCMS_TENANT_ID }}
           AWCMS_API_TOKEN: ${{ secrets.AWCMS_API_TOKEN }}
 
-      # Dijalankan LAGI di sini, setelah build, dan bukan karena lupa: lapis
-      # integrasi `tests/penyaji.test.mjs` menjalankan artefak produksi
-      # sungguhan terhadap `dist/`, dan di job `check` di atas `dist/` tidak
-      # pernah ada. Untuk repo template ini langkah ini tidak jalan sama sekali
-      # (tidak ada sumber konten); untuk sebuah SITUS inilah satu-satunya tempat
-      # di CI yang membuktikan header dan aturan cache pada hasil build.
+      # `check` runs the same tests over the stand-in site. Here they read the
+      # site's own build: its pages, and the media and search hosts that a real
+      # `awcms` adds to the CSP. The template has no content source, so this step
+      # does not run there.
       - name: Gerbang penyajian atas hasil build
         if: vars.AWCMS_API_URL != ''
         run: bun test

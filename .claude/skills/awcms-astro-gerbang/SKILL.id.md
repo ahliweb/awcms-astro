@@ -5,7 +5,7 @@ description: Sembilan gerbang awcms-astro (check, test, audit:konten, audit:doku
 
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](SKILL.md)
 
-<!-- i18n-source-hash: sha256:e00cb1248bfc302e33a17a37648903504febe5f67e12385aea15c98ee2ac093e -->
+<!-- i18n-source-hash: sha256:e0cabbde17e2d66122dca04ce700658acad262482cf1ccf9c55eb70d29be2a5c -->
 
 # awcms-astro — gerbang
 
@@ -73,8 +73,11 @@ jenisnya.
   **jalannya atas situs sungguhan**: logika tiap keluarga sudah dibuktikan
   `tests/audit-konten.test.mjs` atas pohon fixture, jadi skripnya tidak bisa
   lagi berhenti memeriksa diam-diam di repo yang tidak pernah membangun.
-- **Lapis penyaji `bun test`** melewati dirinya tanpa `dist/`, dengan alasan
-  yang sama.
+- **Halaman dan host situs sungguhan**, di lapis `bun test` yang membaca hasil
+  build: artefak server, CSP halaman, dan panel preferensi baca. Lapis itu
+  melewati dirinya tanpa `dist/` dan mengatakannya. CI menjalankannya sesudah
+  gerbang peramban, di atas situs tiruan, dan di sana build yang tidak ada
+  berarti gagal (`tests/build-output.mjs`).
 - **URL eksternal dan anchor** di `audit:dokumen` — yang pertama butuh jaringan
   (gerbang yang merah karena situs pihak ketiga mati akan diabaikan orang), yang
   kedua berarti menebak slugifikasi heading GitHub.

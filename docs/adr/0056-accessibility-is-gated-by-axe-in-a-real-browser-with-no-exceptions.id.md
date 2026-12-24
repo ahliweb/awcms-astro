@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](0056-accessibility-is-gated-by-axe-in-a-real-browser-with-no-exceptions.md)
 
-<!-- i18n-source-hash: sha256:16bbb1cd43292abdbc52bac92eddb2ac9e5897befb0ee1f5a01e1fe4c79d9470 -->
+<!-- i18n-source-hash: sha256:aa36884445446a1fe2014fc7cc99d235e723c674fb7a07e62becb2bdf31a71a4 -->
 
 # ADR-0056 — Aksesibilitas dijaga axe di peramban sungguhan, tanpa pengecualian
 
@@ -206,3 +206,13 @@ terpengaruh karena `e2e/` di luar `tests/`.
 Keputusan pemilik **2026-11-19**: repo upstream (`awcms`, `awcms-astro`, `awcms-one`) tidak menjalankan UAT; UAT (langkah 14 alur pengembangan) dijalankan di repo implementasi atau proyek turunan, selaras dengan standar lintas-portofolio internal.
 
 Catatan opsi E bahwa audit manual "tetap ditunda ke UAT (ADR-0055)" dan tindak lanjut 1 ("uji kegunaan dengan pembaca nyata di UAT") **diganti** oleh ini: keduanya bukan prasyarat gerbang 15 di repo ini; keduanya milik UAT tiap situs turunan yang mengadopsi template. Gerbang yang diputuskan di sini tidak berubah.
+
+## Amandemen (2026-12-24: tes yang membaca build berjalan di atas build ini)
+
+Keputusan pemilik **2026-12-24**: job-nya menjalankan `bun test` sekali lagi sesudah gerbang peramban, di atas build yang ditinggalkan gerbang itu di `dist/`.
+
+Sembilan belas tes membaca hasil build: artefak server, CSP halamannya, dan markup panel preferensi baca. Tanpa `dist/` mereka melewati diri, jadi di CI repo ini mereka tidak pernah berjalan, dan tes yang dilewati tetap hijau. Yang tersembunyi karenanya diukur dengan mengembalikan cacat 14 Agustus 2026: bundler lalu membekukan pemeriksaan `NODE_ENV` milik [ADR-0029](0029-hsts-digerbangi-produksi-tanpa-includesubdomains.id.md) saat build, sehingga artefaknya selalu atau tidak pernah mengirim HSTS. Semua pemeriksaan lain tetap hijau.
+
+Pada run kedua itu `REQUIRE_BUILD` dipasang, dan tes yang tidak menemukan build gagal, bukan melewati diri. Aturannya ada di `tests/build-output.mjs`, dan langkah CI-nya diperiksa `tests/aksesibilitas-halaman.test.mjs`.
+
+Butir 5 tidak berubah: ini build situs tiruan. Halaman situs sungguhan, serta host media dan pencarian yang ditambahkan `awcms` sungguhan ke CSP, hanya diuji di job `build` dan build image milik situs itu.

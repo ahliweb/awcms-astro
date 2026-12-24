@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](0016-penyajian-bun-di-belakang-traefik-tanpa-nginx.md)
 
-<!-- i18n-source-hash: sha256:c3887bc133e259664a1b655a14dbc3c6d65b3a8d35a4c3e6f151b17162d6e3e5 -->
+<!-- i18n-source-hash: sha256:a849596ce506811b60cdaa1f1b86e499b2b0f8b215c0d38cd36350189166d423 -->
 
 # ADR-0016 — Penyajian oleh Bun di belakang Traefik/Coolify; nginx dilepas dari stack
 
@@ -151,7 +151,10 @@ Perlu diketahui bahwa gerbang itu berlapis dua dan **lapis integrasinya
 dilewati di CI repo template ini**, karena repo template tidak punya sumber
 konten sehingga tidak pernah punya hasil build; ia dijalankan di dalam
 `docker build` dan di CI sebuah situs. Lapis yang menguji aturan header dan
-cache berjalan di mana pun.
+cache berjalan di mana pun. Sejak 24 Desember 2026 lapis integrasinya juga
+berjalan di CI template, di atas build situs tiruan
+([ADR-0056](0056-accessibility-is-gated-by-axe-in-a-real-browser-with-no-exceptions.id.md),
+amandemen).
 
 ## Alternatif yang ditimbang
 
