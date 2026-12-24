@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](0056-accessibility-is-gated-by-axe-in-a-real-browser-with-no-exceptions.md)
 
-<!-- i18n-source-hash: sha256:3226f0dca17317e3771abcbde36a100b502f19679fe06487b84221c5eadaefa4 -->
+<!-- i18n-source-hash: sha256:aa36884445446a1fe2014fc7cc99d235e723c674fb7a07e62becb2bdf31a71a4 -->
 
 # ADR-0056 — Aksesibilitas dijaga axe di peramban sungguhan, tanpa pengecualian
 
@@ -211,7 +211,7 @@ Catatan opsi E bahwa audit manual "tetap ditunda ke UAT (ADR-0055)" dan tindak l
 
 Keputusan pemilik **2026-12-24**: job-nya menjalankan `bun test` sekali lagi sesudah gerbang peramban, di atas build yang ditinggalkan gerbang itu di `dist/`.
 
-Sembilan belas tes membaca hasil build: artefak server, CSP halamannya, dan markup panel preferensi baca. Tanpa `dist/` mereka melewati diri, jadi di CI repo ini mereka tidak pernah berjalan, dan tes yang dilewati tetap hijau. Yang tersembunyi karenanya diukur: ketika cacat 14 Agustus 2026 dikembalikan (bundler mengubah pemeriksaan `NODE_ENV` milik [ADR-0029](0029-hsts-digerbangi-produksi-tanpa-includesubdomains.id.md) menjadi `false`, dan artefaknya berhenti mengirim HSTS), semua pemeriksaan lain tetap hijau.
+Sembilan belas tes membaca hasil build: artefak server, CSP halamannya, dan markup panel preferensi baca. Tanpa `dist/` mereka melewati diri, jadi di CI repo ini mereka tidak pernah berjalan, dan tes yang dilewati tetap hijau. Yang tersembunyi karenanya diukur dengan mengembalikan cacat 14 Agustus 2026: bundler lalu membekukan pemeriksaan `NODE_ENV` milik [ADR-0029](0029-hsts-digerbangi-produksi-tanpa-includesubdomains.id.md) saat build, sehingga artefaknya selalu atau tidak pernah mengirim HSTS. Semua pemeriksaan lain tetap hijau.
 
 Pada run kedua itu `REQUIRE_BUILD` dipasang, dan tes yang tidak menemukan build gagal, bukan melewati diri. Aturannya ada di `tests/build-output.mjs`, dan langkah CI-nya diperiksa `tests/aksesibilitas-halaman.test.mjs`.
 

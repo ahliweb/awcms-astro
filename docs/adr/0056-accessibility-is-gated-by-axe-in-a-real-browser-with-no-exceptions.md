@@ -204,7 +204,7 @@ Option E's note that a manual audit "stays deferred to UAT (ADR-0055)" and follo
 
 Owner decision of **2026-12-24**: the job runs `bun test` once more after the browser gate, over the build that gate leaves in `dist/`.
 
-Nineteen tests read a build: the server artefact, the CSP of the pages, and the markup of the reading-preferences panel. Without `dist/` they skip themselves, so they had never run in this repo's CI, and a skipped test is green. What that hid was measured: with the defect of 14 August 2026 put back (the bundler turns the `NODE_ENV` check of [ADR-0029](0029-hsts-digerbangi-produksi-tanpa-includesubdomains.md) into `false`, and the artefact stops sending HSTS), every other check stayed green.
+Nineteen tests read a build: the server artefact, the CSP of the pages, and the markup of the reading-preferences panel. Without `dist/` they skip themselves, so they had never run in this repo's CI, and a skipped test is green. What that hid was measured by putting the defect of 14 August 2026 back: the bundler then freezes the `NODE_ENV` check of [ADR-0029](0029-hsts-digerbangi-produksi-tanpa-includesubdomains.md) at build time, so the artefact sends HSTS always or never. Every other check stayed green.
 
 In that second run `REQUIRE_BUILD` is set, and a test that finds no build fails instead of skipping itself. `tests/build-output.mjs` holds the rule, and `tests/aksesibilitas-halaman.test.mjs` checks the CI step.
 
