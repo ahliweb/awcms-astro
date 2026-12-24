@@ -178,14 +178,14 @@ describe("3.1.2 an article without a translation names its language", () => {
   });
 });
 
+const { steps } = Bun.YAML.parse(read(".github/workflows/ci.yml")).jobs.check;
+const gate = steps.findIndex((step) => step.run === "bun run test:a11y");
+
 /**
  * The recording is what explains a browser test that fails only in CI. Until
  * 24 December 2026 CI never kept one: its folder starts with a dot, the upload
  * action skips hidden files unless told not to, and `ignore` kept that quiet.
  */
-const { steps } = Bun.YAML.parse(read(".github/workflows/ci.yml")).jobs.check;
-const gate = steps.findIndex((step) => step.run === "bun run test:a11y");
-
 describe("CI keeps the recording of a failed browser test (ADR-0056)", () => {
   const upload = steps
     .slice(gate + 1)
