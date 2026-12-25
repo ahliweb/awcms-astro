@@ -220,18 +220,16 @@ export function asalMediaTerkonfigurasi(
 }
 
 /**
- * Origin `awcms` yang boleh dihubungi kotak pencarian, atau `undefined`.
+ * The `awcms` origin that the search box may call, or `undefined`.
  *
- * Ditulis `scripts/asal-pencarian.mjs` dari `AWCMS_API_URL`, dan dibaca dengan
- * pemeriksa yang SAMA dengan origin media — satu fungsi, dua berkas. Sebuah
- * salinan kedua dari pemeriksaan itu adalah tempat kedua yang harus diingat
- * ketika seseorang mengeraskannya.
+ * `scripts/asal-pencarian.mjs` writes it from `AWCMS_API_URL`. The media origin
+ * is read by the same function: a second copy of the check would be a second
+ * place to remember when somebody makes it stricter.
  *
- * Berkas yang tidak ada berarti `connect-src 'self'`, dan itu kebijakan yang
- * benar: build tanpa `awcms` tidak menerbitkan kotak pencarian sama sekali
- * (`pencarianAktif` di `src/config/site.ts`), jadi tidak ada yang perlu
- * dihubungi. Keduanya diturunkan dari nilai yang sama, jadi keduanya tidak bisa
- * berselisih.
+ * No file means `connect-src 'self'`. That is right for a build without `awcms`,
+ * which publishes no search box (`pencarianAktif` in `src/config/site.ts`). It is
+ * wrong for a deployment that leaves the file behind: the box is on the page, and
+ * the browser blocks it. `tests/penyaji.test.mjs` checks the image for that.
  */
 export function asalPencarianTerkonfigurasi(
   berkas = new URL("./asal-pencarian.json", import.meta.url).pathname

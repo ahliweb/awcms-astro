@@ -148,22 +148,21 @@ ENV NODE_ENV=production \
     PORT=8080 \
     HOST=0.0.0.0
 
-# Yang disalin hanya tiga: berkas statis yang disajikan, penyaji yang sudah
-# dibundel menjadi satu berkas, dan asal media yang build tanyakan ke awcms.
-# Bundel itu yang membuat image ini tidak perlu `node_modules` sama sekali —
-# pohon dependency `astro` berukuran ratusan megabyte dan tidak satu pun
-# barisnya dibutuhkan untuk menyajikan berkas. `dist/server/entry.mjs` beserta
-# `chunks/` juga tidak ikut: isinya sudah ada di dalam bundel.
+# Only what the server needs at run time is copied. It is bundled into one file,
+# so the image needs no `node_modules` (hundreds of megabytes for `astro`), no
+# `dist/server/entry.mjs` and no `chunks/`.
 COPY --from=build /app/dist/client ./dist/client
 COPY --from=build /app/dist/server/penyaji.mjs ./dist/server/penyaji.mjs
 
-# Baris ini WAJIB ikut, dan ketiadaannya tidak menggagalkan apa pun (ADR-0025).
-# `asal-media.json` yang tertinggal di stage build berarti penyaji jatuh ke
-# `img-src 'self'`, dan setiap gambar artikel dari host media awcms diblokir
-# browser — pada image yang build-nya hijau, dengan halaman yang terbit utuh
-# selain gambarnya. Berkas ini selalu ada setelah `bun run build` sukses:
-# deployment tanpa media publik tetap menuliskannya dengan `configured: false`.
+# The hosts that the build writes down for the CSP: the media host for `img-src`
+# (ADR-0025) and the `awcms` host for `connect-src` (ADR-0043). Both files exist
+# after every successful build. Without one of them nothing fails here: the server
+# starts and the pages load, but the reader's browser blocks the article images,
+# or the search, the newsletter form and the visit counter. The second line was
+# missing until 25 December 2026; `tests/penyaji.test.mjs` now compares this list
+# with the files the server reads.
 COPY --from=build /app/dist/server/asal-media.json ./dist/server/asal-media.json
+COPY --from=build /app/dist/server/asal-pencarian.json ./dist/server/asal-pencarian.json
 
 # Langkah purge CDN pasca-deploy (ADR-0054). Tanpa dependency dan tanpa impor,
 # jadi berkas apa adanya cukup, dan platform menjalankannya sebagai

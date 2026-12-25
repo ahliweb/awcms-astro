@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](deploy-coolify.md)
 
-<!-- i18n-source-hash: sha256:e24aac231dfb855233d9b6aa07c96fe65677e8de85a243f77e07695c2b833f71 -->
+<!-- i18n-source-hash: sha256:2eb267221416a762838eca87c469b09162cebc57df7496b3eac5da516e44192d -->
 
 # Deploy dan rebuild lewat webhook (Coolify)
 
@@ -102,11 +102,14 @@ menyala.
 ### Token dan riwayat image
 
 `AWCMS_API_TOKEN` masuk sebagai `ARG` yang hanya hidup di stage `build`. Stage
-akhir hanya menyalin `dist/client/` dan `dist/server/penyaji.mjs`, jadi token
-tidak ikut ke image yang dijalankan. Ini diverifikasi, bukan diasumsikan — build
-uji dengan token `token-uji` menghasilkan image yang bersih pada ketiga
-pemeriksaan: `docker history` tidak memuatnya, tidak ada berkas dalam image yang
-memuatnya, dan container runtime tidak punya satu pun variabel `AWCMS_*`.
+akhir hanya menyalin `dist/client/`, server yang sudah dibundel, dua berkas host
+yang dibacanya (`asal-media.json` dan `asal-pencarian.json`), dan `purge-cdn.mjs`,
+jadi token tidak ikut ke image yang dijalankan. Ini diverifikasi, bukan
+diasumsikan — build uji dengan token `token-uji` menghasilkan image yang bersih
+pada ketiga pemeriksaan: `docker history` tidak memuatnya, tidak ada berkas dalam
+image yang memuatnya, dan container runtime tidak punya satu pun variabel
+`AWCMS_*`. Pemeriksaan itu diulang, dengan hasil yang sama, pada 25 Desember 2026,
+saat image mulai membawa `asal-pencarian.json`.
 
 Perlu diperiksa ulang setiap kali stage runtime berubah, karena kali ini yang
 disalin bukan hanya berkas statis: `dist/server/penyaji.mjs` adalah bundel
@@ -328,6 +331,8 @@ curl -sI https://<domain>/ | grep -iE 'x-content-type-options|x-frame-options|re
 #   -> nosniff / DENY / strict-origin-when-cross-origin
 curl -sI https://<domain>/ | grep -iE 'content-security-policy|permissions-policy'
 #   -> default-src 'self'; script-src 'self'; … base-uri 'none'; … (ADR-0019)
+#   -> connect-src menyebut host awcms; tanpa itu browser memblokir pencarian,
+#      formulir buletin, dan penghitung kunjungan (ADR-0043)
 #   -> geolocation=(), camera=(), microphone=(), payment=()
 curl -sI https://<domain>/tema.js | head -1             # 200 — pengalih tema terbit
 curl -sI https://<domain>/aksesibilitas.js | head -1    # 200 — skrip awal preferensi baca terbit

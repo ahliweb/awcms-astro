@@ -128,6 +128,12 @@ build wrote, so the policy and the page cannot disagree: a site that published a
 box without the directive is a box whose every request the browser blocks, with
 nothing on the server side reporting it.
 
+**Corrected on 25 December 2026: in the Docker image they did disagree.** The
+image had left `asal-pencarian.json` behind since the day search landed, so every
+site run from it published a box that the reader's browser blocked.
+`tests/penyaji.test.mjs` now checks that the image copies each file the server
+reads beside itself.
+
 Unlike the media origin, this one is NOT asked of `awcms`. There is nothing to
 ask: the media origin is derived over there from its own R2 configuration and
 cannot be guessed from here, while the search origin IS the API address this

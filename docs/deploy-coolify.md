@@ -100,11 +100,14 @@ on.
 ### The token and the image history
 
 `AWCMS_API_TOKEN` enters as an `ARG` that lives only in the `build` stage. The
-final stage copies only `dist/client/` and `dist/server/penyaji.mjs`, so the token
-does not travel into the image that runs. This is verified rather than assumed —
-a test build with the token `token-uji` produced an image that was clean on all
-three checks: `docker history` does not contain it, no file inside the image
-contains it, and the runtime container has not one `AWCMS_*` variable.
+final stage copies only `dist/client/`, the bundled server, the two host files it
+reads (`asal-media.json` and `asal-pencarian.json`) and `purge-cdn.mjs`, so the
+token does not travel into the image that runs. This is verified rather than
+assumed — a test build with the token `token-uji` produced an image that was
+clean on all three checks: `docker history` does not contain it, no file inside
+the image contains it, and the runtime container has not one `AWCMS_*` variable.
+The checks were repeated, with the same result, on 25 December 2026, when the
+image gained `asal-pencarian.json`.
 
 It needs re-checking whenever the runtime stage changes, because this time what is
 copied is not only static files: `dist/server/penyaji.mjs` is a JavaScript bundle,
@@ -315,6 +318,8 @@ curl -sI https://<domain>/ | grep -iE 'x-content-type-options|x-frame-options|re
 #   -> nosniff / DENY / strict-origin-when-cross-origin
 curl -sI https://<domain>/ | grep -iE 'content-security-policy|permissions-policy'
 #   -> default-src 'self'; script-src 'self'; … base-uri 'none'; … (ADR-0019)
+#   -> connect-src names the awcms host; without it the browser blocks search,
+#      the newsletter form and the visit counter (ADR-0043)
 #   -> geolocation=(), camera=(), microphone=(), payment=()
 curl -sI https://<domain>/tema.js | head -1             # 200 — the theme switcher is published
 curl -sI https://<domain>/aksesibilitas.js | head -1    # 200 — the reading-preferences early script is published
