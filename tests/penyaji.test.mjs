@@ -818,8 +818,7 @@ describe("asal pencarian yang melebarkan connect-src (ADR-0043)", () => {
 
   test("berkas yang tidak ada BUKAN kesalahan", () => {
     // Build tanpa `awcms` tidak menerbitkan kotak pencarian sama sekali, jadi
-    // `connect-src 'self'` justru kebijakan yang benar untuknya. Keduanya
-    // diturunkan dari nilai yang sama, jadi keduanya tidak bisa berselisih.
+    // `connect-src 'self'` justru kebijakan yang benar untuknya.
     assert.equal(asalPencarianTerkonfigurasi(join(tmpdir(), "tidak-ada.json")), undefined);
   });
 
@@ -863,5 +862,24 @@ describe("asal pencarian yang melebarkan connect-src (ADR-0043)", () => {
     // menyebutkan sebabnya.
     const baris = CSP.split("; ").find((d) => d.startsWith("connect-src"));
     assert.ok(baris?.includes("'self'"), `connect-src kehilangan 'self': ${baris}`);
+  });
+});
+
+// Without one of these files the server still starts and every page still loads,
+// but the reader's browser blocks the article images, or the search. The image
+// left `asal-pencarian.json` behind from 23 August to 25 December 2026.
+describe("the image carries the files the server reads beside itself", () => {
+  test("the runtime stage copies each of them", () => {
+    const server = readFileSync("server/penyaji.mjs", "utf8");
+    const runtime = readFileSync("Dockerfile", "utf8").split(/^FROM /m).at(-1);
+    const names = (matches) => [...matches].map(([, name]) => name);
+
+    const read = names(server.matchAll(/new URL\("\.\/([^"]+)", import\.meta\.url\)/g));
+    const copied = names(
+      runtime.matchAll(/^COPY --from=build \S*dist\/server\/(\S+) \S*dist\/server\/\1$/gm)
+    );
+
+    expect(read).not.toEqual([]);
+    expect(read.filter((name) => !copied.includes(name))).toEqual([]);
   });
 });
