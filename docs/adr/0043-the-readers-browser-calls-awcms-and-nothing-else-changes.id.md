@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](0043-the-readers-browser-calls-awcms-and-nothing-else-changes.md)
 
-<!-- i18n-source-hash: sha256:04b7c2dba522c5bcf915fa9750ddb3c51d33878dc01b434b5315de83f4265d86 -->
+<!-- i18n-source-hash: sha256:0f7f5b6978cf54a8fa17af636e3577c42ff651f26f610ad3836f54cca8e06e40 -->
 
 # ADR-0043 — Peramban pembaca memanggil `awcms` langsung, dan hanya itu yang berubah
 
@@ -133,6 +133,12 @@ bukan disalin darinya — mengurai keduanya. Kedua direktif diturunkan dari nila
 yang ditulis build, jadi kebijakan dan halamannya tidak bisa berselisih: situs
 yang menerbitkan kotak tanpa direktifnya adalah kotak yang setiap permintaannya
 diblokir peramban, tanpa apa pun di sisi server melaporkannya.
+
+**Dikoreksi pada 25 Desember 2026: di image Docker keduanya berselisih.** Image
+itu tidak membawa `asal-pencarian.json` sejak hari pencarian mendarat, jadi setiap
+situs yang berjalan darinya menerbitkan kotak yang diblokir peramban pembaca.
+`tests/penyaji.test.mjs` sekarang memeriksa bahwa image menyalin setiap berkas
+yang dibaca server di sebelahnya.
 
 Berbeda dari origin media, yang ini TIDAK ditanyakan ke `awcms`. Tidak ada yang
 perlu ditanyakan: origin media diturunkan di sana dari konfigurasi R2-nya sendiri
