@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](deploy-coolify.md)
 
-<!-- i18n-source-hash: sha256:2eb267221416a762838eca87c469b09162cebc57df7496b3eac5da516e44192d -->
+<!-- i18n-source-hash: sha256:e9027500a8bacc5abd6dc1d2fee8138b9d7db18f98105b17822080165916b0fe -->
 
 # Deploy dan rebuild lewat webhook (Coolify)
 
@@ -82,6 +82,8 @@ Variabel (semua **Build Variable**, kecuali yang ditandai):
 | `SITE_NAME`, `SITE_DESCRIPTION` | Identitas situs — CADANGANNYA, sejak `awcms` #596: tenant yang mengisi `site_profile` menimpa keduanya, berikut logo, favicon, tagline, baris hak cipta, blok kontak, dan tautan sosial |
 | `SITE_POSTS_PER_PAGE` | Opsional, bawaan 12. Kartu artikel per halaman seksi; seksi yang melewati batas itu berlanjut di `/<seksi>/halaman/2/` |
 | `SITE_LOCALES` | Prefix locale selain locale default, dipisah koma |
+| `SITE_NEWSLETTER` | Opsional. `true` menerbitkan formulir buletin dan dua halaman tokennya. Periksa dulu bahwa modul `newsletter` aktif di tenant awcms |
+| `SITE_BEACON_TENANT_CODE` | Opsional. Kode publik tenant; mengisinya menyalakan penghitung kunjungan. Periksa dulu bahwa tenant awcms tidak menyimpan alamat IP pembaca (`rawIpEnabled`) |
 | `AWCMS_API_URL` | Origin instans awcms |
 | `AWCMS_API_TOKEN` | **Secret.** Kredensial mesin (`awcmsm_…`), scope `blog_content.posts.read` **dan** `media_library.media.read` — yang kedua dipakai `build:asal-media`, dan tanpanya build gagal 403 setelah seluruh halaman selesai dirender. Ia juga yang menentukan tenant |
 | `AWCMS_TENANT_ID` | Opsional, dianjurkan. Bukan pemilih tenant — pernyataan yang diverifikasi terhadap token; build gagal bila berbeda |
