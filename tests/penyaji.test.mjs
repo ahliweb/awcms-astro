@@ -883,3 +883,18 @@ describe("the image carries the files the server reads beside itself", () => {
     expect(read.filter((name) => !copied.includes(name))).toEqual([]);
   });
 });
+
+// Plain `docker build` ignores a build argument that the file does not declare: the
+// setting is filled in, the build is green, and the site comes out without it.
+describe("the image build receives every site setting", () => {
+  test("each SITE_ setting in .env.example is declared and exported before the build", () => {
+    const settings = readFileSync(".env.example", "utf8").match(/^SITE_\w+(?==)/gm) ?? [];
+    const beforeBuild = readFileSync("Dockerfile", "utf8").split(/^RUN bun run build$/m)[0];
+    const passed = (name) =>
+      new RegExp(`^ARG ${name}$`, "m").test(beforeBuild) &&
+      new RegExp(`^(ENV|   ) ${name}=\\$${name}( \\\\)?$`, "m").test(beforeBuild);
+
+    expect(settings).not.toEqual([]);
+    expect(settings.filter((name) => !passed(name))).toEqual([]);
+  });
+});

@@ -80,6 +80,8 @@ The variables (all **Build Variables**, except where marked):
 | `SITE_NAME`, `SITE_DESCRIPTION` | The site's identity — the FALLBACK, since awcms #596: a tenant that fills its `site_profile` in overrides both, along with the logo, favicon, tagline, copyright line, contact block and social links |
 | `SITE_POSTS_PER_PAGE` | Optional, default 12. Article cards per section page; a section past that bound continues at `/<section>/halaman/2/` |
 | `SITE_LOCALES` | The locale prefixes other than the default locale, comma-separated |
+| `SITE_NEWSLETTER` | Optional. `true` publishes the newsletter form and its two token pages. Check first that the awcms tenant has the `newsletter` module on |
+| `SITE_BEACON_TENANT_CODE` | Optional. The tenant's public code; filling it in turns the visitor counter on. Check first that the awcms tenant does not store readers' IP addresses (`rawIpEnabled`) |
 | `AWCMS_API_URL` | The awcms instance's origin |
 | `AWCMS_API_TOKEN` | **A secret.** A machine credential (`awcmsm_…`), scoped `blog_content.posts.read` **and** `media_library.media.read` — the second is used by `build:asal-media`, and without it the build fails with a 403 after every page has finished rendering. It is also what decides the tenant |
 | `AWCMS_TENANT_ID` | Optional, recommended. Not a tenant selector — a statement verified against the token; the build fails if they differ |
