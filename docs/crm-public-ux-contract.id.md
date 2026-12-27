@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](crm-public-ux-contract.md)
 
-<!-- i18n-source-hash: sha256:3eae9f9f8cb0c32821dfa5602f812c5717aaee76c66941382867b8d5355d7fc6 -->
+<!-- i18n-source-hash: sha256:a597392e0708afbfe1b53552fdbff64bb626ba30f26f21b11be7dc13658ea71b -->
 
 # AWCMS-Astro — UI/UX form lead publik, consent dan konsumen real-time v1.0
 
@@ -17,7 +17,7 @@
 | Preferensi consent dan Web Push customer | RENCANA sesuai produk, One #430–#432 | Baru aktif bila endpoint dan Service Worker siap |
 | Klien progres SSE/WS | RENCANA setelah AWCMS #1168/#1171 | SSE Bun satu arah lebih diutamakan, polling fallback |
 | Worker broadcast email/WA/Telegram/sosial | BUKAN MILIK REPO INI | Backend AWCMS dan worker Bun upstream |
-| Runtime | Dipin pada bun@1.4.5 (`packageManager`; upgrade [#125](https://github.com/ahliweb/awcms-astro/issues/125) sudah ditutup) | Audit kesegaran dependensi dan library [#126](https://github.com/ahliweb/awcms-astro/issues/126) |
+| Runtime | Dipin pada bun@1.5.0 (`packageManager`; upgrade [#125](https://github.com/ahliweb/awcms-astro/issues/125) sudah ditutup) | Audit kesegaran dependensi dan library [#126](https://github.com/ahliweb/awcms-astro/issues/126) |
 
 ## 2. Alur UI dan wireframe
 
