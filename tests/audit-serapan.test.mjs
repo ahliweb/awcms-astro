@@ -126,6 +126,29 @@ describe("cakupan", () => {
     expect(kode).toBe(1);
   });
 
+  test("an unissued number is not a gap, and is reported once awcms publishes it", async () => {
+    const ledger = bukuBesar({
+      baris: ["| 0049 | diserap | a |", "| 0051 | diperiksa | b |"]
+    }).replace("plafon-belum: 0", "plafon-belum: 0\n    unissued: 0050");
+
+    const offline = await jalankan(pohon(ledger));
+    expect(offline.kode).toBe(0);
+
+    const server = Bun.serve({
+      port: 0,
+      fetch: () => Response.json([{ name: "0050-published-later.md" }])
+    });
+    try {
+      const online = await jalankan(pohon(ledger), {
+        AWCMS_ADR_INDEX_URL: `http://127.0.0.1:${server.port}/adr`
+      });
+      expect(online.keluaran).toContain("punya ADR 0050 yang tidak dikutip");
+      expect(online.kode).toBe(1);
+    } finally {
+      server.stop(true);
+    }
+  });
+
   test("rentang dimekarkan, sehingga `0049–0052` menutup empat nomor", async () => {
     // Rentang membuat buku besarnya bisa dibaca manusia. Kalau ia tidak
     // dimekarkan, ia justru menjadi cara termudah menyembunyikan nomor bolong.

@@ -15,7 +15,7 @@
 | Consent preferences / customer Web Push | PLANNED per derived product; tracked in the consumer product repo | Opt-in UI only when API/Service Worker registration is available |
 | Campaign/progress SSE/WS client | PLANNED after upstream AWCMS #1168/#1171 | Bun server connection only through authorized API; polling fallback |
 | Email/WhatsApp/Telegram/social send worker | NOT OWNED HERE | Never ship; use upstream AWCMS Bun channel ports/queue |
-| Bun runtime | Pinned at bun@1.4.5 (`packageManager`; upgrade [#125](https://github.com/ahliweb/awcms-astro/issues/125) closed) | Dependency and library freshness [#126](https://github.com/ahliweb/awcms-astro/issues/126) |
+| Bun runtime | Pinned at bun@1.5.0 (`packageManager`; upgrade [#125](https://github.com/ahliweb/awcms-astro/issues/125) closed) | Dependency and library freshness [#126](https://github.com/ahliweb/awcms-astro/issues/126) |
 
 ## 2. UX navigation and wireframes
 

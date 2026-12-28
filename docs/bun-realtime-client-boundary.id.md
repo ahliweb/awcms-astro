@@ -1,13 +1,13 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](bun-realtime-client-boundary.md)
 
-<!-- i18n-source-hash: sha256:fd9883a76ef509377419595e94ac12e1e122ff7999c0a5ab41bc3ea6cf615134 -->
+<!-- i18n-source-hash: sha256:be42fa5d9d421cde9f1859ee493ceb3675cfe875e3ab5f6ecc9d487990e0086b -->
 
 # Batas konsumen real-time Bun-only untuk AWCMS-Astro (usulan)
 
 > **Hanya rancangan dan dokumentasi.** [Issue #123](https://github.com/ahliweb/awcms-astro/issues/123) · ADR realtime upstream [AWCMS #1168](https://github.com/ahliweb/awcms/issues/1168) · 24 Oktober 2026. Tidak berarti rute realtime atau server WebSocket sudah ada.
 
 ## Kondisi yang sudah berjalan
-Repo ini merupakan situs publik Astro dan USER admin/BFF opsional dengan runtime Bun. `package.json` memin `bun@1.4.5`, `bun run serve` menjalankan server ter-bundle Bun, dan ADR-0050 melarang **runtime Node.js** meski kode kompatibel Bun memakai `node:*` atau `@astrojs/node` di atas Bun. `ahliweb/awcms` tetap menjadi backend sumber kebenaran serta SYSTEM admin. **Belum terverifikasi adanya server WebSocket atau engine broadcast provider di frontend ini.**
+Repo ini merupakan situs publik Astro dan USER admin/BFF opsional dengan runtime Bun. `package.json` memin `bun@1.5.0`, `bun run serve` menjalankan server ter-bundle Bun, dan ADR-0050 melarang **runtime Node.js** meski kode kompatibel Bun memakai `node:*` atau `@astrojs/node` di atas Bun. `ahliweb/awcms` tetap menjadi backend sumber kebenaran serta SYSTEM admin. **Belum terverifikasi adanya server WebSocket atau engine broadcast provider di frontend ini.**
 
 ## Kontrak integrasi ke depan
 

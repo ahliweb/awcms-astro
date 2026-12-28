@@ -354,12 +354,17 @@ distinguishable from oversight.**
 
     lantai: 0049
     plafon-belum: 0
+    unissued: 0204
 
 `lantai` is ADR-0049 because that is where the relationship starts: machine
 credentials and the BFF session handover are the first `awcms` decisions this
 repo is a party to. Below it, `awcms` ADRs 0000–0048 are platform foundations
 predating this consumer, and this repo has **not** examined them systematically
 — that is stated here rather than implied by their absence.
+
+`unissued` names the numbers `awcms` skipped: no ADR file carries them, so they
+get no verdict. If `awcms` publishes one later, the freshness check reports it
+because it still has no row.
 
 | ADR | Verdict | Where, or why not |
 | --- | --- | --- |
@@ -509,6 +514,7 @@ predating this consumer, and this repo has **not** examined them systematically
 | 0201 | diperiksa | The project reads the applicable law itself, and payroll records are kept until ten years after the employment ends. Accepted 2026-12-27, documents only. This repo holds no payroll, lead or visitor record. It is the project's own reading, not legal advice, and changes no request or response |
 | 0202 | diperiksa | Executed erasures are kept in a ledger beside the backups and repeated after a restore. Proposed 2026-12-27. It works inside the `awcms` database. What ADR-0094 above records stays true: a page already built keeps a byline until the next build, and a replayed erasure does not trigger one |
 | 0203 | diperiksa | Processing of one person's data can be restricted, and the system names what does not stop. Proposed 2026-12-27, not built. Its list names no public article or byline, so nothing here can read a restriction. Re-read when it is accepted: a published byline is per-person data (ADR-0042 of this repo) |
+| 0205 | diperiksa | A provider connection is authorized for one purpose, `publishing` or `conversation`, and the purpose decides which `awcms` job role may read its token. Proposed 2026-12-28 (four decisions are the owner's, the rest is not accepted); its migration `sql/1110` is already on `awcms` `main`. It changes the OAuth start and callback, capability recording and adds `PUT /accounts/{id}/connection`, all under `channel-accounts`. This build calls none of them and holds no provider token, so no code or configuration here changes; the social links in the site profile are not connected accounts. Re-read when it is accepted, or if a USER admin here ever connects accounts: the callback must then return on the `awcms` session that started it |
 
 <!-- serapan:adr-awcms:selesai -->
 
