@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](0063-the-npm-registry-is-only-a-reference-and-bun-pins-follow-the-latest-stable-release.md)
 
-<!-- i18n-source-hash: sha256:c9a50a26c561f3197d0a8eec7ffe719973908399683e14b2993cb53cc0bc3dbc -->
+<!-- i18n-source-hash: sha256:e2601ae30291699d724d0423c3c652f61196519be104f814539550937aa1605e -->
 
 # ADR-0063 — Registry npm hanya rujukan, dan pin Bun mengikuti rilis stabil terbaru
 
@@ -18,7 +18,7 @@ ADR-0015 dan ADR-0050 menjadikan Bun satu-satunya runtime dan package manager. K
 ## Keputusan
 
 1. Registry npm (registry.npmjs.org) hanya rujukan versi dan persyaratan paket serta sumber berkas paket. Node.js dan npm tidak dipasang dan tidak dijalankan; setiap pemasangan dan eksekusi memakai Bun.
-2. Pakai rilis stabil Bun terbaru. Pin versi berpindah ke sana bersama-sama dalam satu pull request.
+2. Pakai rilis stabil Bun terbaru dalam major yang sama; rilis yang gagal di gerbang ditahan dengan alasan yang dicatat, dan kenaikan major adalah keputusan tersendiri (standar lintas-portofolio internal, DL-042). Pin versi berpindah bersama-sama dalam satu pull request.
 3. Batas bawah yang didukung (`engines.bun`, `>=1.4.0`) bukan pin. Ia berpindah hanya bila repo ini membutuhkan sesuatu yang tidak ada di rilis lama.
 
 ## Konsekuensi

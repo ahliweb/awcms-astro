@@ -16,7 +16,7 @@ ADR-0015 and ADR-0050 make Bun the only runtime and package manager. Neither say
 ## Decision
 
 1. The npm registry (registry.npmjs.org) is only a reference for package versions and requirements and the source of package files. Node.js and npm are not installed or run; every install and execution uses Bun.
-2. Use the latest stable Bun release. Version pins move to it together in one pull request.
+2. Use the latest stable Bun release within the same major; a release that fails the gates is held with a recorded reason, and a major bump is its own decision (internal cross-portfolio standard, DL-042). Version pins move together in one pull request.
 3. A minimum-supported floor (`engines.bun`, `>=1.4.0`) is not a pin. It moves only when this repo needs something the older release lacks.
 
 ## Consequences
