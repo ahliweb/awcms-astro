@@ -704,10 +704,11 @@ manual.
   the consequence of filling it in wrongly — not just its name.
 - **Bun is this repo's runtime and package manager** (ADR-0015), including in
   production: since ADR-0016 the build output is served by a Bun process, not
-  nginx. Its version is pinned in three FILES and **five VALUES** that must move
-  together: `packageManager` + `engines.bun` in `package.json`, `bun-version` in
-  TWO jobs of `.github/workflows/ci.yml`, and the image tag in TWO stages of
-  `Dockerfile`. Raising just one makes local builds, CI, and the image behave
+  nginx. Its version is pinned in three FILES and **four VALUES** that must move
+  together: `packageManager` in `package.json`, `bun-version` in TWO jobs of
+  `.github/workflows/ci.yml`, and the image tag, identical in TWO stages of
+  `Dockerfile`; `engines.bun` must accept them. Raising just one makes local
+  builds, CI, and the image behave
   differently — silently.
 
   Since ADR-0030 this rule has a checker: `tests/versi-toolchain.test.mjs`.
@@ -733,6 +734,17 @@ manual.
   `dependencies` — both run entirely under Bun and are kept on purpose
   (URL-to-file-path resolution; Brotli negotiation), checked from the
   keep-side by the same test file.
+
+- **The npm registry is a reference and a source, not a tool** (ADR-0063). The
+  npm registry (registry.npmjs.org) is only a reference for package versions and
+  requirements and the source of package files. Node.js and npm are not
+  installed or run; every install and execution uses Bun. Use the latest stable
+  Bun release within the same major; a release that fails the gates is held with
+  a recorded reason, and a major bump is its own decision (internal
+  cross-portfolio standard, DL-042). Version pins move together in one pull
+  request. `engines.bun` (`>=1.4.0`) is a supported minimum, not a pin: it stays
+  unless this repo needs a newer Bun. No gate compares the pins with the latest
+  release, so that part is checked by hand.
 
 - **GitHub Actions are pinned to a commit SHA, not a tag**, with a `# vX.Y.Z`
   comment that Dependabot reads. A tag can be moved, and an action runs with

@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](AGENTS.md)
 
-<!-- i18n-source-hash: sha256:4995e7add6429f570f03f882355e01af2c3bc410e56ec03a85f7d27de6143185 -->
+<!-- i18n-source-hash: sha256:5ca5b93126e24d93d7e20f98bede6f23891b2ec2807847c36dc0ce2d0b5194e4 -->
 
 # AGENTS.md — kontrak kerja `awcms-astro`
 
@@ -722,9 +722,10 @@ aturan yang jelas-jelas manual.
   penjelasan konsekuensi salah isi — bukan sekadar nama.
 - **Bun adalah runtime dan package manager repo ini** (ADR-0015), termasuk di
   produksi: sejak ADR-0016 keluaran build disajikan proses Bun, bukan nginx.
-  Versinya dipin di tiga BERKAS dan **lima NILAI** yang wajib bergerak bersama:
-  `packageManager` + `engines.bun` di `package.json`, `bun-version` di DUA job
-  `.github/workflows/ci.yml`, dan tag image di DUA stage `Dockerfile`.
+  Versinya dipin di tiga BERKAS dan **empat NILAI** yang wajib bergerak bersama:
+  `packageManager` di `package.json`, `bun-version` di DUA job
+  `.github/workflows/ci.yml`, dan tag image yang sama di DUA stage `Dockerfile`;
+  `engines.bun` wajib menerimanya.
   Menaikkan salah satu saja membuat build lokal, CI, dan image berbeda perilaku
   — diam-diam.
 
@@ -753,6 +754,18 @@ aturan yang jelas-jelas manual.
   `dependencies` tidak dilarang — keduanya berjalan sepenuhnya di bawah Bun
   dan dipertahankan dengan sengaja (resolusi path URL; negosiasi Brotli),
   diperiksa dari sisi mempertahankan oleh berkas tes yang sama.
+
+- **Registry npm adalah rujukan dan sumber, bukan alat** (ADR-0063). Registry
+  npm (registry.npmjs.org) hanya rujukan versi dan persyaratan paket serta sumber
+  berkas paket. Node.js dan npm tidak dipasang dan tidak dijalankan; setiap
+  pemasangan dan eksekusi memakai Bun. Pakai rilis stabil Bun terbaru dalam
+  major yang sama; rilis yang gagal di gerbang ditahan dengan alasan yang
+  dicatat, dan kenaikan major adalah keputusan tersendiri (standar
+  lintas-portofolio internal, DL-042). Pin versi berpindah bersama-sama dalam
+  satu pull request. `engines.bun` (`>=1.4.0`) adalah versi minimum yang
+  didukung, bukan pin: ia tetap kecuali repo ini butuh Bun yang lebih baru.
+  Tidak ada gerbang yang membandingkan pin dengan rilis terbaru, jadi bagian itu
+  diperiksa dengan tangan.
 
 - **Action GitHub dipin ke SHA commit, bukan ke tag**, dengan komentar
   `# vX.Y.Z` yang Dependabot baca. Tag bisa dipindahkan, dan action berjalan
