@@ -127,6 +127,15 @@ function nomorDari(sel) {
 const VONIS = new Set(["diserap", "diperiksa", "belum"]);
 
 /**
+ * Numbers `awcms` skipped, declared in the block header as `unissued: 0204`.
+ * They need no row; one that later appears in the index has none and is reported.
+ */
+function unissuedNumbers(block) {
+  const match = block.match(/unissued:[ \t]*(\d{4}(?:[ \t]*,[ \t]*\d{4})*)/);
+  return new Set(match ? match[1].split(",").map(Number) : []);
+}
+
+/**
  * Baris tabel di dalam blok → `{ nomor, vonis }[]`.
  *
  * Baris pemisah (`| --- |`) dan kepala tabel dilewati dengan menuntut kolom
@@ -198,9 +207,10 @@ if (blok) {
   if (lantai !== null && vonisMenurutNomor.size > 0) {
     const puncak = Math.max(...vonisMenurutNomor.keys());
     const bolong = [];
+    const unissued = unissuedNumbers(blok);
 
     for (let n = lantai; n <= puncak; n += 1) {
-      if (!vonisMenurutNomor.has(n)) bolong.push(String(n).padStart(4, "0"));
+      if (!vonisMenurutNomor.has(n) && !unissued.has(n)) bolong.push(String(n).padStart(4, "0"));
     }
 
     if (bolong.length > 0) {
