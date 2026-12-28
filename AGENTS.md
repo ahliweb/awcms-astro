@@ -734,6 +734,15 @@ manual.
   (URL-to-file-path resolution; Brotli negotiation), checked from the
   keep-side by the same test file.
 
+- **The npm registry is a reference and a source, not a tool** (ADR-0063). The
+  npm registry (registry.npmjs.org) is only a reference for package versions and
+  requirements and the source of package files. Node.js and npm are not
+  installed or run; every install and execution uses Bun. Use the latest stable
+  Bun release; version pins move to it together in one pull request. Of the five
+  values above, `engines.bun` (`>=1.4.0`) is a supported minimum, not a pin: it
+  stays unless this repo needs a newer Bun. No gate compares the pins with the
+  latest release, so that part is checked by hand.
+
 - **GitHub Actions are pinned to a commit SHA, not a tag**, with a `# vX.Y.Z`
   comment that Dependabot reads. A tag can be moved, and an action runs with
   access to the workflow token and the whole checkout (ADR-0030).
