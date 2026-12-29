@@ -897,4 +897,19 @@ describe("the image build receives every site setting", () => {
     expect(settings).not.toEqual([]);
     expect(settings.filter((name) => !passed(name))).toEqual([]);
   });
+
+  // The same gap one step earlier: without these lines CI checks a site that differs
+  // from the image it is about to allow.
+  test("the CI build step receives each SITE_ setting too", () => {
+    const settings = readFileSync(".env.example", "utf8").match(/^SITE_\w+(?==)/gm) ?? [];
+    const step = readFileSync(".github/workflows/ci.yml", "utf8")
+      .split(/^ {6}- /m)
+      .find((text) => /^ {8}run: bun run build$/m.test(text));
+    const lines = (step ?? "").split("\n");
+
+    expect(settings).not.toEqual([]);
+    expect(
+      settings.filter((name) => !lines.includes(`          ${name}: \${{ vars.${name} }}`))
+    ).toEqual([]);
+  });
 });
