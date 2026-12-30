@@ -131,7 +131,7 @@ No screen of §3 is a USER-admin or BFF screen, and no row claims otherwise. The
 
 | ID | Finding | Class | Evidence | Owner of the fix |
 | --- | --- | --- | --- | --- |
-| G-01 | No test compares consumer fixtures with the OpenAPI schemas; a renamed or removed upstream field is invisible until a real build | gap | §4, §7.2 | **Decided 2026-11-20 (owner):** the snapshot lives on the `awcms` side as option C′, a generator in its repo and a pinned fixture package published for consumers (`awcms` ADR for C′, issue awcms#1379; no ADR number yet). **Closed 2026-12-31** by [#194](https://github.com/ahliweb/awcms-astro/issues/194): a pinned part of that package is in `tests/fixtures/awcms-contract/`. An upstream change shows when the pin moves, not before |
+| G-01 | No test compares consumer fixtures with the OpenAPI schemas; a renamed or removed upstream field is invisible until a real build | gap | §4, §7.2 | **Decided 2026-11-20 (owner):** the snapshot lives on the `awcms` side as option C′, a generator in its repo and a pinned fixture package published for consumers (`awcms` ADR-0167, issue awcms#1379). **Closed 2026-12-31** by [#194](https://github.com/ahliweb/awcms-astro/issues/194): a pinned part of that package is in `tests/fixtures/awcms-contract/`. An upstream change shows when the pin moves, not before |
 | G-02 | Failure statuses of `awcmsGet` other than timeout and bad config are untested | gap | `src/lib/awcms/client.ts` | here |
 | G-03 | `403`/`404` fallbacks of menus and widgets are untested, terms by source text only | gap | `src/lib/awcms/navigasi.ts`, `src/lib/awcms/taksonomi.ts` | here |
 | G-04 | Search error and `429` look the same to a reader, and `reason` is unread, so "query too short" reads as "no results" | drift, low | `src/components/views/HalamanCari.astro` | here; the contract already defines both |
@@ -179,7 +179,7 @@ Backlog candidates, each S or M and non-overlapping; none is opened as an issue 
 
 ### 2026-12-31 - v1.1.3
 
-- G-01 closed by #194: the fields the code reads and sends are compared with the contract `awcms` published at a pinned commit. The comparison found no drift in the thirteen operations. Other findings of v1.0.0 unchanged.
+- G-01 closed by #194: the fields the code reads and sends are compared with the contract `awcms` published at a pinned commit. The comparison found one gap, on the `awcms` side: the contract does not specify the four fields a gallery item of the canonical body carries (`caption`, `mediaObjectId`, `mediaType`, `url`). Other findings of v1.0.0 unchanged.
 
 ### 2026-12-23 - v1.1.2
 

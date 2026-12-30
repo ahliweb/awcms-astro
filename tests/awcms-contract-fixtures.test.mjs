@@ -9,8 +9,8 @@
  * every property they read.
  *
  * What this cannot see: a change `awcms` made AFTER the pinned commit (it shows
- * when the pin moves), a branch of an adapter these examples do not reach, and
- * behaviour. A field can keep its name and mean something else.
+ * when the pin moves), a branch of an adapter these examples do not reach, a
+ * changed type, and behaviour. A field can keep its name and mean something else.
  */
 import { afterEach, beforeEach, describe, test } from "bun:test";
 import assert from "node:assert/strict";
@@ -22,11 +22,13 @@ import {
   CONSUMED_OPERATIONS,
   PACK_VERSION,
   extractConsumed,
+  isCommitSha,
   isDeclared,
   pathsOf,
   serialize,
   sha256,
   undeclared,
+  valuesAt,
   verifyPack
 } from "../scripts/lib/contract-fixtures.mjs";
 import { asalMediaPublik } from "../src/lib/awcms/media.ts";
@@ -34,6 +36,7 @@ import { daftarMenu, daftarWidget, resetNavigasiCacheForTests } from "../src/lib
 import { profilSitus, resetProfilCacheForTests } from "../src/lib/awcms/profil.ts";
 import { daftarTerm } from "../src/lib/awcms/taksonomi.ts";
 import { muatanBeacon } from "../src/lib/beacon.ts";
+import { AWCMS_BLOCK_TYPES } from "../src/lib/content-blocks.ts";
 import { getArticles, resetContentCacheForTests } from "../src/lib/content.ts";
 import {
   JALUR_BERHENTI,
@@ -41,6 +44,8 @@ import {
   langgananKirim,
   tokenKirim
 } from "../src/lib/newsletter.ts";
+import { FACET_TERM, alamatKueri, alamatSaran } from "../src/lib/pencarian.ts";
+import { PORTABLE_TEXT_NODE_TYPES } from "../src/lib/portable-text.ts";
 
 const FOLDER = "tests/fixtures/awcms-contract";
 const consumedText = readFileSync(`${FOLDER}/consumed.json`, "utf8");
@@ -52,6 +57,22 @@ const { operations, schemas, fullPost } = JSON.parse(consumedText);
  * is an envelope: `awcms` keeps keys it does not know, and this one is ours.
  */
 const OWN_ENVELOPE = "data.posts.[].contentJson.awcmsAstro";
+
+/**
+ * Read by the gallery of the canonical body, and the contract says no more than
+ * "an object" about these items. The legacy `gallery` block declares the same
+ * four, so they are known upstream and missing from this schema. Remove a line
+ * here when `awcms` declares it.
+ */
+const UNSPECIFIED_UPSTREAM = ["caption", "mediaObjectId", "mediaType", "url"].map(
+  (name) => `data.posts.[].bodyPortableText.[].items.[].${name}`
+);
+
+/** Fails on a missing expected value too: `undefined` equals `undefined`. */
+function same(actual, expected) {
+  assert.notEqual(expected, undefined, "the published example no longer has this field");
+  assert.deepEqual(actual, expected);
+}
 
 const readableUndeclared = (operation, paths) =>
   undeclared(operations[operation].responseSchema, paths, schemas).filter(
@@ -76,28 +97,84 @@ function recorded(value, reads, path = []) {
   });
 }
 
-/** The published row with values the build publishes. The field names stay as published. */
-const publishedPost = {
-  ...fullPost,
-  status: "published",
-  visibility: "public",
-  locale: "id",
-  contentJson: {
-    ...fullPost.contentJson,
-    awcmsAstro: { schemaVersion: 1, urutan: 1, kategori: "panduan" }
-  }
+const envelope = (urutan) => ({
+  awcmsAstro: { schemaVersion: 1, urutan, kategori: "panduan" }
+});
+const gallery = {
+  items: [
+    { mediaType: "image", mediaObjectId: fullPost.featuredMediaId, caption: "example" },
+    { mediaType: "video", url: "https://media.example.com/a.mp4", caption: "example" }
+  ]
 };
+const video = {
+  provider: "youtube",
+  videoId: "abcdefghijk",
+  title: "example",
+  caption: "example",
+  sourceLabel: "example"
+};
+
+/**
+ * The published row with values the build publishes, once with every kind of
+ * canonical node and once with every kind of legacy block.
+ */
+const publishedPosts = [
+  {
+    ...fullPost,
+    status: "published",
+    visibility: "public",
+    locale: "id",
+    bodyPortableText: [
+      ...fullPost.bodyPortableText,
+      { _type: "gallery", _key: "g", ...gallery },
+      { _type: "videoNews", _key: "v", ...video }
+    ],
+    contentJson: { ...fullPost.contentJson, ...envelope(1) }
+  },
+  {
+    ...fullPost,
+    id: "00000000-0000-4000-8000-000000000002",
+    translationGroupId: "00000000-0000-4000-8000-000000000002",
+    slug: "legacy",
+    status: "published",
+    visibility: "public",
+    locale: "id",
+    bodyPortableText: null,
+    contentJson: {
+      blocks: [
+        ...fullPost.contentJson.blocks,
+        { type: "heading", level: 2, text: "example" },
+        { type: "list", ordered: true, items: ["example"] },
+        { type: "quote", text: "example" },
+        { type: "gallery", ...gallery },
+        { type: "video_news", ...video }
+      ],
+      ...envelope(2)
+    }
+  }
+];
 
 function responseBody(operation) {
   const body = structuredClone(operations[operation].response);
   if (operation === "GET /api/v1/blog/posts") {
-    return { ...body, data: { posts: [publishedPost], nextCursor: null } };
+    return { ...body, data: { posts: publishedPosts, nextCursor: null } };
   }
   if (operation === "GET /api/v1/blog/terms") body.data.nextCursor = null;
+  if (operation === "GET /api/v1/media/objects") {
+    body.data.items[0].publicUrl = "https://media.example.com/a.webp";
+  }
   if (operation === "GET /api/v1/site-profile/composed") {
     body.data.socialLinks[0].url = "https://social.example.test/site";
   }
   return body;
+}
+
+/** Every query parameter in the address is one the operation accepts. */
+function assertQuery(operation, url) {
+  const unknown = [...url.searchParams.keys()].filter(
+    (name) => !operations[operation].query.includes(name)
+  );
+  assert.deepEqual(unknown, [], `${operation} does not accept these parameters`);
 }
 
 const originalFetch = globalThis.fetch;
@@ -114,8 +191,10 @@ beforeEach(() => {
   resetNavigasiCacheForTests();
 
   globalThis.fetch = async (input, init) => {
-    const operation = `${init?.method ?? "GET"} ${new URL(String(input)).pathname}`;
+    const url = new URL(String(input));
+    const operation = `${init?.method ?? "GET"} ${url.pathname}`;
     assert.ok(operations[operation], `${operation} is not in the pinned contract`);
+    assertQuery(operation, url);
     reads[operation] ??= [];
     const { status } = operations[operation];
     return {
@@ -139,7 +218,8 @@ afterEach(() => {
 
 describe("the pinned copy", () => {
   test("names a commit, and the part on disk is the part that was pinned", () => {
-    assert.match(pin.sha, /^[0-9a-f]{40}$/);
+    assert.ok(isCommitSha(pin.sha), "the pin is not a commit SHA");
+    assert.equal(pin.repo, "ahliweb/awcms");
     assert.equal(sha256(consumedText), pin.consumedSha256, "consumed.json was edited by hand");
   });
 
@@ -158,21 +238,27 @@ describe("the pinned copy", () => {
 describe("the build reads only what the contract declares", () => {
   const surfaces = {
     "GET /api/v1/blog/posts": async () => {
-      const [article] = await getArticles("panduan", "id");
-      assert.equal(article.entry.data.title, fullPost.title);
-      assert.equal(article.entry.data.seoTitle, fullPost.seoTitle);
-      assert.equal(article.entry.data.description, fullPost.metaDescription);
-      assert.equal(article.authorByline, fullPost.authorByline);
-      assert.deepEqual(article.termIds, fullPost.termIds);
-      assert.match(article.entry.bodyHtml, /example/);
+      const articles = await getArticles("panduan", "id");
+      const [article] = articles;
+      same(article.entry.data.title, fullPost.title);
+      same(article.entry.data.seoTitle, fullPost.seoTitle);
+      same(article.entry.data.description, fullPost.metaDescription);
+      same(article.authorByline, fullPost.authorByline);
+      same(article.termIds, fullPost.termIds);
+      assert.equal(articles.length, 2);
+      for (const { entry } of articles) {
+        assert.match(entry.bodyHtml, /<img src=/);
+        assert.match(entry.bodyHtml, /a\.mp4/);
+        assert.match(entry.bodyHtml, /watch\?v=abcdefghijk/);
+      }
     },
     "GET /api/v1/media/objects": async () => {
       const [article] = await getArticles("panduan", "id");
-      const [media] = operations["GET /api/v1/media/objects"].response.data.items;
-      assert.equal(article.gambar.src, media.publicUrl);
-      assert.equal(article.gambar.alt, media.altText);
-      assert.equal(article.gambar.width, media.width);
-      assert.equal(article.kartuShare.type, media.mimeType);
+      const [media] = responseBody("GET /api/v1/media/objects").data.items;
+      same(article.gambar.src, media.publicUrl);
+      same(article.gambar.alt, media.altText);
+      same(article.gambar.width, media.width);
+      same(article.kartuShare.type, media.mimeType);
     },
     "GET /api/v1/media/public-origin": async () => {
       const { configured, origin } = await asalMediaPublik();
@@ -208,9 +294,31 @@ describe("the build reads only what the contract declares", () => {
         reads[operation]?.some((path) => path.length > 1),
         "nothing was recorded, so nothing was checked"
       );
-      assert.deepEqual(readableUndeclared(operation, reads[operation]), []);
+      assert.deepEqual(
+        readableUndeclared(operation, reads[operation]).sort(),
+        operation === "GET /api/v1/blog/posts" ? UNSPECIFIED_UPSTREAM : []
+      );
     });
   }
+
+  test("the values the build filters on are still in the contract", () => {
+    const listed = (operation, path) =>
+      valuesAt(operations[operation].responseSchema, path.split("."), schemas);
+    const posts = "GET /api/v1/blog/posts";
+
+    assert.ok(listed(posts, "data.posts.[].status").includes("published"));
+    assert.ok(listed(posts, "data.posts.[].visibility").includes("public"));
+    const kinds = listed("GET /api/v1/blog/terms", "data.terms.[].taxonomyType");
+    for (const kind of ["category", "tag"]) assert.ok(kinds.includes(kind), kind);
+    assert.deepEqual(
+      listed(posts, "data.posts.[].bodyPortableText.[]._type"),
+      PORTABLE_TEXT_NODE_TYPES
+    );
+    assert.deepEqual(
+      listed(posts, "data.posts.[].contentJson.blocks.[].type"),
+      AWCMS_BLOCK_TYPES
+    );
+  });
 });
 
 describe("the search page reads only what the contract declares", () => {
@@ -240,6 +348,16 @@ describe("the search page reads only what the contract declares", () => {
       assert.ok(aliases.has(name), `this test cannot follow the type ${name}`);
       return typePaths(aliases.get(name), path);
     }
+    const plain = [
+      ts.SyntaxKind.StringKeyword,
+      ts.SyntaxKind.NumberKeyword,
+      ts.SyntaxKind.BooleanKeyword,
+      ts.SyntaxKind.LiteralType
+    ];
+    assert.ok(
+      plain.includes(node.kind),
+      `this test cannot read the type at ${path.join(".")} (${ts.SyntaxKind[node.kind]})`
+    );
     return [];
   }
 
@@ -267,6 +385,18 @@ describe("the search page reads only what the contract declares", () => {
 });
 
 describe("the reader's browser sends only what the contract declares", () => {
+  test("the search and suggestion addresses", () => {
+    const origin = "https://cms.example.test";
+    const term = Object.fromEntries(FACET_TERM.map((name) => [name, "example"]));
+    const search = new URL(
+      alamatKueri(origin, { kueri: "a", tipe: "blog_post", term }, { locale: "id", cursor: "c" })
+    );
+
+    assert.equal(search.searchParams.size, 4 + FACET_TERM.length);
+    assertQuery("GET /api/v1/site-search/query", search);
+    assertQuery("GET /api/v1/site-search/suggest", new URL(alamatSaran(origin, "a", "id")));
+  });
+
   function assertRequest(operation, body) {
     const { requestSchema } = operations[operation];
     assert.deepEqual(undeclared(requestSchema, pathsOf(body), schemas), []);
@@ -312,8 +442,10 @@ describe("the stand-in awcms of the browser gate invents no field", () => {
     test(request, () => {
       const [operation] = request.split("?");
       const { status, body } = jawab(new URL(request.slice(4), "https://cms.example.test"));
-      if (status === 404) return; // It does not serve this one, which the build supports.
-      assert.deepEqual(readableUndeclared(operation, pathsOf(body)), []);
+      // The build supports an `awcms` without these two, and the stand-in is one.
+      const absent = ["GET /api/v1/media/objects", "GET /api/v1/site-profile/composed"];
+      assert.equal(status, absent.includes(operation) ? 404 : 200);
+      if (status === 200) assert.deepEqual(readableUndeclared(operation, pathsOf(body)), []);
     });
   }
 });
@@ -329,7 +461,7 @@ describe("the checks themselves can fail", () => {
 
     assert.deepEqual(
       undeclared(operations[operation].responseSchema, reads[operation], renamed).filter(
-        (path) => !path.startsWith(OWN_ENVELOPE)
+        (path) => !path.startsWith(OWN_ENVELOPE) && !UNSPECIFIED_UPSTREAM.includes(path)
       ),
       ["data.posts.[].seoTitle"]
     );

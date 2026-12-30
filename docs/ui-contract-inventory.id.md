@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](ui-contract-inventory.md)
 
-<!-- i18n-source-hash: sha256:60779713e96e0cee6a4d01226ddb118a184fd9f364a2509b987d060e894e8f04 -->
+<!-- i18n-source-hash: sha256:3fdf03bf728cc1e8ccd0a65edf01e25b4fa4849280a97a629232ecc021db867a -->
 
 # Inventaris UI, data, dan kontrak konsumen situs SSG
 
@@ -133,7 +133,7 @@ Tidak ada layar di §3 yang merupakan layar admin USER atau BFF, dan tidak ada b
 
 | ID | Temuan | Kelas | Bukti | Pemilik perbaikan |
 | --- | --- | --- | --- | --- |
-| G-01 | Tidak ada tes yang membandingkan fixture konsumen dengan skema OpenAPI; field hulu yang diganti nama atau dihapus tak terlihat sampai build nyata | celah | §4, §7.2 | **Diputuskan 2026-11-20 (pemilik):** snapshot berada di sisi `awcms` sebagai opsi C′, yaitu generator di repo-nya dan paket fixture terpatok yang diterbitkan untuk konsumen (ADR `awcms` untuk C′, issue awcms#1379; belum ada nomor ADR). **Ditutup 2026-12-31** oleh [#194](https://github.com/ahliweb/awcms-astro/issues/194): sebagian paket itu tersimpan terpatok di `tests/fixtures/awcms-contract/`. Perubahan hulu terlihat saat patokannya pindah, tidak sebelumnya |
+| G-01 | Tidak ada tes yang membandingkan fixture konsumen dengan skema OpenAPI; field hulu yang diganti nama atau dihapus tak terlihat sampai build nyata | celah | §4, §7.2 | **Diputuskan 2026-11-20 (pemilik):** snapshot berada di sisi `awcms` sebagai opsi C′, yaitu generator di repo-nya dan paket fixture terpatok yang diterbitkan untuk konsumen (ADR-0167 `awcms`, issue awcms#1379). **Ditutup 2026-12-31** oleh [#194](https://github.com/ahliweb/awcms-astro/issues/194): sebagian paket itu tersimpan terpatok di `tests/fixtures/awcms-contract/`. Perubahan hulu terlihat saat patokannya pindah, tidak sebelumnya |
 | G-02 | Status kegagalan `awcmsGet` selain timeout dan konfigurasi salah tidak diuji | celah | `src/lib/awcms/client.ts` | di sini |
 | G-03 | Fallback `403`/`404` untuk menu dan widget tidak diuji, terms hanya lewat teks sumber | celah | `src/lib/awcms/navigasi.ts`, `src/lib/awcms/taksonomi.ts` | di sini |
 | G-04 | Galat dan `429` pencarian tampak sama bagi pembaca, dan `reason` tidak dibaca, sehingga "kueri terlalu pendek" terbaca "tidak ada hasil" | drift, rendah | `src/components/views/HalamanCari.astro` | di sini; kontrak sudah mendefinisikan keduanya |
@@ -181,7 +181,7 @@ Kandidat backlog, masing-masing S atau M dan tidak tumpang tindih; tidak ada yan
 
 ### 2026-12-31 - v1.1.3
 
-- G-01 ditutup oleh #194: field yang dibaca dan dikirim kode dibandingkan dengan kontrak yang diterbitkan `awcms` pada commit terpatok. Perbandingan itu tidak menemukan drift di ketiga belas operasi. Temuan lain di v1.0.0 tidak berubah.
+- G-01 ditutup oleh #194: field yang dibaca dan dikirim kode dibandingkan dengan kontrak yang diterbitkan `awcms` pada commit terpatok. Perbandingan itu menemukan satu celah, di sisi `awcms`: kontraknya tidak merinci empat field yang dibawa butir galeri di badan kanonik (`caption`, `mediaObjectId`, `mediaType`, `url`). Temuan lain di v1.0.0 tidak berubah.
 
 ### 2026-12-23 - v1.1.2
 

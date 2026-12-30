@@ -33,6 +33,15 @@ export const CONSUMED_OPERATIONS = [
  */
 export const FULL_POST_EXAMPLE = "GET /api/v1/blog/posts/{id}";
 
+/**
+ * The contract gives the list two row shapes, and `view=full` returns this one.
+ * With both kept, a field missing from the full row would still count as
+ * declared because the summary has it.
+ */
+const FULL_POST_ROW = "#/components/schemas/BlogPostFeedItem";
+
+export const isCommitSha = (value) => /^[0-9a-f]{40}$/.test(value ?? "");
+
 export const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 
 export const serialize = (value) => `${JSON.stringify(value, null, 2)}\n`;
@@ -77,6 +86,14 @@ function withoutProse(node, insideProperties = false) {
 
 const schemaName = (ref) => ref.replace("#/components/schemas/", "");
 
+/** Names of the query parameters an operation accepts. */
+function queryParameters(path, operation, contract) {
+  return [...(path.parameters ?? []), ...(operation.parameters ?? [])]
+    .map((item) => (item.$ref ? contract.components.parameters[item.$ref.split("/").at(-1)] : item))
+    .filter((item) => item.in === "query")
+    .map((item) => item.name);
+}
+
 function collectSchemas(node, contract, found) {
   if (Array.isArray(node)) {
     for (const item of node) collectSchemas(item, contract, found);
@@ -112,9 +129,17 @@ export function extractConsumed(pack, contract) {
     const responseSchema = schemaOf(declared.responses[status]);
     const requestSchema = schemaOf(declared.requestBody);
     if (!responseSchema) throw new Error(`${key} declares no JSON success response`);
+    if (key === "GET /api/v1/blog/posts") {
+      const { posts } = responseSchema.properties.data.properties;
+      if (!posts.items.oneOf?.some((row) => row.$ref === FULL_POST_ROW)) {
+        throw new Error(`${key} no longer offers the row ${FULL_POST_ROW}`);
+      }
+      posts.items = { $ref: FULL_POST_ROW };
+    }
 
     operations[key] = {
       status: Number(status),
+      query: queryParameters(contract.paths[path], declared, contract),
       response: example.responses[status].value,
       responseSchema,
       ...(requestSchema ? { requestSchema } : {})
@@ -161,6 +186,16 @@ export function isDeclared(schema, path, schemas) {
     return typeof part.additionalProperties === "object"
       ? isDeclared(part.additionalProperties, rest, schemas)
       : false;
+  });
+}
+
+/** The values the contract lists for a path, or [] when it lists none. */
+export function valuesAt(schema, path, schemas) {
+  const [key, ...rest] = path;
+  return alternatives(schema, schemas).flatMap((part) => {
+    if (key === undefined) return part.enum ?? [];
+    const next = key === "[]" ? part.items : part.properties?.[key];
+    return next ? valuesAt(next, rest, schemas) : [];
   });
 }
 

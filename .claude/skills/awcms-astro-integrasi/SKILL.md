@@ -256,8 +256,13 @@ called operations, cut from the fixture pack and the OpenAPI document that
 - `tests/awcms-contract-fixtures.test.mjs` runs the build adapters over it and
   records every field they read. A field the contract does not declare fails the
   test by name. The search types, the request bodies and the stand-in `awcms` of
-  the browser gate are held to the same schemas.
-- To move the pin: `bun run contract:pin <40-character sha>`, then `bun test`. A
+  the browser gate are held to the same schemas, and the query parameters to the
+  ones each operation accepts. Types are not compared.
+- Four fields the gallery of the canonical body reads (`caption`,
+  `mediaObjectId`, `mediaType`, `url`) are not specified upstream: the contract
+  says only that an item is an object. The test names them as an exception.
+- To move the pin: `bun run contract:pin <40-character sha>` (a commit on `main`
+  of `awcms`; anything else is refused), then `bun test`. A
   red test names the field `awcms` changed. Fix the adapter, not the copy.
 - `bun run contract:check` proves that the copy is what `awcms` published. It is
   not a CI step yet: run it when a pull request touches the copy.

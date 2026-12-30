@@ -5,7 +5,7 @@ description: Kontrak integrasi awcms-astro ↔ awcms — tenant dari token mesin
 
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](SKILL.md)
 
-<!-- i18n-source-hash: sha256:d76cd220df6603f473dfe5118e710be3cc6c8c6d18793f3887a50be313da5b50 -->
+<!-- i18n-source-hash: sha256:f79f8f1231396409a91e7794870dd5ab7ef5a8ebccbefe396cb95748e3d4ab81 -->
 
 # awcms-astro — kontrak integrasi dengan `awcms`
 
@@ -266,8 +266,13 @@ yang dipanggil, dipotong dari paket fixture dan dokumen OpenAPI yang diterbitkan
 - `tests/awcms-contract-fixtures.test.mjs` menjalankan adapter build di atasnya
   dan mencatat setiap bidang yang dibaca. Bidang yang tidak dinyatakan kontrak
   menggagalkan uji dengan menyebut namanya. Tipe pencarian, isi permintaan, dan
-  `awcms` tiruan milik gerbang peramban ditahan ke skema yang sama.
-- Untuk memindahkan patokan: `bun run contract:pin <sha 40 karakter>`, lalu
+  `awcms` tiruan milik gerbang peramban ditahan ke skema yang sama, dan
+  parameter kueri ke yang diterima tiap operasi. Jenis datanya tidak dibandingkan.
+- Empat bidang yang dibaca galeri di badan kanonik (`caption`, `mediaObjectId`,
+  `mediaType`, `url`) belum dirinci di hulu: kontraknya hanya menyebut butirnya
+  sebuah objek. Uji menyebut keempatnya sebagai pengecualian.
+- Untuk memindahkan patokan: `bun run contract:pin <sha 40 karakter>` (commit di
+  `main` milik `awcms`; selain itu ditolak), lalu
   `bun test`. Uji yang merah menyebut bidang yang diubah `awcms`. Perbaiki
   adapternya, bukan salinannya.
 - `bun run contract:check` membuktikan salinan itu sama dengan yang diterbitkan

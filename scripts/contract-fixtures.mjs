@@ -20,7 +20,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-import { extractConsumed, serialize, sha256, verifyPack } from "./lib/contract-fixtures.mjs";
+import { extractConsumed, isCommitSha, serialize, sha256, verifyPack } from "./lib/contract-fixtures.mjs";
 import { createReporter } from "./lib/reporter.mjs";
 
 const REPO = "ahliweb/awcms";
@@ -48,7 +48,21 @@ async function download(sha, path) {
   return text;
 }
 
+/** GitHub also serves commits of forks and of unmerged branches under this repo's name. */
+async function requireMerged(sha) {
+  const response = await fetch(`https://api.github.com/repos/${REPO}/compare/main...${sha}`, {
+    headers: { accept: "application/vnd.github+json" },
+    signal: AbortSignal.timeout(TIMEOUT_MS)
+  });
+  if (!response.ok) throw new Error(`cannot check ${sha} against main: HTTP ${response.status}`);
+  const { status } = await response.json();
+  if (status !== "identical" && status !== "behind") {
+    throw new Error(`${sha} is not on main of ${REPO} (${status})`);
+  }
+}
+
 async function build(sha, pin) {
+  if (!isCommitSha(sha)) throw new Error("the pin must be a full 40-character commit SHA");
   const [packText, contractText] = await Promise.all([
     download(sha, "fixtures/api-contract/contract-fixtures.json"),
     download(sha, "openapi/awcms-public-api.openapi.yaml")
@@ -60,11 +74,12 @@ async function build(sha, pin) {
 const [command, sha] = process.argv.slice(2);
 
 if (command === "--pin") {
-  if (!/^[0-9a-f]{40}$/.test(sha ?? "")) {
-    console.error("Give the full 40-character commit SHA, not a branch or a tag.");
-    process.exit(1);
-  }
-  const { pack, text } = await build(sha);
+  const { pack, text } = await build(sha)
+    .then(async (built) => (await requireMerged(sha), built))
+    .catch((error) => {
+      console.error(`Not pinned: ${error.message}`);
+      process.exit(1);
+    });
   mkdirSync(FOLDER, { recursive: true });
   writeFileSync(CONSUMED_FILE, text);
   writeFileSync(
@@ -83,6 +98,7 @@ if (command === "--pin") {
   const pin = JSON.parse(readFileSync(PIN_FILE, "utf8"));
 
   try {
+    if (pin.repo !== REPO) throw new Error(`the pin names ${pin.repo}, expected ${REPO}`);
     const { text } = await build(pin.sha, pin);
     if (text === readFileSync(CONSUMED_FILE, "utf8")) {
       reporter.note(`matches ${REPO}@${pin.sha}`);
