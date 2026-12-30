@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](checklist-repo-baru.md)
 
-<!-- i18n-source-hash: sha256:67834c8e41257a3103d8ad092b50aad5aefd48737db3b4b26ff2ceddb3e31d46 -->
+<!-- i18n-source-hash: sha256:f7ec1a93cf7dfd5f17e1564c409c569affba7bd13d13ca14376b31ce89eda8a4 -->
 
 # Memulai Situs Baru di Atas awcms-astro
 
@@ -77,7 +77,7 @@ Bila ilustrasi dibangkitkan sendiri, **jangan biarkan konfigurasinya menyisipkan
 Wajib tetap hijau:
 
 - [ ] `bun run check` — gerbang lockfile lalu `astro check`.
-- [ ] `bun test` — 49 berkas gerbang. Yang paling sering memerahkan situs baru:
+- [ ] `bun test` — 50 berkas gerbang. Yang paling sering memerahkan situs baru:
       katalog PO (`tests/katalog-po.test.mjs` — key yang dipakai kode tetapi tak
       ada di katalog, katalog locale yang tertinggal, `msgstr` kosong, key tab
       yang belum ditulis untuk locale mana pun), **peran situs**
