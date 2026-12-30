@@ -5,7 +5,7 @@ description: Kontrak integrasi awcms-astro ↔ awcms — tenant dari token mesin
 
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](SKILL.md)
 
-<!-- i18n-source-hash: sha256:42f8a9d6fffeb60bd93bd4d94e111beb75363dd14a61755eec2b28ad1fe9bec5 -->
+<!-- i18n-source-hash: sha256:d76cd220df6603f473dfe5118e710be3cc6c8c6d18793f3887a50be313da5b50 -->
 
 # awcms-astro — kontrak integrasi dengan `awcms`
 
@@ -254,9 +254,30 @@ maupun ADR-0038.
   sebelum gerbang C **hanya bila inert**: tidak ada yang dinyatakan di
   `permukaanAdmin` dan tidak ada permukaan baru yang dipanggil build. Bila
   tidak, ia menunggu di branch sampai C.
-- Letak snapshot kontrak diputuskan di sisi `awcms` (opsi C′, issue
-  awcms#1379): repo ini mengonsumsi paket fixture terpatok, dilacak di
-  [#194](https://github.com/ahliweb/awcms-astro/issues/194).
+- Snapshot kontrak dibuat di sisi `awcms` (opsi C′, ADR-0167 `awcms`). Repo ini
+  menyimpan sebagian darinya secara terpatok, dijelaskan di bagian berikut.
+
+## Salinan kontrak yang terpatok
+
+`tests/fixtures/awcms-contract/` memuat contoh dan skema ketiga belas operasi
+yang dipanggil, dipotong dari paket fixture dan dokumen OpenAPI yang diterbitkan
+`awcms` pada satu commit. `pin.json` menyebut commit dan hash-nya.
+
+- `tests/awcms-contract-fixtures.test.mjs` menjalankan adapter build di atasnya
+  dan mencatat setiap bidang yang dibaca. Bidang yang tidak dinyatakan kontrak
+  menggagalkan uji dengan menyebut namanya. Tipe pencarian, isi permintaan, dan
+  `awcms` tiruan milik gerbang peramban ditahan ke skema yang sama.
+- Untuk memindahkan patokan: `bun run contract:pin <sha 40 karakter>`, lalu
+  `bun test`. Uji yang merah menyebut bidang yang diubah `awcms`. Perbaiki
+  adapternya, bukan salinannya.
+- `bun run contract:check` membuktikan salinan itu sama dengan yang diterbitkan
+  `awcms`. Ia belum menjadi langkah CI: jalankan saat sebuah pull request
+  menyentuh salinannya.
+- Perubahan `awcms` sesudah commit terpatok tidak terlihat di sini sampai
+  patokannya pindah. Pindahkan saat ADR `awcms` yang diserap menyentuh salah satu
+  dari ketiga belasnya, dan sebelum menambah permukaan.
+- Run hijau adalah bukti gerbang B. Ia tidak pernah menggantikan gerbang C,
+  pemeriksaan terhadap backend nyata.
 
 ## Sebelum menambah permukaan keempat
 

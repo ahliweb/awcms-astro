@@ -10,7 +10,7 @@
 
 - Every route is a **build-time static** page, except three browser-side calls from the reader (search, page-view beacon, newsletter). **There is no USER admin and no BFF code**: `permukaanAdmin` is empty and no route sets `prerender = false`. Both are PLANNED, not implemented (§6).
 - The source calls **thirteen** `awcms` operations. All thirteen exist in `awcms`'s public OpenAPI at the SHA below, with the HTTP method this repo uses. No required response field this repo reads is missing from the spec (§4).
-- The contract test **does not read the OpenAPI document**. It simulates `awcms` with hand-written `fetch` fakes, so a field renamed or removed upstream turns nothing red here (§4, G-01).
+- At the time of this report the contract test **did not read the OpenAPI document**: it simulated `awcms` with hand-written `fetch` fakes, so a field renamed or removed upstream turned nothing red here (§4, G-01). Closed on 31 December 2026 by `tests/awcms-contract-fixtures.test.mjs`, up to the pinned `awcms` commit.
 - Coverage is strong for traversal, tenant, publish predicate, ordering, media and taxonomy, and **thin for failure statuses other than the few special-cased** (§7, G-02 to G-04).
 - Three documentation statements are stale (§8, D-01 to D-03).
 - **Not exercised in this run:** the real-`awcms` integration (this repo has no instance and its CI `Build` job is skipped without `AWCMS_API_URL`) and the in-browser axe gate (Chromium revision missing locally). Both are stated, not assumed (§2).
@@ -75,7 +75,7 @@ All thirteen operations were found in the spec at the `awcms` SHA above. "Gate" 
 | `/api/v1/newsletter/confirm` (POST) | same | anonymous | none | VERIFIED |
 | `/api/v1/newsletter/unsubscribe` (POST) | same | anonymous | none | VERIFIED |
 
-**What "VERIFIED" means for this table.** The operation exists upstream with that method, and the consumer's field names match the spec's. It does **not** mean a test compares them: see G-01. The set of paths the source calls is gated both ways against the marked table in `.claude/skills/awcms-astro-integrasi/SKILL.md` by `tests/kontrak-awcms.test.mjs` ("kode sumber memanggil tepat tiga belas permukaan" and its table tests).
+**What "VERIFIED" means for this table.** The operation exists upstream with that method, and the consumer's field names match the spec's. In this report it did **not** mean a test compares them; since G-01 closed, one does, for the fields the code reads. The set of paths the source calls is gated both ways against the marked table in `.claude/skills/awcms-astro-integrasi/SKILL.md` by `tests/kontrak-awcms.test.mjs` ("kode sumber memanggil tepat tiga belas permukaan" and its table tests).
 
 **Writes.** Two POSTs leave the reader's browser (beacon and newsletter), both anonymous, without credentials, to public endpoints; `tests/tanpa-backend.test.mjs` allows exactly those two files to emit a non-GET `method` and asserts no credentials travel. The build's own token class is read-only. `AGENTS.md` says "this repo reads `awcms`; it does not write" about the **build**, which holds.
 
@@ -120,7 +120,7 @@ No screen of §3 is a USER-admin or BFF screen, and no row claims otherwise. The
 | Path | State | Note |
 | --- | --- | --- |
 | Build against a real `awcms` | **empty** in this repo | skipped without `AWCMS_API_URL` |
-| Contract versus the OpenAPI document | **empty** | no test reads the spec (G-01) |
+| Contract versus the OpenAPI document | was **empty**, covered since 31 December 2026 | `tests/awcms-contract-fixtures.test.mjs` (G-01) |
 | `AwcmsApiError` for `401`, `403` on posts, `5xx`, a non-JSON body, a refused connection (`UNREACHABLE`), `AWCMS_API_URL` unset (`CONFIG_MISSING`) | **empty**; only `TIMEOUT` and `CONFIG_INVALID` are driven | `src/lib/awcms/client.ts` (G-02) |
 | `403`/`404` fallback of menus, widgets and terms | **thin**: terms is asserted by source text only (`tests/arsip-taksonomi.test.mjs`, "403 e 404 saja yang jatuh ke fallback"), menus and widgets have no behavioural test; identity is behavioural | G-03 |
 | Search runtime states (error, `429`, `reason`) in a browser | **empty** | G-04 |
@@ -131,7 +131,7 @@ No screen of §3 is a USER-admin or BFF screen, and no row claims otherwise. The
 
 | ID | Finding | Class | Evidence | Owner of the fix |
 | --- | --- | --- | --- | --- |
-| G-01 | No test compares consumer fixtures with the OpenAPI schemas; a renamed or removed upstream field is invisible until a real build | gap | §4, §7.2 | **Decided 2026-11-20 (owner):** the snapshot lives on the `awcms` side as option C′, a generator in its repo and a pinned fixture package published for consumers (`awcms` ADR for C′, issue awcms#1379; no ADR number yet). This repo consumes that package; implementation is backlog issue [#194](https://github.com/ahliweb/awcms-astro/issues/194), waiting for gate 9 and the package |
+| G-01 | No test compares consumer fixtures with the OpenAPI schemas; a renamed or removed upstream field is invisible until a real build | gap | §4, §7.2 | **Decided 2026-11-20 (owner):** the snapshot lives on the `awcms` side as option C′, a generator in its repo and a pinned fixture package published for consumers (`awcms` ADR for C′, issue awcms#1379; no ADR number yet). **Closed 2026-12-31** by [#194](https://github.com/ahliweb/awcms-astro/issues/194): a pinned part of that package is in `tests/fixtures/awcms-contract/`. An upstream change shows when the pin moves, not before |
 | G-02 | Failure statuses of `awcmsGet` other than timeout and bad config are untested | gap | `src/lib/awcms/client.ts` | here |
 | G-03 | `403`/`404` fallbacks of menus and widgets are untested, terms by source text only | gap | `src/lib/awcms/navigasi.ts`, `src/lib/awcms/taksonomi.ts` | here |
 | G-04 | Search error and `429` look the same to a reader, and `reason` is unread, so "query too short" reads as "no results" | drift, low | `src/components/views/HalamanCari.astro` | here; the contract already defines both |
@@ -159,7 +159,7 @@ Backlog candidates, each S or M and non-overlapping; none is opened as an issue 
 | Search-states test in the existing Playwright setup, with distinct `429` text and `reason` handling | M | G-04 | a UX decision on the `429` and `reason` copy |
 | ~~Apply `seoTitle`~~ (done, #195) and decide `itemsTruncated` | S each | G-05, G-06 | a decision for `itemsTruncated` only |
 | ~~axe page list extended~~ (done, #279) | S | G-08 | nothing |
-| Contract-versus-OpenAPI check | M | G-01 | Decided: pinned fixture package from `awcms` (option C′, `awcms` ADR-0167, issue awcms#1379), backlog [#194](https://github.com/ahliweb/awcms-astro/issues/194); waits for gate 9 and the package; do not copy upstream code here |
+| Contract-versus-OpenAPI check | M | G-01 | Decided: pinned fixture package from `awcms` (option C′, `awcms` ADR-0167, issue awcms#1379). Implemented by [#194](https://github.com/ahliweb/awcms-astro/issues/194) |
 | Fix D-01 to D-03 | S | D-01..03 | after PR #188 lands, to avoid editing the same lines |
 
 **Definition of ready for a new screen here:** its data source is a named operation in the spec; its permission is the one the spec names; it states what it shows for empty, error and unavailable-at-build; it names its test; and it is a consumer of an `awcms` capability that exists or whose contract is agreed upstream.
@@ -176,6 +176,10 @@ Backlog candidates, each S or M and non-overlapping; none is opened as an issue 
 - `awcms` ADR-0156 (flow v2: per-screen data inventory and generated mock), `awcms` ADR-0065 (frozen consumer contract)
 
 ## Changelog
+
+### 2026-12-31 - v1.1.3
+
+- G-01 closed by #194: the fields the code reads and sends are compared with the contract `awcms` published at a pinned commit. The comparison found no drift in the thirteen operations. Other findings of v1.0.0 unchanged.
 
 ### 2026-12-23 - v1.1.2
 
