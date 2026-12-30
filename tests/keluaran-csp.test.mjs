@@ -185,3 +185,13 @@ describe.skipIf(!ada)("keluaran build siap untuk CSP ketat", () => {
     );
   });
 });
+
+describe.skipIf(!ada)("the published files hold no build token", () => {
+  test("no file a reader can download contains one", () => {
+    // Every build has a token, the stand-in one included, so this can really fail.
+    const leaking = [...new Bun.Glob("**/*").scanSync(KELUARAN)].filter((name) =>
+      /awcmsm_[0-9a-f]{32}_/.test(readFileSync(`${KELUARAN}/${name}`, "latin1"))
+    );
+    assert.deepEqual(leaking, []);
+  });
+});

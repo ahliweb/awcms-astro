@@ -19,17 +19,20 @@ bunx --bun playwright install chromium   # once, for the browser gate
 bun run ci:check
 ```
 
-`bun run ci:check` reads its commands from the `check` job in `.github/workflows/ci.yml` and runs them in that order, so there is no second list to keep up to date. It stops at the first failure. After the fix, run it again: it starts from the beginning.
+`bun run ci:check` reads its commands from the `check` job in `.github/workflows/ci.yml` and runs them in that order, so there is no second list to keep up to date. It stops at the first failure. After the fix, run it again.
+
+A full run leaves a stand-in build in `dist/`, and a hosted runner starts without one. Move that folder away before the next full run, or it ends as PARTIAL.
 
 | Ends as | Exit code | Means |
 | --- | --- | --- |
-| PASS | 0 | every check of the job ran and passed |
-| FAIL | 1 | a check failed, or your Bun is not the version CI uses |
-| PARTIAL | 2 | nothing failed, but at least one check did not run. This is not a pass |
+| PASS | 0 | every check of the job ran and passed, on a folder like a clean checkout |
+| FAIL | 1 | a check failed, your Bun is not the version CI uses, or the job holds something this script cannot reproduce |
+| PARTIAL | 2 | nothing failed, but a check did not run, or the folder differs from a clean checkout: an earlier `dist/`, an env file, site settings in your shell, or a change during the run. This is not a pass |
 
-- `--without-browser` leaves out the browser gate and the tests over its build. Use it on a machine that must not run heavy work. It always ends as PARTIAL.
+- `--without-browser` leaves out the browser gate and the tests over its build. Use it on a machine that must not run heavy work. It ends as PARTIAL.
 - `--report <file>` writes the commit, whether the tree had uncommitted changes, the SHA-256 of the workflow file, the Bun version, CPU count and memory, and the result and time of each step.
-- A step that needs the hosted runner to evaluate it (`if:`, `continue-on-error:`, `${{ … }}`) stops the run with its name. It is never left out silently.
+- An action, a key or an expression the script does not know stops the run with its name. Four setup actions and the browser install are known, and are listed as `setup`.
+- `audit:serapan` and `audit:rilis` need the network. Without it they skip that part, say so in their output, and still pass, here and in CI. Read their output when you work offline.
 - Run it only on code you trust: it executes what the checked-out workflow says.
 
 The required checks on the pull request still decide. This run covers neither the `Build` job, which needs a real content source, nor the security job, whose scanners are installed and verified in its own workflow.
@@ -38,13 +41,17 @@ The required checks on the pull request still decide. This run covers neither th
 
 | Item | State |
 | --- | --- |
-| One canonical entrypoint, locally and hosted | Done for `Check`: `scripts/ci-check.mjs`, proven by `tests/ci-check.test.mjs` |
+| The same checks locally and hosted | Done for `Check`: one command list, in `ci.yml`. The hosted job runs it step by step, `scripts/ci-check.mjs` runs it locally, proven by `tests/ci-check.test.mjs` |
 | Exact SHA, pipeline digest, exit status, resource profile | Done for local runs, in the report file. Hosted runs carry the SHA in GitHub |
 | Failure and retry | Done, in `tests/ci-check.test.mjs` |
 | Dependency and toolchain pins | Already in place: `bun.lock` with `--frozen-lockfile`, `tests/versi-toolchain.test.mjs`, actions pinned to a commit |
 | Secret, SAST and dependency scans | Already in place: `.github/workflows/keamanan.yml` ([ADR-0060](adr/0060-the-security-leg-gains-the-l1-per-ecosystem-layer-and-a-betterleaks-pilot.md)). No scanner added |
+| No secret in the published files | Done for the build token: `tests/keluaran-csp.test.mjs`, over the stand-in build in `Check` |
+| Threat model and data classification | Partly in place: the data-flow diagrams in [`standar-performa-dan-keamanan.md`](awcms-astro/standar-performa-dan-keamanan.md) ([ADR-0062](adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.md)). A separate threat model is not written |
+| Test report | The step results in the report file. No per-test report file is kept, locally or hosted |
+| New vulnerabilities, drift | Dependabot, `bun audit` and OSV in CI. Monitoring, incidents and rollback belong to a site that runs, not to this template |
 | CSP, headers, caching, accessibility, smoke test | Already in place: `tests/penyaji.test.mjs`, `tests/keluaran-csp.test.mjs`, `bun run test:a11y` |
-| Required checks and approval | The ruleset on `main` requires three checks and a pull request. It requires no human approval; changing that is the owner's decision |
+| Required checks and approval | The ruleset on `main` requires three checks and a pull request. The number of required approvals is zero; changing that is the owner's decision |
 | Artifact digest, provenance, promotion, rollback | Not applicable here: this template publishes no artifact and has no environment to deploy to. A derived site decides it |
 | Ansible | Not used, and not needed by this repo |
 

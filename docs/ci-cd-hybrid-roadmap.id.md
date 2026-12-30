@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](ci-cd-hybrid-roadmap.md)
 
-<!-- i18n-source-hash: sha256:cd16d762fb74c22fc4aa15a714e15a7c95019220e7aa3710e95ac187bbc6e027 -->
+<!-- i18n-source-hash: sha256:7d4bb6da543cad8d1f84931cffa9b16c85d9f8e9f20a270f7923585f37ad8406 -->
 
 # Portable CI/CD Astro dan validasi frontend
 
@@ -23,17 +23,20 @@ bunx --bun playwright install chromium   # sekali saja, untuk gerbang peramban
 bun run ci:check
 ```
 
-`bun run ci:check` membaca perintahnya dari job `check` di `.github/workflows/ci.yml` dan menjalankannya dengan urutan itu, jadi tidak ada daftar kedua yang harus dijaga. Ia berhenti pada kegagalan pertama. Setelah diperbaiki, jalankan lagi: ia mulai dari awal.
+`bun run ci:check` membaca perintahnya dari job `check` di `.github/workflows/ci.yml` dan menjalankannya dengan urutan itu, jadi tidak ada daftar kedua yang harus dijaga. Ia berhenti pada kegagalan pertama. Setelah diperbaiki, jalankan lagi.
+
+Run penuh meninggalkan build tiruan di `dist/`, sedangkan runner GitHub mulai tanpanya. Pindahkan folder itu sebelum run penuh berikutnya, atau hasilnya PARTIAL.
 
 | Berakhir | Kode keluar | Artinya |
 | --- | --- | --- |
-| PASS | 0 | semua pemeriksaan job itu berjalan dan lulus |
-| FAIL | 1 | ada pemeriksaan yang gagal, atau versi Bun Anda berbeda dari CI |
-| PARTIAL | 2 | tidak ada yang gagal, tetapi ada pemeriksaan yang tidak berjalan. Ini bukan lulus |
+| PASS | 0 | semua pemeriksaan job itu berjalan dan lulus, di folder yang sama dengan checkout bersih |
+| FAIL | 1 | ada pemeriksaan yang gagal, versi Bun Anda berbeda dari CI, atau job itu memuat sesuatu yang tidak bisa ditiru skrip ini |
+| PARTIAL | 2 | tidak ada yang gagal, tetapi ada pemeriksaan yang tidak berjalan, atau foldernya berbeda dari checkout bersih: `dist/` lama, berkas env, setelan situs di shell Anda, atau perubahan selama run. Ini bukan lulus |
 
-- `--without-browser` melewati gerbang peramban dan uji atas hasil build-nya. Pakai di mesin yang tidak boleh menjalankan pekerjaan berat. Hasilnya selalu PARTIAL.
+- `--without-browser` melewati gerbang peramban dan uji atas hasil build-nya. Pakai di mesin yang tidak boleh menjalankan pekerjaan berat. Hasilnya PARTIAL.
 - `--report <berkas>` menulis commit, ada tidaknya perubahan yang belum di-commit, SHA-256 berkas workflow, versi Bun, jumlah CPU dan memori, serta hasil dan waktu tiap langkah.
-- Langkah yang hanya bisa dinilai runner GitHub (`if:`, `continue-on-error:`, `${{ … }}`) menghentikan run dengan menyebut namanya. Ia tidak pernah dilewati diam-diam.
+- Action, kunci, atau ekspresi yang tidak dikenal skrip menghentikan run dengan menyebut namanya. Empat action penyiapan dan pemasangan peramban dikenal, dan ditampilkan sebagai `setup`.
+- `audit:serapan` dan `audit:rilis` butuh jaringan. Tanpa jaringan keduanya melewati bagian itu, mengatakannya di keluarannya, dan tetap lulus, di sini maupun di CI. Baca keluarannya bila Anda bekerja luring.
 - Jalankan hanya pada kode yang Anda percaya: ia mengeksekusi isi workflow yang sedang di-checkout.
 
 Check wajib di pull request tetap yang menentukan. Run ini tidak mencakup job `Build`, yang butuh sumber konten nyata, dan tidak mencakup job keamanan, yang pemindainya dipasang dan diverifikasi di workflow-nya sendiri.
@@ -42,13 +45,17 @@ Check wajib di pull request tetap yang menentukan. Run ini tidak mencakup job `B
 
 | Butir | Keadaan |
 | --- | --- |
-| Satu entrypoint kanonik, lokal dan hosted | Selesai untuk `Check`: `scripts/ci-check.mjs`, dibuktikan `tests/ci-check.test.mjs` |
+| Pemeriksaan yang sama, lokal dan hosted | Selesai untuk `Check`: satu daftar perintah, di `ci.yml`. Job hosted menjalankannya langkah demi langkah, `scripts/ci-check.mjs` menjalankannya secara lokal, dibuktikan `tests/ci-check.test.mjs` |
 | SHA persis, digest pipeline, exit status, profil sumber daya | Selesai untuk run lokal, di berkas laporan. Run hosted membawa SHA-nya di GitHub |
 | Gagal dan ulang | Selesai, di `tests/ci-check.test.mjs` |
 | Pin dependency dan toolchain | Sudah ada: `bun.lock` dengan `--frozen-lockfile`, `tests/versi-toolchain.test.mjs`, action dipin ke commit |
 | Pemindaian rahasia, SAST, dan dependency | Sudah ada: `.github/workflows/keamanan.yml` ([ADR-0060](adr/0060-the-security-leg-gains-the-l1-per-ecosystem-layer-and-a-betterleaks-pilot.id.md)). Tidak ada pemindai baru |
+| Tidak ada rahasia di berkas yang diterbitkan | Selesai untuk token build: `tests/keluaran-csp.test.mjs`, atas build tiruan di `Check` |
+| Threat model dan klasifikasi data | Ada sebagian: diagram aliran data di [`standar-performa-dan-keamanan.md`](awcms-astro/standar-performa-dan-keamanan.id.md) ([ADR-0062](adr/0062-public-pages-aim-for-asvs-level-1-and-signed-in-pages-for-level-2.id.md)). Threat model tersendiri belum ditulis |
+| Laporan uji | Hasil tiap langkah di berkas laporan. Tidak ada berkas laporan per uji, lokal maupun hosted |
+| Kerentanan baru, drift | Dependabot, `bun audit`, dan OSV di CI. Pemantauan, insiden, dan rollback milik situs yang berjalan, bukan template ini |
 | CSP, header, caching, aksesibilitas, smoke test | Sudah ada: `tests/penyaji.test.mjs`, `tests/keluaran-csp.test.mjs`, `bun run test:a11y` |
-| Check wajib dan persetujuan | Ruleset `main` mewajibkan tiga check dan pull request. Ia tidak mewajibkan persetujuan manusia; mengubahnya adalah keputusan pemilik |
+| Check wajib dan persetujuan | Ruleset `main` mewajibkan tiga check dan pull request. Jumlah persetujuan yang diwajibkan nol; mengubahnya adalah keputusan pemilik |
 | Digest artefak, provenance, promosi, rollback | Tidak berlaku di sini: template ini tidak menerbitkan artefak dan tidak punya lingkungan deploy. Situs turunan yang memutuskannya |
 | Ansible | Tidak dipakai, dan tidak dibutuhkan repo ini |
 
