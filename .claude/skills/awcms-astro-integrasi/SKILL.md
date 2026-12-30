@@ -244,9 +244,33 @@ contract**, not code. It changes no norm of ADR-0034 or ADR-0038.
   `main` before gate C **only when inert**: nothing declared in
   `permukaanAdmin` and no new surface called by the build. Otherwise it waits
   on a branch until C.
-- Where the contract snapshot lives is decided on the `awcms` side (option C′,
-  issue awcms#1379): this repo consumes the pinned fixture package, tracked by
-  [#194](https://github.com/ahliweb/awcms-astro/issues/194).
+- The contract snapshot is made on the `awcms` side (option C′, `awcms`
+  ADR-0167). This repo keeps a pinned part of it, described in the next section.
+
+## The pinned contract copy
+
+`tests/fixtures/awcms-contract/` holds the examples and schemas of the thirteen
+called operations, cut from the fixture pack and the OpenAPI document that
+`awcms` publishes at one commit. `pin.json` names the commit and the hashes.
+
+- `tests/awcms-contract-fixtures.test.mjs` runs the build adapters over it and
+  records every field they read. A field the contract does not declare fails the
+  test by name. The search types, the request bodies and the stand-in `awcms` of
+  the browser gate are held to the same schemas, and the query parameters to the
+  ones each operation accepts. Types are not compared.
+- Four fields the gallery of the canonical body reads (`caption`,
+  `mediaObjectId`, `mediaType`, `url`) are not specified upstream: the contract
+  says only that an item is an object. The test names them as an exception.
+- To move the pin: `bun run contract:pin <40-character sha>` (a commit on `main`
+  of `awcms`; anything else is refused), then `bun test`. A
+  red test names the field `awcms` changed. Fix the adapter, not the copy.
+- `bun run contract:check` proves that the copy is what `awcms` published. It is
+  not a CI step yet: run it when a pull request touches the copy.
+- A change `awcms` makes after the pinned commit is not seen here until the pin
+  moves. Move it when an absorbed `awcms` ADR touches one of the thirteen, and
+  before adding a surface.
+- A green run is gate B evidence. It never replaces gate C, a check against a
+  real backend.
 
 ## Before adding a fourth surface
 
@@ -477,7 +501,7 @@ has no row, and the row then replaces the declaration, as it did for 0204.
 | 0164 | diperiksa | E-mail categories and WhatsApp templates are declared in the module descriptor (module contract 4.7.0) and the worker category allow-list becomes data instead of a function body. Status is Proposed, pending maintainer review. Extension points of `awcms`'s `email` and `whatsapp_delivery` modules and of downstream embedders that edit upstream files; this repo declares no module descriptor, renders no e-mail template, sends no message and calls no route that changes. Re-read if it is Accepted and the contract version this repo records as compatible is meant to move |
 | 0165 | diperiksa | Public site search cannot use its GIN index under FORCE RLS: measured at tens of milliseconds per query at 50,000 documents per tenant, with options (keep, `SECURITY DEFINER` read function, `LEAKPROOF`) awaiting the owner (Q1). Status is Proposed, nothing implemented. This is the one entry here that touches a path this repo calls: the reader search box (`src/lib/pencarian.ts`) issues `GET /api/v1/site-search/query` and `/suggest` from the visitor's browser. The ADR changes no request, response, header or CORS behaviour; it concerns server-side latency only, so nothing here changes. Re-read when the owner decides: option 2 stays behind the same route, and a slower or faster answer must not be read as a contract change |
 | 0166 | diserap | Public pages carry a native, same-origin reading-preferences panel and not a third-party accessibility overlay: preferences are display-only, stored in the visitor's `localStorage` under `awcms-a11y`, with no cookie, request, endpoint or table, OS preferences as the default, and no conformance claim. Status is Accepted. Adopted locally by this repo's own ADR-0055 (PR #175), with the same storage key and attribute contract, so a reader's choice means the same on a page rendered by `awcms` and one built here. Nothing is called on `awcms`: the panel is static assets and markup in this build under this repo's CSP |
-| 0167 | diserap | Contract-derived fixtures and two-sided conformance checks with an in-repo generator and `ajv` (option C′), plus the contract policy for new operations (examples, `required`, 3.1-style null, `429` when rate-limited) and a fixtures pack published as a pinned artifact for consumers. Status is Accepted (2026-11-20). Consequence here: G-01 of [`docs/ui-contract-inventory.md`](../../../docs/ui-contract-inventory.md) is decided as consuming that pinned pack instead of hand-written fetch fixtures, backlog #194, waiting for gate 9 and the pack; no build-path change until then |
+| 0167 | diserap | Contract-derived fixtures and two-sided conformance checks with an in-repo generator and `ajv` (option C′), plus the contract policy for new operations (examples, `required`, 3.1-style null, `429` when rate-limited) and a fixtures pack published as a pinned artifact for consumers. Status is Accepted (2026-11-20). Consequence here: G-01 of [`docs/ui-contract-inventory.md`](../../../docs/ui-contract-inventory.md) is closed by #194: a pinned part of that pack is in `tests/fixtures/awcms-contract/`, and the tests compare the fields the code reads with it. The hand-written fetch fixtures stay for behaviour the pack does not describe; no build-path change |
 | 0168 | diperiksa | Passkeys (WebAuthn) become a principal-owned phishing-resistant factor yielding `aal2`, with self-implemented `attestation: none` verification. Status is Proposed and not decided by the owner; document only, no code, migration or OpenAPI until it is Accepted. Authenticated identity surface inside `awcms`. It does name this repo's BFF: the ceremony runs on the `awcms` admin origin and the session still arrives by the existing handoff code (ADR-0050), so the BFF never sees or relays the assertion, and tenant custom domains are not authentication origins. This build holds no session and no credential ceremony, and calls no route that changes. Re-read when it is Accepted, and before a user-admin surface here offers any sign-in that is not the handoff |
 | 0169 | diperiksa | `integration_hub` admission (ADR-0019) is recorded as unimplemented and deferred; provider boundaries stay in domain-owned ports and outboxes, and a future hub needs a tracker, two concrete consumers and a fresh admission ADR. Status is Accepted. Backend architecture inside `awcms`: no module, route, OpenAPI path or event is added or removed, so no route this repo calls changes. Static builds here consume no provider boundary and register no webhook ingress
 | 0170 | diperiksa | An external-account id held by a connected account is claimed by verification where a connector can prove it (Telegram bot, Mailketing sender identity), every other kind keeps claiming at registration, and a platform-scoped, audited release action settles disputes. Status is Accepted (2026-11-22). Backend module inside `awcms` (`channel-accounts`): a new `claim_basis` column, index changes and one platform-gated endpoint, `POST /api/v1/channel-accounts/claims/release`, which a tenant owner cannot call. This repo registers no channel account and calls no `channel-accounts` route, so no request, response or build step here changes. Re-read only if a site here ever starts to register or verify connected accounts |

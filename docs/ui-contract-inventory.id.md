@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](ui-contract-inventory.md)
 
-<!-- i18n-source-hash: sha256:c31f1476b584168bc15a5e3dc04d53d529abb4f0c63659f501b5a631d5c4091c -->
+<!-- i18n-source-hash: sha256:3fdf03bf728cc1e8ccd0a65edf01e25b4fa4849280a97a629232ecc021db867a -->
 
 # Inventaris UI, data, dan kontrak konsumen situs SSG
 
@@ -12,7 +12,7 @@
 
 - Setiap rute adalah halaman **statis saat build**, kecuali tiga panggilan dari peramban pembaca (pencarian, beacon kunjungan, buletin). **Tidak ada admin USER dan tidak ada kode BFF**: `permukaanAdmin` kosong dan tidak ada rute yang menyetel `prerender = false`. Keduanya PLANNED, bukan terimplementasi (§6).
 - Sumber memanggil **tiga belas** operasi `awcms`. Ketiga belasnya ada di OpenAPI publik `awcms` pada SHA di bawah, dengan metode HTTP yang dipakai repo ini. Tidak ada field respons wajib yang dibaca repo ini yang hilang dari spesifikasi (§4).
-- Tes kontrak **tidak membaca dokumen OpenAPI**. Ia mensimulasikan `awcms` dengan `fetch` tiruan yang ditulis tangan, sehingga field yang diganti nama atau dihapus di hulu tidak memerahkan apa pun di sini (§4, G-01).
+- Saat laporan ini ditulis, tes kontrak **tidak membaca dokumen OpenAPI**: ia mensimulasikan `awcms` dengan `fetch` tiruan yang ditulis tangan, sehingga field yang diganti nama atau dihapus di hulu tidak memerahkan apa pun di sini (§4, G-01). Ditutup 31 Desember 2026 oleh `tests/awcms-contract-fixtures.test.mjs`, sebatas commit `awcms` yang dipatok.
 - Cakupan kuat untuk traversal, tenant, predikat terbit, urutan, media, dan taksonomi, dan **tipis untuk status kegagalan selain beberapa yang dikhususkan** (§7, G-02 sampai G-04).
 - Tiga pernyataan dokumentasi sudah basi (§8, D-01 sampai D-03).
 - **Tidak dijalankan pada putaran ini:** integrasi terhadap `awcms` nyata (repo ini tidak punya instance dan job `Build` di CI dilewati tanpa `AWCMS_API_URL`) dan gerbang axe di peramban (revisi Chromium tidak ada secara lokal). Keduanya dinyatakan, tidak diasumsikan (§2).
@@ -77,7 +77,7 @@ Ketiga belas operasi ditemukan di spesifikasi pada SHA `awcms` di atas. "Gerbang
 | `/api/v1/newsletter/confirm` (POST) | sama | anonim | tidak ada | VERIFIED |
 | `/api/v1/newsletter/unsubscribe` (POST) | sama | anonim | tidak ada | VERIFIED |
 
-**Arti "VERIFIED" untuk tabel ini.** Operasinya ada di hulu dengan metode itu, dan nama field konsumen cocok dengan spesifikasi. Ia **tidak** berarti ada tes yang membandingkannya: lihat G-01. Himpunan path yang dipanggil sumber dijaga dua arah terhadap tabel bertanda di `.claude/skills/awcms-astro-integrasi/SKILL.md` oleh `tests/kontrak-awcms.test.mjs` ("kode sumber memanggil tepat tiga belas permukaan" dan tes tabelnya).
+**Arti "VERIFIED" untuk tabel ini.** Operasinya ada di hulu dengan metode itu, dan nama field konsumen cocok dengan spesifikasi. Dalam laporan ini ia **tidak** berarti ada tes yang membandingkannya; sejak G-01 ditutup, ada, untuk field yang dibaca kode. Himpunan path yang dipanggil sumber dijaga dua arah terhadap tabel bertanda di `.claude/skills/awcms-astro-integrasi/SKILL.md` oleh `tests/kontrak-awcms.test.mjs` ("kode sumber memanggil tepat tiga belas permukaan" dan tes tabelnya).
 
 **Penulisan.** Dua POST keluar dari peramban pembaca (beacon dan buletin), keduanya anonim, tanpa kredensial, ke endpoint publik; `tests/tanpa-backend.test.mjs` mengizinkan tepat kedua berkas itu memancarkan `method` selain GET dan menegaskan tidak ada kredensial yang ikut. Kelas token build sendiri baca-saja. `AGENTS.md` mengatakan "repo ini membaca `awcms`; ia tidak menulis" tentang **build**, dan itu benar.
 
@@ -122,7 +122,7 @@ Tidak ada layar di §3 yang merupakan layar admin USER atau BFF, dan tidak ada b
 | Jalur | State | Catatan |
 | --- | --- | --- |
 | Build terhadap `awcms` nyata | **kosong** di repo ini | dilewati tanpa `AWCMS_API_URL` |
-| Kontrak terhadap dokumen OpenAPI | **kosong** | tidak ada tes yang membaca spesifikasi (G-01) |
+| Kontrak terhadap dokumen OpenAPI | dulu **kosong**, tertutup sejak 31 Desember 2026 | `tests/awcms-contract-fixtures.test.mjs` (G-01) |
 | `AwcmsApiError` untuk `401`, `403` pada posts, `5xx`, badan non-JSON, koneksi ditolak (`UNREACHABLE`), `AWCMS_API_URL` tidak disetel (`CONFIG_MISSING`) | **kosong**; hanya `TIMEOUT` dan `CONFIG_INVALID` yang dijalankan | `src/lib/awcms/client.ts` (G-02) |
 | Fallback `403`/`404` untuk menu, widget, dan terms | **tipis**: terms hanya ditegaskan lewat teks sumber (`tests/arsip-taksonomi.test.mjs`, "403 dan 404 saja yang jatuh ke fallback"), menu dan widget tak punya tes perilaku; identitas berupa tes perilaku | G-03 |
 | State runtime pencarian (galat, `429`, `reason`) di peramban | **kosong** | G-04 |
@@ -133,7 +133,7 @@ Tidak ada layar di §3 yang merupakan layar admin USER atau BFF, dan tidak ada b
 
 | ID | Temuan | Kelas | Bukti | Pemilik perbaikan |
 | --- | --- | --- | --- | --- |
-| G-01 | Tidak ada tes yang membandingkan fixture konsumen dengan skema OpenAPI; field hulu yang diganti nama atau dihapus tak terlihat sampai build nyata | celah | §4, §7.2 | **Diputuskan 2026-11-20 (pemilik):** snapshot berada di sisi `awcms` sebagai opsi C′, yaitu generator di repo-nya dan paket fixture terpatok yang diterbitkan untuk konsumen (ADR `awcms` untuk C′, issue awcms#1379; belum ada nomor ADR). Repo ini mengonsumsi paket itu; implementasinya isu backlog [#194](https://github.com/ahliweb/awcms-astro/issues/194), menunggu gerbang 9 dan paket tersebut |
+| G-01 | Tidak ada tes yang membandingkan fixture konsumen dengan skema OpenAPI; field hulu yang diganti nama atau dihapus tak terlihat sampai build nyata | celah | §4, §7.2 | **Diputuskan 2026-11-20 (pemilik):** snapshot berada di sisi `awcms` sebagai opsi C′, yaitu generator di repo-nya dan paket fixture terpatok yang diterbitkan untuk konsumen (ADR-0167 `awcms`, issue awcms#1379). **Ditutup 2026-12-31** oleh [#194](https://github.com/ahliweb/awcms-astro/issues/194): sebagian paket itu tersimpan terpatok di `tests/fixtures/awcms-contract/`. Perubahan hulu terlihat saat patokannya pindah, tidak sebelumnya |
 | G-02 | Status kegagalan `awcmsGet` selain timeout dan konfigurasi salah tidak diuji | celah | `src/lib/awcms/client.ts` | di sini |
 | G-03 | Fallback `403`/`404` untuk menu dan widget tidak diuji, terms hanya lewat teks sumber | celah | `src/lib/awcms/navigasi.ts`, `src/lib/awcms/taksonomi.ts` | di sini |
 | G-04 | Galat dan `429` pencarian tampak sama bagi pembaca, dan `reason` tidak dibaca, sehingga "kueri terlalu pendek" terbaca "tidak ada hasil" | drift, rendah | `src/components/views/HalamanCari.astro` | di sini; kontrak sudah mendefinisikan keduanya |
@@ -161,7 +161,7 @@ Kandidat backlog, masing-masing S atau M dan tidak tumpang tindih; tidak ada yan
 | Tes state pencarian di setelan Playwright yang ada, dengan teks `429` tersendiri dan penanganan `reason` | M | G-04 | keputusan UX untuk teks `429` dan `reason` |
 | ~~Terapkan `seoTitle`~~ (selesai, #195) dan putuskan `itemsTruncated` | S masing-masing | G-05, G-06 | keputusan hanya untuk `itemsTruncated` |
 | ~~Daftar halaman axe diperluas~~ (selesai, #279) | S | G-08 | tidak ada |
-| Pemeriksaan kontrak terhadap OpenAPI | M | G-01 | Diputuskan: paket fixture terpatok dari `awcms` (opsi C′, ADR-0167 `awcms`, issue awcms#1379), backlog [#194](https://github.com/ahliweb/awcms-astro/issues/194); menunggu gerbang 9 dan paketnya; jangan menyalin kode hulu ke sini |
+| Pemeriksaan kontrak terhadap OpenAPI | M | G-01 | Diputuskan: paket fixture terpatok dari `awcms` (opsi C′, ADR-0167 `awcms`, issue awcms#1379). Diimplementasikan oleh [#194](https://github.com/ahliweb/awcms-astro/issues/194) |
 | Perbaiki D-01 sampai D-03 | S | D-01..03 | setelah PR #188 mendarat, agar tidak menyunting baris yang sama |
 
 **Definition of ready untuk layar baru di sini:** sumber datanya adalah operasi bernama di spesifikasi; izinnya yang disebut spesifikasi; ia menyatakan apa yang ditampilkan untuk kosong, galat, dan tak tersedia saat build; ia menyebut tesnya; dan ia konsumen kapabilitas `awcms` yang sudah ada atau yang kontraknya disepakati di hulu.
@@ -178,6 +178,10 @@ Kandidat backlog, masing-masing S atau M dan tidak tumpang tindih; tidak ada yan
 - `awcms` ADR-0156 (alur v2: inventaris data per layar dan mock yang dihasilkan), `awcms` ADR-0065 (kontrak konsumen yang dibekukan)
 
 ## Changelog
+
+### 2026-12-31 - v1.1.3
+
+- G-01 ditutup oleh #194: field yang dibaca dan dikirim kode dibandingkan dengan kontrak yang diterbitkan `awcms` pada commit terpatok. Perbandingan itu menemukan satu celah, di sisi `awcms`: kontraknya tidak merinci empat field yang dibawa butir galeri di badan kanonik (`caption`, `mediaObjectId`, `mediaType`, `url`). Temuan lain di v1.0.0 tidak berubah.
 
 ### 2026-12-23 - v1.1.2
 

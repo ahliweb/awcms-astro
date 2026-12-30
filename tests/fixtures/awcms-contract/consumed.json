@@ -1,0 +1,1837 @@
+{
+  "operations": {
+    "GET /api/v1/blog/menus": {
+      "status": 200,
+      "query": [],
+      "response": {
+        "success": true,
+        "data": {
+          "menus": [
+            {
+              "id": "00000000-0000-4000-8000-000000000000",
+              "tenantId": "00000000-0000-4000-8000-000000000000",
+              "key": "example",
+              "name": "example",
+              "items": [
+                {
+                  "id": "00000000-0000-4000-8000-000000000000",
+                  "tenantId": "00000000-0000-4000-8000-000000000000",
+                  "menuId": "00000000-0000-4000-8000-000000000000",
+                  "parentItemId": "00000000-0000-4000-8000-000000000000",
+                  "label": "example",
+                  "linkType": "post",
+                  "targetId": "00000000-0000-4000-8000-000000000000",
+                  "url": "example",
+                  "sortOrder": 1
+                }
+              ],
+              "itemsTruncated": true,
+              "createdAt": "2026-01-01T00:00:00Z",
+              "updatedAt": "2026-01-01T00:00:00Z",
+              "deletedAt": "2026-01-01T00:00:00Z"
+            }
+          ]
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "menus": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BlogMenu"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "GET /api/v1/blog/posts": {
+      "status": 200,
+      "query": [
+        "status",
+        "locale",
+        "limit",
+        "order",
+        "cursor",
+        "view"
+      ],
+      "response": {
+        "success": true,
+        "data": {
+          "posts": [
+            {
+              "id": "3f6b1d52-8a4e-4c1b-9d7e-2b5f0a9c4e11",
+              "tenantId": "7c2e9a40-5d1b-4f38-a6c3-1e8b4d70f295",
+              "title": "Contoh berita utama",
+              "slug": "contoh-berita-utama",
+              "status": "published",
+              "visibility": "public",
+              "locale": "id",
+              "publishedAt": "2026-11-20T08:15:30.123Z",
+              "createdAt": "2026-11-19T03:02:11.456Z",
+              "updatedAt": "2026-11-20T08:15:30.123Z"
+            },
+            {
+              "id": "9a0d4c7e-1b62-4e85-8f3a-6c5d2e7b1a40",
+              "tenantId": "7c2e9a40-5d1b-4f38-a6c3-1e8b4d70f295",
+              "title": "Draf yang belum terbit",
+              "slug": "draf-yang-belum-terbit",
+              "status": "draft",
+              "visibility": "private",
+              "locale": "id",
+              "publishedAt": null,
+              "createdAt": "2026-11-18T10:40:00.000Z",
+              "updatedAt": "2026-11-18T10:40:00.000Z"
+            }
+          ]
+        },
+        "meta": {
+          "correlationId": "example-correlation-1"
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "success",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "posts"
+            ],
+            "properties": {
+              "posts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BlogPostFeedItem"
+                }
+              },
+              "nextCursor": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "GET /api/v1/blog/terms": {
+      "status": 200,
+      "query": [
+        "taxonomyType",
+        "limit",
+        "order",
+        "cursor"
+      ],
+      "response": {
+        "success": true,
+        "data": {
+          "terms": [
+            {
+              "id": "00000000-0000-4000-8000-000000000000",
+              "tenantId": "00000000-0000-4000-8000-000000000000",
+              "taxonomyType": "category",
+              "parentId": "00000000-0000-4000-8000-000000000000",
+              "name": "example",
+              "slug": "example",
+              "description": "example"
+            }
+          ],
+          "nextCursor": "example"
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "terms": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BlogTerm"
+                }
+              },
+              "nextCursor": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "GET /api/v1/blog/widgets": {
+      "status": 200,
+      "query": [
+        "position"
+      ],
+      "response": {
+        "success": true,
+        "data": {
+          "widgets": [
+            {
+              "id": "00000000-0000-4000-8000-000000000000",
+              "tenantId": "00000000-0000-4000-8000-000000000000",
+              "position": "header",
+              "title": "example",
+              "bodyText": "example",
+              "isActive": true,
+              "sortOrder": 1,
+              "createdAt": "2026-01-01T00:00:00Z",
+              "updatedAt": "2026-01-01T00:00:00Z"
+            }
+          ]
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "widgets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BlogWidget"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "GET /api/v1/media/objects": {
+      "status": 200,
+      "query": [
+        "ids"
+      ],
+      "response": {
+        "success": true,
+        "data": {
+          "items": [
+            {
+              "id": "00000000-0000-4000-8000-000000000000",
+              "publicUrl": "example",
+              "altText": "example",
+              "mimeType": "example",
+              "width": 1,
+              "height": 1,
+              "sizeBytes": 1,
+              "creditLine": "example",
+              "sourceName": "example",
+              "copyrightStatus": "unknown"
+            }
+          ],
+          "unresolved": [
+            "00000000-0000-4000-8000-000000000000"
+          ]
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ResolvedMediaReference"
+                }
+              },
+              "unresolved": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "GET /api/v1/media/public-origin": {
+      "status": 200,
+      "query": [],
+      "response": {
+        "success": true,
+        "data": {
+          "configured": true,
+          "origin": "https://media.example.com",
+          "baseUrl": "https://media.example.com/news"
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "configured",
+              "origin",
+              "baseUrl"
+            ],
+            "properties": {
+              "configured": {
+                "type": "boolean"
+              },
+              "origin": {
+                "type": "string",
+                "nullable": true
+              },
+              "baseUrl": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "GET /api/v1/site-profile/composed": {
+      "status": 200,
+      "query": [],
+      "response": {
+        "success": true,
+        "data": {
+          "tagline": "example",
+          "copyrightNotice": "example",
+          "logoMediaId": "00000000-0000-4000-8000-000000000000",
+          "faviconMediaId": "00000000-0000-4000-8000-000000000000",
+          "editorialAddress": "example",
+          "contactEmail": "example",
+          "contactPhone": "example",
+          "whatsappNumber": "example",
+          "socialLinks": [
+            {
+              "platform": "example",
+              "url": "example"
+            }
+          ],
+          "updatedAt": "2026-01-01T00:00:00Z",
+          "siteName": "example",
+          "organizationName": "example",
+          "organizationLogoMediaId": "00000000-0000-4000-8000-000000000000",
+          "defaultSocialMediaId": "00000000-0000-4000-8000-000000000000"
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/ComposedSiteIdentity"
+          }
+        }
+      }
+    },
+    "GET /api/v1/site-search/query": {
+      "status": 200,
+      "query": [
+        "q",
+        "type",
+        "channel",
+        "topic",
+        "institution",
+        "region",
+        "locale",
+        "cursor"
+      ],
+      "response": {
+        "success": true,
+        "data": {
+          "items": [
+            {
+              "resourceType": "example",
+              "resourceId": "example",
+              "url": "example",
+              "title": "example",
+              "snippet": "example",
+              "locale": "example",
+              "rank": 1
+            }
+          ],
+          "nextCursor": "example",
+          "facets": {
+            "resourceTypes": [
+              {
+                "value": "example",
+                "count": 1
+              }
+            ],
+            "terms": {}
+          },
+          "query": "example",
+          "locale": "example",
+          "reason": "empty"
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/SiteSearchQueryResult"
+          }
+        }
+      }
+    },
+    "GET /api/v1/site-search/suggest": {
+      "status": 200,
+      "query": [
+        "q",
+        "locale"
+      ],
+      "response": {
+        "success": true,
+        "data": {
+          "items": [
+            {
+              "resourceType": "example",
+              "resourceId": "example",
+              "url": "example",
+              "title": "example",
+              "locale": "example"
+            }
+          ],
+          "query": "example",
+          "locale": "example"
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/SiteSearchSuggestResult"
+          }
+        }
+      }
+    },
+    "POST /api/v1/analytics/collect": {
+      "status": 202,
+      "query": [],
+      "response": {
+        "success": true,
+        "data": {
+          "accepted": true
+        }
+      },
+      "responseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "accepted": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              }
+            }
+          }
+        }
+      },
+      "requestSchema": {
+        "$ref": "#/components/schemas/CollectVisitBeaconRequest"
+      }
+    },
+    "POST /api/v1/newsletter/confirm": {
+      "status": 200,
+      "query": [],
+      "response": {
+        "success": true,
+        "data": {
+          "message": "example"
+        }
+      },
+      "responseSchema": {
+        "$ref": "#/components/schemas/NewsletterNeutralResult"
+      },
+      "requestSchema": {
+        "$ref": "#/components/schemas/NewsletterTokenRequest"
+      }
+    },
+    "POST /api/v1/newsletter/subscribe": {
+      "status": 200,
+      "query": [],
+      "response": {
+        "success": true,
+        "data": {
+          "message": "If that address can be subscribed, a confirmation email is on its way."
+        },
+        "meta": {}
+      },
+      "responseSchema": {
+        "$ref": "#/components/schemas/NewsletterNeutralResult"
+      },
+      "requestSchema": {
+        "$ref": "#/components/schemas/NewsletterSubscribeRequest"
+      }
+    },
+    "POST /api/v1/newsletter/unsubscribe": {
+      "status": 200,
+      "query": [],
+      "response": {
+        "success": true,
+        "data": {
+          "message": "example"
+        }
+      },
+      "responseSchema": {
+        "$ref": "#/components/schemas/NewsletterNeutralResult"
+      },
+      "requestSchema": {
+        "$ref": "#/components/schemas/NewsletterTokenRequest"
+      }
+    }
+  },
+  "fullPost": {
+    "id": "00000000-0000-4000-8000-000000000000",
+    "tenantId": "00000000-0000-4000-8000-000000000000",
+    "authorTenantUserId": "00000000-0000-4000-8000-000000000000",
+    "title": "example",
+    "slug": "example",
+    "excerpt": "example",
+    "contentJson": {
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "example"
+        }
+      ]
+    },
+    "contentText": "example",
+    "bodyPortableText": [
+      {
+        "_type": "block",
+        "_key": "example",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "children": [
+          {
+            "_type": "span",
+            "_key": "example",
+            "text": "example",
+            "marks": [
+              "example"
+            ]
+          }
+        ],
+        "markDefs": [
+          {
+            "_type": "link",
+            "_key": "example",
+            "href": "example"
+          }
+        ],
+        "items": [
+          {}
+        ],
+        "provider": "example",
+        "videoId": "example",
+        "title": "example",
+        "caption": "example",
+        "thumbnailMediaObjectId": "example",
+        "durationSeconds": 1,
+        "sourceLabel": "example"
+      }
+    ],
+    "status": "draft",
+    "visibility": "public",
+    "featuredMediaId": "00000000-0000-4000-8000-000000000000",
+    "seoImageMediaId": "00000000-0000-4000-8000-000000000000",
+    "seoTitle": "example",
+    "metaDescription": "example",
+    "canonicalUrl": "example",
+    "locale": "example",
+    "translationGroupId": "00000000-0000-4000-8000-000000000000",
+    "autoInternalTagLinksDisabled": true,
+    "publishedAt": "2026-01-01T00:00:00Z",
+    "scheduledAt": "2026-01-01T00:00:00Z",
+    "unpublishAt": "2026-01-01T00:00:00Z",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z",
+    "version": 1,
+    "termIds": [
+      "00000000-0000-4000-8000-000000000000"
+    ],
+    "institutionIds": [
+      "00000000-0000-4000-8000-000000000000"
+    ],
+    "regionCode": "example",
+    "authorByline": "example",
+    "redirectCapture": {
+      "outcome": "created",
+      "redirectId": "00000000-0000-4000-8000-000000000000",
+      "code": "SOURCE_CONFLICT",
+      "message": "example"
+    }
+  },
+  "schemas": {
+    "BlogContentBlock": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "text"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "paragraph"
+              ]
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "level",
+            "text"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "heading"
+              ]
+            },
+            "level": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "items"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "list"
+              ]
+            },
+            "ordered": {
+              "type": "boolean"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "text"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "quote"
+              ]
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "items"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "gallery"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "mediaType"
+                ],
+                "properties": {
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video"
+                    ]
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "mediaObjectId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "caption": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "provider",
+            "videoId"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "video_news"
+              ]
+            },
+            "provider": {
+              "type": "string"
+            },
+            "videoId": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "caption": {
+              "type": "string"
+            },
+            "thumbnailMediaObjectId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "durationSeconds": {
+              "type": "integer"
+            },
+            "sourceLabel": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "BlogContentJson": {
+      "type": "object",
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/BlogContentBlock"
+          }
+        }
+      }
+    },
+    "BlogMenu": {
+      "type": "object",
+      "required": [
+        "id",
+        "tenantId",
+        "key",
+        "name",
+        "items",
+        "itemsTruncated"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tenantId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/components/schemas/BlogMenuItem"
+          }
+        },
+        "itemsTruncated": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "deletedAt": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        }
+      }
+    },
+    "BlogMenuItem": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "linkType",
+        "sortOrder"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tenantId": {
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "menuId": {
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "parentItemId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "label": {
+          "type": "string"
+        },
+        "linkType": {
+          "type": "string",
+          "enum": [
+            "post",
+            "page",
+            "url"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "url": {
+          "type": "string",
+          "nullable": true
+        },
+        "sortOrder": {
+          "type": "integer"
+        }
+      }
+    },
+    "BlogPost": {
+      "type": "object",
+      "required": [
+        "id",
+        "tenantId",
+        "title",
+        "slug",
+        "status",
+        "visibility",
+        "locale",
+        "createdAt",
+        "updatedAt",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tenantId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "authorTenantUserId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "title": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "excerpt": {
+          "type": "string",
+          "nullable": true
+        },
+        "contentJson": {
+          "$ref": "#/components/schemas/BlogContentJson"
+        },
+        "contentText": {
+          "type": "string",
+          "readOnly": true
+        },
+        "bodyPortableText": {
+          "$ref": "#/components/schemas/PortableTextBody"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "review",
+            "scheduled",
+            "published",
+            "archived"
+          ]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "public",
+            "private",
+            "unlisted"
+          ]
+        },
+        "featuredMediaId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "seoImageMediaId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "seoTitle": {
+          "type": "string",
+          "nullable": true
+        },
+        "metaDescription": {
+          "type": "string",
+          "nullable": true
+        },
+        "canonicalUrl": {
+          "type": "string",
+          "nullable": true
+        },
+        "locale": {
+          "type": "string"
+        },
+        "translationGroupId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "autoInternalTagLinksDisabled": {
+          "type": "boolean"
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        },
+        "scheduledAt": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        },
+        "unpublishAt": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "termIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "institutionIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "regionCode": {
+          "type": "string",
+          "nullable": true
+        },
+        "authorByline": {
+          "type": "string",
+          "nullable": true,
+          "maxLength": 120
+        },
+        "redirectCapture": {
+          "type": "object",
+          "required": [
+            "outcome"
+          ],
+          "properties": {
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "created",
+                "proposed",
+                "skipped",
+                "module_disabled",
+                "invalid",
+                "rejected"
+              ]
+            },
+            "redirectId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "code": {
+              "type": "string",
+              "enum": [
+                "SOURCE_CONFLICT",
+                "REDIRECT_LOOP",
+                "REDIRECT_CHAIN_TOO_LONG"
+              ]
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BlogPostFeedItem": {
+      "allOf": [
+        {
+          "$ref": "#/components/schemas/BlogPost"
+        },
+        {
+          "type": "object",
+          "required": [
+            "authorTenantUserId",
+            "excerpt",
+            "contentJson",
+            "contentText",
+            "bodyPortableText",
+            "featuredMediaId",
+            "seoImageMediaId",
+            "seoTitle",
+            "metaDescription",
+            "canonicalUrl",
+            "translationGroupId",
+            "autoInternalTagLinksDisabled",
+            "regionCode",
+            "publishedAt",
+            "scheduledAt",
+            "unpublishAt",
+            "termIds",
+            "institutionIds",
+            "authorByline"
+          ],
+          "properties": {
+            "authorTenantUserId": {},
+            "excerpt": {},
+            "contentJson": {},
+            "contentText": {},
+            "bodyPortableText": {},
+            "featuredMediaId": {},
+            "seoImageMediaId": {},
+            "seoTitle": {},
+            "metaDescription": {},
+            "canonicalUrl": {},
+            "translationGroupId": {},
+            "autoInternalTagLinksDisabled": {},
+            "regionCode": {},
+            "publishedAt": {},
+            "scheduledAt": {},
+            "unpublishAt": {},
+            "termIds": {},
+            "institutionIds": {},
+            "authorByline": {}
+          }
+        }
+      ]
+    },
+    "BlogTerm": {
+      "type": "object",
+      "required": [
+        "id",
+        "tenantId",
+        "taxonomyType",
+        "name",
+        "slug"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tenantId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "taxonomyType": {
+          "type": "string",
+          "enum": [
+            "category",
+            "tag",
+            "channel",
+            "topic"
+          ]
+        },
+        "parentId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "BlogWidget": {
+      "type": "object",
+      "required": [
+        "id",
+        "tenantId",
+        "position",
+        "title",
+        "bodyText",
+        "isActive",
+        "sortOrder"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tenantId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "header",
+            "sidebar",
+            "footer",
+            "content_before",
+            "content_after"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "bodyText": {
+          "type": "string"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "CollectVisitBeaconRequest": {
+      "type": "object",
+      "required": [
+        "tenantCode",
+        "path"
+      ],
+      "properties": {
+        "tenantCode": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "referrer": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "ComposedSiteIdentity": {
+      "allOf": [
+        {
+          "$ref": "#/components/schemas/SiteProfile"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "siteName": {
+              "type": "string",
+              "nullable": true
+            },
+            "organizationName": {
+              "type": "string",
+              "nullable": true
+            },
+            "organizationLogoMediaId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "defaultSocialMediaId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            }
+          }
+        }
+      ]
+    },
+    "NewsletterNeutralResult": {
+      "type": "object",
+      "required": [
+        "success",
+        "data"
+      ],
+      "properties": {
+        "success": {
+          "type": "boolean",
+          "enum": [
+            true
+          ]
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "message"
+          ],
+          "properties": {
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "NewsletterSubscribeRequest": {
+      "type": "object",
+      "required": [
+        "email"
+      ],
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "locale": {
+          "type": "string",
+          "nullable": true,
+          "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+        },
+        "challengeId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        },
+        "challengeAnswer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        },
+        "challengeToken": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        },
+        "turnstileToken": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        }
+      }
+    },
+    "NewsletterTokenRequest": {
+      "type": "object",
+      "required": [
+        "token"
+      ],
+      "properties": {
+        "token": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      }
+    },
+    "PortableTextBody": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/components/schemas/PortableTextNode"
+      }
+    },
+    "PortableTextLinkAnnotation": {
+      "type": "object",
+      "required": [
+        "_type",
+        "_key",
+        "href"
+      ],
+      "properties": {
+        "_type": {
+          "type": "string",
+          "enum": [
+            "link"
+          ]
+        },
+        "_key": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      }
+    },
+    "PortableTextNode": {
+      "type": "object",
+      "required": [
+        "_type",
+        "_key"
+      ],
+      "properties": {
+        "_type": {
+          "type": "string",
+          "enum": [
+            "block",
+            "gallery",
+            "videoNews"
+          ]
+        },
+        "_key": {
+          "type": "string"
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "blockquote"
+          ]
+        },
+        "listItem": {
+          "type": "string",
+          "enum": [
+            "bullet",
+            "number"
+          ]
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PortableTextSpan"
+          }
+        },
+        "markDefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PortableTextLinkAnnotation"
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "provider": {
+          "type": "string"
+        },
+        "videoId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "thumbnailMediaObjectId": {
+          "type": "string"
+        },
+        "durationSeconds": {
+          "type": "number"
+        },
+        "sourceLabel": {
+          "type": "string"
+        }
+      }
+    },
+    "PortableTextSpan": {
+      "type": "object",
+      "required": [
+        "_type",
+        "_key",
+        "text"
+      ],
+      "properties": {
+        "_type": {
+          "type": "string",
+          "enum": [
+            "span"
+          ]
+        },
+        "_key": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ResolvedMediaReference": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "publicUrl": {
+          "type": "string"
+        },
+        "altText": {
+          "type": "string",
+          "nullable": true
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer",
+          "nullable": true
+        },
+        "height": {
+          "type": "integer",
+          "nullable": true
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "nullable": true
+        },
+        "creditLine": {
+          "type": "string",
+          "nullable": true
+        },
+        "sourceName": {
+          "type": "string",
+          "nullable": true
+        },
+        "copyrightStatus": {
+          "type": "string",
+          "nullable": true,
+          "enum": [
+            "unknown",
+            "owned",
+            "licensed",
+            "public_domain",
+            "permission_granted",
+            "fair_use",
+            null
+          ]
+        }
+      }
+    },
+    "SiteProfile": {
+      "type": "object",
+      "properties": {
+        "tagline": {
+          "type": "string",
+          "nullable": true,
+          "maxLength": 200
+        },
+        "copyrightNotice": {
+          "type": "string",
+          "nullable": true,
+          "maxLength": 300
+        },
+        "logoMediaId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "faviconMediaId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "editorialAddress": {
+          "type": "string",
+          "nullable": true,
+          "maxLength": 1000
+        },
+        "contactEmail": {
+          "type": "string",
+          "nullable": true,
+          "maxLength": 320
+        },
+        "contactPhone": {
+          "type": "string",
+          "nullable": true,
+          "maxLength": 50
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "nullable": true,
+          "maxLength": 50
+        },
+        "socialLinks": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/components/schemas/SocialProfileLink"
+          }
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        }
+      }
+    },
+    "SiteSearchFacetValue": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "value",
+        "count"
+      ]
+    },
+    "SiteSearchFacets": {
+      "type": "object",
+      "properties": {
+        "resourceTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/SiteSearchFacetValue"
+          }
+        },
+        "terms": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteSearchTermFacetValue"
+            }
+          }
+        }
+      },
+      "required": [
+        "resourceTypes",
+        "terms"
+      ]
+    },
+    "SiteSearchQueryResult": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/SiteSearchResultItem"
+          }
+        },
+        "nextCursor": {
+          "type": "string",
+          "nullable": true
+        },
+        "facets": {
+          "$ref": "#/components/schemas/SiteSearchFacets"
+        },
+        "query": {
+          "type": "string"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "empty",
+            "too_short",
+            "too_long"
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "nextCursor",
+        "facets",
+        "query",
+        "locale"
+      ]
+    },
+    "SiteSearchResultItem": {
+      "type": "object",
+      "properties": {
+        "resourceType": {
+          "type": "string"
+        },
+        "resourceId": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "snippet": {
+          "type": "string"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "rank": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "resourceType",
+        "resourceId",
+        "url",
+        "title",
+        "snippet",
+        "locale",
+        "rank"
+      ]
+    },
+    "SiteSearchSuggestResult": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/SiteSearchSuggestionItem"
+          }
+        },
+        "query": {
+          "type": "string"
+        },
+        "locale": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "items",
+        "query",
+        "locale"
+      ]
+    },
+    "SiteSearchSuggestionItem": {
+      "type": "object",
+      "properties": {
+        "resourceType": {
+          "type": "string"
+        },
+        "resourceId": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "locale": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "resourceType",
+        "resourceId",
+        "url",
+        "title",
+        "locale"
+      ]
+    },
+    "SiteSearchTermFacetValue": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "value",
+        "label",
+        "count"
+      ]
+    },
+    "SocialProfileLink": {
+      "type": "object",
+      "required": [
+        "platform",
+        "url"
+      ],
+      "properties": {
+        "platform": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}

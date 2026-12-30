@@ -26,6 +26,8 @@
     "audit:aset": "bun scripts/audit-aset.mjs",
     "audit:serapan": "bun scripts/audit-serapan.mjs",
     "audit:rilis": "bun scripts/audit-rilis.mjs",
+    "contract:check": "bun scripts/contract-fixtures.mjs",
+    "contract:pin": "bun scripts/contract-fixtures.mjs --pin",
     "ukur:skala": "bun scripts/ukur-skala-build.mjs",
     "audit:translation": "bun scripts/check-docs-translation.mjs",
     "docs:i18n:stamp": "bun scripts/docs-i18n-stamp.mjs",
