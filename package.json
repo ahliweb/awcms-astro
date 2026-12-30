@@ -35,6 +35,7 @@
     "knowledge:graph:label": "bun scripts/knowledge-graph-label.mjs",
     "knowledge:obsidian:export": "bun scripts/knowledge-obsidian-export.mjs",
     "knowledge:check": "bun run audit:graf",
+    "ci:check": "bun scripts/ci-check.mjs",
     "test": "bun test",
     "test:a11y": "bun e2e/jalankan.mjs",
     "serve": "bun dist/server/penyaji.mjs",

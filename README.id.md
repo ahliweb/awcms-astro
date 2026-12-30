@@ -1,6 +1,6 @@
 🇮🇩 Bahasa Indonesia · 🇬🇧 [English (source)](README.md)
 
-<!-- i18n-source-hash: sha256:b406ee46c885ebba85c7adf022099f25b2e3fe08322fd641c947f95318e0b1bb -->
+<!-- i18n-source-hash: sha256:be731b99399d371e3c6e470ad07a03e00653e8f3e4d4113bbdaca1ee0424b94e -->
 
 # awcms-astro
 
@@ -142,7 +142,7 @@ satu-satunya lockfile.
 | `bun run dev`            | Server pengembangan Astro (HMR), `http://localhost:4321`        |
 | `bun run check`          | Gerbang lockfile lalu `astro check`                             |
 | `bun run check:lockfile` | Hanya gerbang lockfile — murni baca berkas                      |
-| `bun test` | 49 berkas gerbang: kontrak `awcms`, peran situs, tanpa backend, tanpa runtime Node.js, kosakata `news`, feed, penyaji, versi toolchain, CSP keluaran, lantai lebar 360px, cermin terjemahan, batas keamanan ekspor knowledge/Obsidian, langkah label graf pengetahuan, langkah purge CDN, panel preferensi baca, dan meta-tes atas skrip audit |
+| `bun test` | 50 berkas gerbang: kontrak `awcms`, peran situs, tanpa backend, tanpa runtime Node.js, kosakata `news`, feed, penyaji, versi toolchain, CSP keluaran, lantai lebar 360px, cermin terjemahan, batas keamanan ekspor knowledge/Obsidian, langkah label graf pengetahuan, langkah purge CDN, panel preferensi baca, dan meta-tes atas skrip audit |
 | `bun run audit:konten`   | Gerbang audit: sumber gambar, dan keluaran build bila sudah ada |
 | `bun run audit:dokumen`  | Gerbang dokumen: tautan markdown mati, indeks ADR, daftar permukaan kilau |
 | `bun run audit:graf`     | Gerbang graf: artefak `graphify-out/` yang terlacak, nama komunitasnya, apa pun yang terlacak di bawah `knowledge/generated/` atau `.obsidian/`, dan kesegaran konten berbatas melewati `MAX_STALE_FILES = 40` ([ADR-0051](docs/adr/0051-a-knowledge-tree-points-at-the-code-and-owns-none-of-it.id.md)) |
@@ -153,6 +153,7 @@ satu-satunya lockfile.
 | `bun run contract:check` | Gerbang salinan kontrak: `tests/fixtures/awcms-contract/` sama dengan yang diterbitkan `awcms` pada commit terpatok. Butuh jaringan, dan mengatakannya bila tidak berjalan; tidak berjalan di CI |
 | `bun run contract:pin <sha>` | Memindahkan patokan itu ke commit `awcms` lain dan menulis ulang salinannya; sesudahnya jalankan `bun test` |
 | `bun run test:a11y`      | Gerbang aksesibilitas peramban: axe-core di Chromium sungguhan (Playwright) atas build produksi dan `awcms` tiruan; tag WCAG 2.2 AA, kedua tema, setiap mode preferensi baca, pelanggaran apa pun menggagalkan ([ADR-0056](docs/adr/0056-accessibility-is-gated-by-axe-in-a-real-browser-with-no-exceptions.id.md)). Run yang sama memuat kasus perilaku yang tidak bisa dinyatakan axe, misalnya apa yang tampil saat JavaScript mati dan urutan judul di setiap jenis halaman, jadi run merah tidak selalu berarti temuan axe. Butuh Chromium sekali: `bunx --bun playwright install chromium`; di CI berjalan di dalam `Check`, bukan di `bun test` |
+| `bun run ci:check`       | Perintah job `Check` di CI, dibaca dari `ci.yml` dan dijalankan di sini dengan urutan yang sama. `--without-browser` melewati bagian yang berat dan berakhir PARTIAL (kode keluar 2), `--report <berkas>` menulis buktinya. Runbook: [`docs/ci-cd-hybrid-roadmap.id.md`](docs/ci-cd-hybrid-roadmap.id.md) |
 | `bun run knowledge:graph:update` | Membangun ulang graf `graphify-out/` milik repo ini (code-only, tanpa panggilan LLM), dan mengklaster ulang — pemegang PARTISI. Butuh `graphify` di `PATH`; tidak berjalan di CI |
 | `bun run knowledge:graph:label` | Menerapkan nama komunitas kuratif ke partisi yang sudah ada di disk — pemegang NAMA, dan tidak pernah memanggil `graphify`. Tidak butuh `graphify`, Python, atau jaringan; tidak berjalan di CI |
 | `bun run knowledge:obsidian:export` | Mengekspor graf ke vault Obsidian `knowledge/generated/graphify/` yang tervalidasi dan ber-allowlist. Butuh `graphify` di `PATH`; tidak berjalan di CI |
